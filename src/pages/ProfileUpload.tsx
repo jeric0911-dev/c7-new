@@ -44,7 +44,7 @@ const ProfileUpload = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
       {/* Header */}
       <div className="p-6 pb-4">
         <div className="flex items-center gap-4 mb-6">
@@ -56,7 +56,7 @@ const ProfileUpload = () => {
             <ArrowLeft size={24} />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
               Create Profile
             </h1>
             <p className="text-gray-400 text-sm">
@@ -68,9 +68,9 @@ const ProfileUpload = () => {
 
       {/* Main Content */}
       <div className="px-6 pb-6">
-        <Card className="bg-gray-800/50 border-gray-700 backdrop-blur-sm">
+        <Card className="bg-card border-border backdrop-blur-sm">
           <CardHeader>
-            <CardTitle className="text-white text-center">Profile Information</CardTitle>
+            <CardTitle className="text-card-foreground text-center">Profile Information</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -79,7 +79,7 @@ const ProfileUpload = () => {
                 <div className="relative">
                   <Avatar className="w-24 h-24">
                     <AvatarImage src={profileImage || undefined} />
-                    <AvatarFallback className="bg-gray-700 text-gray-300">
+                    <AvatarFallback className="bg-muted text-muted-foreground">
                       <User size={32} />
                     </AvatarFallback>
                   </Avatar>
@@ -95,7 +95,7 @@ const ProfileUpload = () => {
                   <Button
                     type="button"
                     variant="outline"
-                    className="bg-gray-800/50 border-gray-600 text-gray-300 hover:bg-gray-700/50"
+                    className="bg-secondary border-border text-secondary-foreground hover:bg-accent"
                     asChild
                   >
                     <span className="flex items-center gap-2 cursor-pointer">
@@ -108,7 +108,7 @@ const ProfileUpload = () => {
 
               {/* Name Field */}
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-gray-300">
+                <Label htmlFor="name" className="text-foreground">
                   Name
                 </Label>
                 <Input
@@ -117,13 +117,13 @@ const ProfileUpload = () => {
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
                   placeholder="Enter your full name"
-                  className="bg-gray-900/50 border-gray-600 text-white placeholder-gray-400"
+                  className="bg-input border-border text-foreground placeholder-muted-foreground"
                 />
               </div>
 
               {/* Profession or Giftedness Field */}
               <div className="space-y-2">
-                <Label htmlFor="profession" className="text-gray-300">
+                <Label htmlFor="profession" className="text-foreground">
                   Profession or Giftedness
                 </Label>
                 <Input
@@ -132,13 +132,13 @@ const ProfileUpload = () => {
                   value={formData.profession}
                   onChange={(e) => handleInputChange('profession', e.target.value)}
                   placeholder="e.g., Software Developer, Artist, Musician"
-                  className="bg-gray-900/50 border-gray-600 text-white placeholder-gray-400"
+                  className="bg-input border-border text-foreground placeholder-muted-foreground"
                 />
               </div>
 
               {/* Why are you here? Field */}
               <div className="space-y-2">
-                <Label htmlFor="mission" className="text-gray-300">
+                <Label htmlFor="mission" className="text-foreground">
                   Why are you here? Mission Statement
                 </Label>
                 <Textarea
@@ -146,13 +146,13 @@ const ProfileUpload = () => {
                   value={formData.mission}
                   onChange={(e) => handleInputChange('mission', e.target.value)}
                   placeholder="Share your mission, purpose, or what drives you..."
-                  className="bg-gray-900/50 border-gray-600 text-white placeholder-gray-400 min-h-[100px]"
+                  className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]"
                 />
               </div>
 
               {/* Who are you looking to meet? Field */}
               <div className="space-y-2">
-                <Label htmlFor="intro" className="text-gray-300">
+                <Label htmlFor="intro" className="text-foreground">
                   Who are you looking to meet?
                 </Label>
                 <Textarea
@@ -160,7 +160,7 @@ const ProfileUpload = () => {
                   value={formData.intro}
                   onChange={(e) => handleInputChange('intro', e.target.value)}
                   placeholder="Name some people, skills or passions you're looking for at this event."
-                  className="bg-gray-900/50 border-gray-600 text-white placeholder-gray-400 min-h-[120px]"
+                  className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[120px]"
                 />
               </div>
 
@@ -168,7 +168,7 @@ const ProfileUpload = () => {
               <div className="pt-4">
                 <Button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
                 >
                   Create Profile
                 </Button>
@@ -180,8 +180,8 @@ const ProfileUpload = () => {
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
     </div>
   );
