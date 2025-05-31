@@ -77,10 +77,15 @@ const EventPage = () => {
           <Card className="bg-gray-800/50 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-start gap-4 mb-4">
-                <Avatar className="w-16 h-16">
-                  <AvatarImage src="https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop" />
-                  <AvatarFallback className="bg-gray-700 text-white">JS</AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <Avatar className="w-16 h-16">
+                    <AvatarImage src="https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop" />
+                    <AvatarFallback className="bg-gray-700 text-white">JS</AvatarFallback>
+                  </Avatar>
+                  <Button size="sm" variant="outline" className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2 py-1 h-6">
+                    <Heart size={12} />
+                  </Button>
+                </div>
                 <div className="flex-1">
                   <h3 className="text-white font-semibold text-lg">Jane Smith</h3>
                   <p className="text-blue-400 mb-2">Software Engineer</p>
@@ -89,13 +94,10 @@ const EventPage = () => {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
-                  Add to Network
+                  Message
                 </Button>
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
                   Meetup Request
-                </Button>
-                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-3">
-                  <Heart size={16} />
                 </Button>
               </div>
             </CardContent>
@@ -105,10 +107,15 @@ const EventPage = () => {
           <Card className="bg-gray-800/50 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-start gap-4 mb-4">
-                <Avatar className="w-16 h-16">
-                  <AvatarImage src="https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop" />
-                  <AvatarFallback className="bg-gray-700 text-white">MJ</AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <Avatar className="w-16 h-16">
+                    <AvatarImage src="https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop" />
+                    <AvatarFallback className="bg-gray-700 text-white">MJ</AvatarFallback>
+                  </Avatar>
+                  <Button size="sm" variant="outline" className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2 py-1 h-6">
+                    <Heart size={12} />
+                  </Button>
+                </div>
                 <div className="flex-1">
                   <h3 className="text-white font-semibold text-lg">Michael Johnson</h3>
                   <p className="text-green-400 mb-2">Creative Director</p>
@@ -117,13 +124,10 @@ const EventPage = () => {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
-                  Add to Network
+                  Message
                 </Button>
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
                   Meetup Request
-                </Button>
-                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-3">
-                  <Heart size={16} />
                 </Button>
               </div>
             </CardContent>
@@ -133,10 +137,15 @@ const EventPage = () => {
           <Card className="bg-gray-800/50 border-gray-700">
             <CardContent className="p-4">
               <div className="flex items-start gap-4 mb-4">
-                <Avatar className="w-16 h-16">
-                  <AvatarImage src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop" />
-                  <AvatarFallback className="bg-gray-700 text-white">SD</AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <Avatar className="w-16 h-16">
+                    <AvatarImage src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop" />
+                    <AvatarFallback className="bg-gray-700 text-white">SD</AvatarFallback>
+                  </Avatar>
+                  <Button size="sm" variant="outline" className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2 py-1 h-6">
+                    <Heart size={12} />
+                  </Button>
+                </div>
                 <div className="flex-1">
                   <h3 className="text-white font-semibold text-lg">Sarah Davis</h3>
                   <p className="text-purple-400 mb-2">Data Scientist</p>
@@ -145,13 +154,10 @@ const EventPage = () => {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
-                  Add to Network
+                  Message
                 </Button>
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
                   Meetup Request
-                </Button>
-                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-3">
-                  <Heart size={16} />
                 </Button>
               </div>
             </CardContent>
