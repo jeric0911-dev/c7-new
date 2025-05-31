@@ -50,7 +50,7 @@ const Index = () => {
           </div>
         </div>
         <h1 className="text-2xl font-bold text-center bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-          QR Scanner
+          C7Llnk
         </h1>
         <p className="text-gray-400 text-center text-sm mt-1">
           Scan any QR code instantly
