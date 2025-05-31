@@ -1,8 +1,8 @@
 
-import { MessageSquare, Settings } from 'lucide-react';
+import { MessageSquare, Settings, RefreshCcw, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 const EventPage = () => {
   return (
@@ -46,18 +46,20 @@ const EventPage = () => {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-3">
+        <div className="flex gap-3 mb-8">
           <Button 
             variant="outline"
-            className="flex-1 bg-transparent border-2 border-blue-500 text-blue-400 hover:bg-blue-500/10 py-4 text-lg font-semibold"
+            className="flex-1 bg-transparent border-2 border-blue-500 text-blue-400 hover:bg-blue-500/10 py-4 text-lg font-semibold flex items-center gap-2"
           >
+            <RefreshCcw size={20} />
             CROWD
           </Button>
           
           <Button 
             variant="outline"
-            className="flex-1 bg-transparent border-2 border-green-500 text-green-400 hover:bg-green-500/10 py-4 text-lg font-semibold"
+            className="flex-1 bg-transparent border-2 border-green-500 text-green-400 hover:bg-green-500/10 py-4 text-lg font-semibold flex items-center gap-2"
           >
+            <RefreshCcw size={20} />
             A.I Match
           </Button>
           
@@ -67,6 +69,93 @@ const EventPage = () => {
           >
             <Settings size={20} />
           </Button>
+        </div>
+
+        {/* Profile Cards */}
+        <div className="space-y-4">
+          {/* Profile Card 1 */}
+          <Card className="bg-gray-800/50 border-gray-700">
+            <CardContent className="p-4">
+              <div className="flex items-start gap-4 mb-4">
+                <Avatar className="w-16 h-16">
+                  <AvatarImage src="https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop" />
+                  <AvatarFallback className="bg-gray-700 text-white">JS</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h3 className="text-white font-semibold text-lg">Jane Smith</h3>
+                  <p className="text-blue-400 mb-2">Software Engineer</p>
+                  <p className="text-gray-300 text-sm">Building innovative tech solutions to connect people and transform communities through code.</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
+                  Add to Network
+                </Button>
+                <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
+                  Meetup Request
+                </Button>
+                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-3">
+                  <Heart size={16} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Profile Card 2 */}
+          <Card className="bg-gray-800/50 border-gray-700">
+            <CardContent className="p-4">
+              <div className="flex items-start gap-4 mb-4">
+                <Avatar className="w-16 h-16">
+                  <AvatarImage src="https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop" />
+                  <AvatarFallback className="bg-gray-700 text-white">MJ</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h3 className="text-white font-semibold text-lg">Michael Johnson</h3>
+                  <p className="text-green-400 mb-2">Creative Director</p>
+                  <p className="text-gray-300 text-sm">Passionate about visual storytelling and creating meaningful brand experiences that inspire.</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
+                  Add to Network
+                </Button>
+                <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
+                  Meetup Request
+                </Button>
+                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-3">
+                  <Heart size={16} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Profile Card 3 */}
+          <Card className="bg-gray-800/50 border-gray-700">
+            <CardContent className="p-4">
+              <div className="flex items-start gap-4 mb-4">
+                <Avatar className="w-16 h-16">
+                  <AvatarImage src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop" />
+                  <AvatarFallback className="bg-gray-700 text-white">SD</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h3 className="text-white font-semibold text-lg">Sarah Davis</h3>
+                  <p className="text-purple-400 mb-2">Data Scientist</p>
+                  <p className="text-gray-300 text-sm">Using data insights to solve complex problems and drive positive change in healthcare and beyond.</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
+                  Add to Network
+                </Button>
+                <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
+                  Meetup Request
+                </Button>
+                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-3">
+                  <Heart size={16} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
