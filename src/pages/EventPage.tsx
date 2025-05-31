@@ -1,5 +1,5 @@
 
-import { MessageSquare, Settings, RefreshCcw, Heart, News } from 'lucide-react';
+import { MessageSquare, Settings, RefreshCcw, Heart, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
@@ -30,7 +30,7 @@ const EventPage = () => {
             size="sm"
             className="text-gray-400 hover:text-white p-2"
           >
-            <News size={20} />
+            <Newspaper size={20} />
           </Button>
         </div>
 
