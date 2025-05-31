@@ -1,12 +1,13 @@
-
 import { useState, useEffect } from 'react';
-import { QrCode, ScanLine, Flashlight, FlashlightOff, RotateCcw } from 'lucide-react';
+import { QrCode, ScanLine, Flashlight, FlashlightOff, RotateCcw, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useNavigate } from 'react-router-dom';
 import ScannerViewfinder from '@/components/ScannerViewfinder';
 import ScanResults from '@/components/ScanResults';
 
 const Index = () => {
+  const navigate = useNavigate();
   const [isScanning, setIsScanning] = useState(false);
   const [flashlight, setFlashlight] = useState(false);
   const [scannedData, setScannedData] = useState<string | null>(null);
@@ -44,10 +45,19 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white overflow-hidden">
       {/* Header */}
       <div className="relative z-10 p-6 pb-4">
-        <div className="flex items-center justify-center mb-2">
-          <div className="p-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl shadow-lg">
-            <QrCode size={32} className="text-white" />
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-center flex-1">
+            <div className="p-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl shadow-lg">
+              <QrCode size={32} className="text-white" />
+            </div>
           </div>
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/profile')}
+            className="text-gray-400 hover:text-white p-2"
+          >
+            <User size={24} />
+          </Button>
         </div>
         <h1 className="text-2xl font-bold text-center bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
           C7Llnk
