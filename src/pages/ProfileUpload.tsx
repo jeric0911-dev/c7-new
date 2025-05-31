@@ -44,22 +44,22 @@ const ProfileUpload = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-indigo-50 to-slate-50">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
       {/* Header */}
       <div className="p-6 pb-4">
         <div className="flex items-center gap-4 mb-6">
           <Button
             variant="ghost"
             onClick={() => navigate('/')}
-            className="text-gray-600 hover:text-gray-900 p-2"
+            className="text-gray-400 hover:text-white p-2"
           >
             <ArrowLeft size={24} />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
               Create Profile
             </h1>
-            <p className="text-gray-600 text-sm">
+            <p className="text-gray-400 text-sm">
               Set up your C7Llnk profile
             </p>
           </div>
