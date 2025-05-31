@@ -1,5 +1,4 @@
-
-import { MessageSquare, Settings, RefreshCcw, Heart, Newspaper } from 'lucide-react';
+import { MessageSquare, RefreshCcw, Heart, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
@@ -70,13 +69,6 @@ const EventPage = () => {
           >
             <RefreshCcw size={20} />
             A.I Match
-          </Button>
-          
-          <Button 
-            variant="outline"
-            className="bg-transparent border-2 border-gray-500 text-gray-400 hover:bg-gray-500/10 py-4 px-4"
-          >
-            <Settings size={20} />
           </Button>
         </div>
 
