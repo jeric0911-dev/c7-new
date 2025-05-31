@@ -1,5 +1,5 @@
 
-import { MessageSquare, Settings, RefreshCcw, Heart } from 'lucide-react';
+import { MessageSquare, Settings, RefreshCcw, Heart, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,9 +20,18 @@ const EventPage = () => {
       {/* Content */}
       <div className="px-6 py-6">
         {/* Event Title */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold mb-2">Surge 2025</h1>
-          <p className="text-gray-400 text-lg">Portland, OR</p>
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Surge 2025</h1>
+            <p className="text-gray-400 text-lg">Portland, OR</p>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-gray-400 hover:text-white p-2"
+          >
+            <Info size={20} />
+          </Button>
         </div>
 
         {/* Admin Profile and Contact */}
@@ -82,9 +91,6 @@ const EventPage = () => {
                     <AvatarImage src="https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop" />
                     <AvatarFallback className="bg-gray-700 text-white">JS</AvatarFallback>
                   </Avatar>
-                  <Button size="sm" variant="outline" className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2 py-1 h-6">
-                    <Heart size={12} />
-                  </Button>
                 </div>
                 <div className="flex-1">
                   <h3 className="text-white font-semibold text-lg">Jane Smith</h3>
@@ -99,6 +105,9 @@ const EventPage = () => {
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
                   Meetup Request
                 </Button>
+                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2">
+                  <Heart size={12} />
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -112,9 +121,6 @@ const EventPage = () => {
                     <AvatarImage src="https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop" />
                     <AvatarFallback className="bg-gray-700 text-white">MJ</AvatarFallback>
                   </Avatar>
-                  <Button size="sm" variant="outline" className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2 py-1 h-6">
-                    <Heart size={12} />
-                  </Button>
                 </div>
                 <div className="flex-1">
                   <h3 className="text-white font-semibold text-lg">Michael Johnson</h3>
@@ -129,6 +135,9 @@ const EventPage = () => {
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
                   Meetup Request
                 </Button>
+                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2">
+                  <Heart size={12} />
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -142,9 +151,6 @@ const EventPage = () => {
                     <AvatarImage src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop" />
                     <AvatarFallback className="bg-gray-700 text-white">SD</AvatarFallback>
                   </Avatar>
-                  <Button size="sm" variant="outline" className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2 py-1 h-6">
-                    <Heart size={12} />
-                  </Button>
                 </div>
                 <div className="flex-1">
                   <h3 className="text-white font-semibold text-lg">Sarah Davis</h3>
@@ -158,6 +164,9 @@ const EventPage = () => {
                 </Button>
                 <Button size="sm" variant="outline" className="flex-1 bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50">
                   Meetup Request
+                </Button>
+                <Button size="sm" variant="outline" className="bg-transparent border-gray-600 text-gray-300 hover:bg-gray-700/50 px-2">
+                  <Heart size={12} />
                 </Button>
               </div>
             </CardContent>
