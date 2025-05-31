@@ -150,16 +150,16 @@ const ProfileUpload = () => {
                 />
               </div>
 
-              {/* Intro Text Box */}
+              {/* Who are you looking to meet? Field */}
               <div className="space-y-2">
                 <Label htmlFor="intro" className="text-gray-300">
-                  Introduction
+                  Who are you looking to meet?
                 </Label>
                 <Textarea
                   id="intro"
                   value={formData.intro}
                   onChange={(e) => handleInputChange('intro', e.target.value)}
-                  placeholder="Tell us about yourself, your interests, and what makes you unique..."
+                  placeholder="Name some people, skills or passions you're looking for at this event."
                   className="bg-gray-900/50 border-gray-600 text-white placeholder-gray-400 min-h-[120px]"
                 />
               </div>
