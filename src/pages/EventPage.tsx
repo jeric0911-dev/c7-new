@@ -1,5 +1,5 @@
 
-import { MessageSquare, Info } from 'lucide-react';
+import { MessageSquare, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
@@ -46,25 +46,26 @@ const EventPage = () => {
         </div>
 
         {/* Action Buttons */}
-        <div className="space-y-4">
+        <div className="flex gap-3">
           <Button 
-            className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 text-lg"
+            variant="outline"
+            className="flex-1 bg-transparent border-2 border-blue-500 text-blue-400 hover:bg-blue-500/10 py-4 text-lg font-semibold"
           >
             CROWD
           </Button>
           
           <Button 
-            className="w-full bg-gradient-to-r from-green-500 to-teal-600 hover:from-green-600 hover:to-teal-700 text-white font-semibold py-4 text-lg"
+            variant="outline"
+            className="flex-1 bg-transparent border-2 border-green-500 text-green-400 hover:bg-green-500/10 py-4 text-lg font-semibold"
           >
             A.I Match
           </Button>
           
           <Button 
             variant="outline"
-            className="w-full bg-gray-800/50 border-gray-600 text-gray-300 hover:bg-gray-700/50 py-4 text-lg flex items-center gap-2"
+            className="bg-transparent border-2 border-gray-500 text-gray-400 hover:bg-gray-500/10 py-4 px-4"
           >
-            <Info size={20} />
-            Info
+            <Settings size={20} />
           </Button>
         </div>
       </div>
