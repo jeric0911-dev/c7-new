@@ -18,6 +18,7 @@ const DirectMessage = () => {
     name: 'Sarah Chen',
     profession: 'Software Developer',
     image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face',
+    mission: 'Passionate about creating innovative solutions that bridge the gap between technology and human needs. I believe in building software that makes a meaningful impact on people\'s lives.'
   };
 
   const presetMessages = [
@@ -65,11 +66,14 @@ const DirectMessage = () => {
                 <User size={20} />
               </AvatarFallback>
             </Avatar>
-            <div>
+            <div className="flex-1 min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
                 Message to {contact.name}
               </h1>
               <p className="text-gray-400 text-sm">{contact.profession}</p>
+              <p className="text-gray-500 text-xs mt-1 leading-relaxed break-words">
+                {contact.mission}
+              </p>
             </div>
           </div>
         </div>
@@ -92,7 +96,7 @@ const DirectMessage = () => {
               >
                 <div className="space-y-1 w-full">
                   <div className="text-sm font-medium text-foreground text-left">{preset.description}</div>
-                  <div className="text-xs text-muted-foreground leading-relaxed text-left break-words">
+                  <div className="text-xs text-muted-foreground leading-relaxed text-left whitespace-normal">
                     "{preset.text}"
                   </div>
                 </div>
