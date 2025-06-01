@@ -9,6 +9,7 @@ import ProfileUpload from "./pages/ProfileUpload";
 import EventPage from "./pages/EventPage";
 import EventCreate from "./pages/EventCreate";
 import Contacts from "./pages/Contacts";
+import DirectMessage from "./pages/DirectMessage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -25,6 +26,7 @@ const App = () => (
           <Route path="/event" element={<EventPage />} />
           <Route path="/event/create" element={<EventCreate />} />
           <Route path="/contacts" element={<Contacts />} />
+          <Route path="/direct-message" element={<DirectMessage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

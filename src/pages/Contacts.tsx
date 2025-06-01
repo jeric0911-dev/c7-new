@@ -103,7 +103,7 @@ const Contacts = () => {
 
   const handleDirectMessage = (contact: Contact) => {
     console.log('Send direct message to:', contact.name);
-    // TODO: Implement direct message functionality
+    navigate('/direct-message');
   };
 
   const handleMeetupRequest = (contact: Contact) => {
