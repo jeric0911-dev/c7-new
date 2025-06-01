@@ -40,8 +40,8 @@ const DirectMessage = () => {
   ];
 
   const handlePresetMessage = (message: string) => {
-    console.log('Sending preset message:', message, 'to:', contact.name);
-    // TODO: Implement message sending functionality
+    console.log('Filling custom message with preset:', message);
+    setCustomMessage(message);
   };
 
   const handleCustomMessage = () => {
@@ -71,7 +71,7 @@ const DirectMessage = () => {
                 Message to {contact.name}
               </h1>
               <p className="text-gray-400 text-sm">{contact.profession}</p>
-              <p className="text-gray-500 text-xs mt-1 leading-relaxed break-words">
+              <p className="text-white text-xs mt-1 leading-relaxed break-words">
                 {contact.mission}
               </p>
             </div>
