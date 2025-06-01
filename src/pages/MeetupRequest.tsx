@@ -1,15 +1,23 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { ArrowLeft, User, Send } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ArrowLeft, User, Send, CalendarIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+import TimePicker from '@/components/TimePicker';
+import LocationPicker from '@/components/LocationPicker';
 
 const MeetupRequest = () => {
   const navigate = useNavigate();
   const [customMessage, setCustomMessage] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date>();
+  const [selectedTime, setSelectedTime] = useState('');
+  const [selectedLocation, setSelectedLocation] = useState('');
 
   // Example contact data - in real app this would come from props/routing
   const contact = {
@@ -43,10 +51,37 @@ const MeetupRequest = () => {
     setCustomMessage(message);
   };
 
+  const generateMeetupMessage = () => {
+    let message = customMessage;
+    
+    if (selectedDate || selectedTime || selectedLocation) {
+      message += '\n\nMeetup Details:';
+      
+      if (selectedDate) {
+        message += `\nDate: ${format(selectedDate, 'PPPP')}`;
+      }
+      
+      if (selectedTime) {
+        const displayTime = new Date(`2000-01-01T${selectedTime}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+        message += `\nTime: ${displayTime}`;
+      }
+      
+      if (selectedLocation) {
+        message += `\nLocation: ${selectedLocation}`;
+      }
+    }
+    
+    return message;
+  };
+
   const handleCustomMessage = () => {
-    if (!customMessage.trim()) return;
-    console.log('Sending meetup request:', customMessage, 'to:', contact.name);
+    const finalMessage = generateMeetupMessage();
+    if (!finalMessage.trim()) return;
+    console.log('Sending meetup request:', finalMessage, 'to:', contact.name);
     setCustomMessage('');
+    setSelectedDate(undefined);
+    setSelectedTime('');
+    setSelectedLocation('');
     // TODO: Implement meetup request functionality
   };
 
@@ -104,6 +139,55 @@ const MeetupRequest = () => {
           </CardContent>
         </Card>
 
+        {/* Time and Location Selection */}
+        <Card className="bg-card border-border backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-card-foreground text-lg">Meetup Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Date Picker */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">Date</label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal bg-input border-border",
+                      !selectedDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {selectedDate ? format(selectedDate, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    disabled={(date) => date < new Date()}
+                    initialFocus
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            {/* Time Picker */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">Time</label>
+              <TimePicker value={selectedTime} onChange={setSelectedTime} />
+            </div>
+
+            {/* Location Picker */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">Location</label>
+              <LocationPicker value={selectedLocation} onChange={setSelectedLocation} />
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Custom Message */}
         <Card className="bg-card border-border backdrop-blur-sm">
           <CardHeader>
@@ -117,6 +201,15 @@ const MeetupRequest = () => {
               className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none"
               rows={4}
             />
+            
+            {/* Preview of final message */}
+            {(selectedDate || selectedTime || selectedLocation) && (
+              <div className="p-3 bg-secondary/10 rounded-md border border-border">
+                <p className="text-xs text-muted-foreground mb-2">Message Preview:</p>
+                <p className="text-sm text-foreground whitespace-pre-line">{generateMeetupMessage()}</p>
+              </div>
+            )}
+            
             <div className="flex justify-end">
               <Button
                 onClick={handleCustomMessage}
