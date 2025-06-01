@@ -5,15 +5,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ArrowLeft, User, Send, CalendarIcon } from 'lucide-react';
+import { ArrowLeft, User, Send, CalendarIcon, MapPin } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import TimePicker from '@/components/TimePicker';
 import LocationPicker from '@/components/LocationPicker';
+import { useToast } from '@/hooks/use-toast';
 
 const MeetupRequest = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [customMessage, setCustomMessage] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [selectedTime, setSelectedTime] = useState('');
@@ -85,6 +87,17 @@ const MeetupRequest = () => {
     // TODO: Implement meetup request functionality
   };
 
+  const handleIllComeYourWay = () => {
+    console.log('Sending "I\'ll come your way now" request to:', contact.name);
+    toast({
+      title: "Request Sent",
+      description: `"I'll come your way now" request sent to ${contact.name}. They will receive an Agree/Decline notification.`,
+    });
+    // TODO: Implement real-time notification system with Supabase
+    // This would send a notification to the other user with Agree/Decline options
+    // If agreed, both users' locations would be revealed and tracked on a map
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
       {/* Header */}
@@ -136,6 +149,22 @@ const MeetupRequest = () => {
                 </div>
               </Button>
             ))}
+          </CardContent>
+        </Card>
+
+        {/* I'll Come Your Way Now Button */}
+        <Card className="bg-card border-border backdrop-blur-sm">
+          <CardContent className="pt-6">
+            <Button
+              onClick={handleIllComeYourWay}
+              className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 h-auto"
+            >
+              <MapPin size={20} className="mr-2" />
+              I'll come your way now
+            </Button>
+            <p className="text-xs text-muted-foreground mt-2 text-center">
+              This will send a real-time notification with location tracking
+            </p>
           </CardContent>
         </Card>
 
