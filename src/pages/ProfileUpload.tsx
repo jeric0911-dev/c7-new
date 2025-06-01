@@ -55,10 +55,11 @@ const ProfileUpload = () => {
           >
             <ArrowLeft size={24} />
           </Button>
-          <div>
+          <div className="relative">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
               Create Profile
             </h1>
+            <div className="C7LInk">C7LInk</div>
             <p className="text-gray-400 text-sm">
               Set up your C7Llnk profile
             </p>
