@@ -1,10 +1,11 @@
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Search, ArrowLeft, User, Eye, Users } from 'lucide-react';
+import { Search, ArrowLeft, User, Eye, Users, MessageCircle, Calendar } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface Contact {
@@ -100,6 +101,16 @@ const Contacts = () => {
     setIsProfileOpen(true);
   };
 
+  const handleDirectMessage = (contact: Contact) => {
+    console.log('Send direct message to:', contact.name);
+    // TODO: Implement direct message functionality
+  };
+
+  const handleMeetupRequest = (contact: Contact) => {
+    console.log('Send meetup request to:', contact.name);
+    // TODO: Implement meetup request functionality
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
       {/* Header */}
@@ -166,14 +177,35 @@ const Contacts = () => {
                         <h3 className="text-foreground font-medium truncate">{contact.name}</h3>
                         <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleViewProfile(contact)}
-                        className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30"
-                      >
-                        <Eye size={16} />
-                      </Button>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDirectMessage(contact)}
+                          className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 p-2"
+                          title="Send direct message"
+                        >
+                          <MessageCircle size={16} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleMeetupRequest(contact)}
+                          className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 p-2"
+                          title="Request meetup"
+                        >
+                          <Calendar size={16} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleViewProfile(contact)}
+                          className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 p-2"
+                          title="View profile"
+                        >
+                          <Eye size={16} />
+                        </Button>
+                      </div>
                     </div>
                     {showMissions && (
                       <div className="mt-2 pt-2 border-t border-border/30">
