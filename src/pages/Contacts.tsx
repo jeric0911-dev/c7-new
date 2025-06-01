@@ -1,11 +1,10 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Search, ArrowLeft, User, Eye } from 'lucide-react';
+import { Search, ArrowLeft, User, Eye, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface Contact {
@@ -80,6 +79,7 @@ const Contacts = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [showMissions, setShowMissions] = useState(false);
 
   const filteredContacts = contactsData.filter(contact =>
     contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -119,7 +119,7 @@ const Contacts = () => {
         </div>
 
         {/* Search Bar */}
-        <div className="relative mb-6">
+        <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
           <Input
             type="text"
@@ -129,6 +129,16 @@ const Contacts = () => {
             className="pl-10 bg-input border-border text-foreground placeholder-muted-foreground"
           />
         </div>
+
+        {/* Master Mission Button */}
+        <Button
+          onClick={() => setShowMissions(!showMissions)}
+          variant={showMissions ? "default" : "outline"}
+          className="mb-6 w-full sm:w-auto"
+        >
+          <Users size={16} className="mr-2" />
+          {showMissions ? 'Hide Mission Statements' : 'Show Mission Statements'}
+        </Button>
       </div>
 
       {/* Main Content */}
@@ -143,26 +153,35 @@ const Contacts = () => {
                 {contacts.map((contact) => (
                   <div
                     key={contact.id}
-                    className="flex items-center gap-3 p-3 bg-secondary/20 rounded-lg border border-border hover:bg-secondary/30 transition-colors"
+                    className="flex flex-col gap-3 p-3 bg-secondary/20 rounded-lg border border-border hover:bg-secondary/30 transition-colors"
                   >
-                    <Avatar className="w-12 h-12">
-                      <AvatarImage src={contact.image} alt={contact.name} />
-                      <AvatarFallback className="bg-muted text-muted-foreground">
-                        <User size={20} />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-foreground font-medium truncate">{contact.name}</h3>
-                      <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="w-12 h-12">
+                        <AvatarImage src={contact.image} alt={contact.name} />
+                        <AvatarFallback className="bg-muted text-muted-foreground">
+                          <User size={20} />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-foreground font-medium truncate">{contact.name}</h3>
+                        <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleViewProfile(contact)}
+                        className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30"
+                      >
+                        <Eye size={16} />
+                      </Button>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleViewProfile(contact)}
-                      className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30"
-                    >
-                      <Eye size={16} />
-                    </Button>
+                    {showMissions && (
+                      <div className="mt-2 pt-2 border-t border-border/30">
+                        <p className="text-muted-foreground text-xs leading-relaxed">
+                          {contact.mission || 'No mission statement provided.'}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
