@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,7 +7,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Upload, User, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-
 const ProfileUpload = () => {
   const navigate = useNavigate();
   const [profileImage, setProfileImage] = useState<string | null>(null);
@@ -18,48 +16,43 @@ const ProfileUpload = () => {
     mission: '',
     intro: ''
   });
-
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = e => {
         setProfileImage(e.target?.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
-
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({
       ...prev,
       [field]: value
     }));
   };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Profile data:', { ...formData, profileImage });
+    console.log('Profile data:', {
+      ...formData,
+      profileImage
+    });
     // Handle form submission here
   };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+  return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
       {/* Header */}
       <div className="p-6 pb-4">
         <div className="flex items-center gap-4 mb-6">
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/')}
-            className="text-gray-400 hover:text-white p-2"
-          >
+          <Button variant="ghost" onClick={() => navigate('/')} className="text-gray-400 hover:text-white p-2">
             <ArrowLeft size={24} />
           </Button>
           <div className="relative">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
               Create Profile
             </h1>
-            <div className="C7LInk">C7LInk</div>
+            <div className="">
+          </div>
             <p className="text-gray-400 text-sm">
               Set up your C7Llnk profile
             </p>
@@ -84,21 +77,10 @@ const ProfileUpload = () => {
                       <User size={32} />
                     </AvatarFallback>
                   </Avatar>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    id="profile-image"
-                  />
+                  <input type="file" accept="image/*" onChange={handleImageUpload} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="profile-image" />
                 </div>
                 <Label htmlFor="profile-image" className="text-center">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="bg-secondary border-border text-secondary-foreground hover:bg-accent"
-                    asChild
-                  >
+                  <Button type="button" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent" asChild>
                     <span className="flex items-center gap-2 cursor-pointer">
                       <Upload size={16} />
                       Upload Photo
@@ -112,14 +94,7 @@ const ProfileUpload = () => {
                 <Label htmlFor="name" className="text-foreground">
                   Name
                 </Label>
-                <Input
-                  id="name"
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => handleInputChange('name', e.target.value)}
-                  placeholder="Enter your full name"
-                  className="bg-input border-border text-foreground placeholder-muted-foreground"
-                />
+                <Input id="name" type="text" value={formData.name} onChange={e => handleInputChange('name', e.target.value)} placeholder="Enter your full name" className="bg-input border-border text-foreground placeholder-muted-foreground" />
               </div>
 
               {/* Profession or Giftedness Field */}
@@ -127,14 +102,7 @@ const ProfileUpload = () => {
                 <Label htmlFor="profession" className="text-foreground">
                   Profession or Giftedness
                 </Label>
-                <Input
-                  id="profession"
-                  type="text"
-                  value={formData.profession}
-                  onChange={(e) => handleInputChange('profession', e.target.value)}
-                  placeholder="e.g., Software Developer, Artist, Musician"
-                  className="bg-input border-border text-foreground placeholder-muted-foreground"
-                />
+                <Input id="profession" type="text" value={formData.profession} onChange={e => handleInputChange('profession', e.target.value)} placeholder="e.g., Software Developer, Artist, Musician" className="bg-input border-border text-foreground placeholder-muted-foreground" />
               </div>
 
               {/* Why are you here? Field */}
@@ -142,13 +110,7 @@ const ProfileUpload = () => {
                 <Label htmlFor="mission" className="text-foreground">
                   Why are you here? Mission Statement
                 </Label>
-                <Textarea
-                  id="mission"
-                  value={formData.mission}
-                  onChange={(e) => handleInputChange('mission', e.target.value)}
-                  placeholder="Share your mission, purpose, or what drives you..."
-                  className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]"
-                />
+                <Textarea id="mission" value={formData.mission} onChange={e => handleInputChange('mission', e.target.value)} placeholder="Share your mission, purpose, or what drives you..." className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]" />
               </div>
 
               {/* Who are you looking to meet? Field */}
@@ -156,21 +118,12 @@ const ProfileUpload = () => {
                 <Label htmlFor="intro" className="text-foreground">
                   Who are you looking to meet?
                 </Label>
-                <Textarea
-                  id="intro"
-                  value={formData.intro}
-                  onChange={(e) => handleInputChange('intro', e.target.value)}
-                  placeholder="Name some people, skills or passions you're looking for at this event."
-                  className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[120px]"
-                />
+                <Textarea id="intro" value={formData.intro} onChange={e => handleInputChange('intro', e.target.value)} placeholder="Name some people, skills or passions you're looking for at this event." className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[120px]" />
               </div>
 
               {/* Upload Button */}
               <div className="pt-4">
-                <Button
-                  type="submit"
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
-                >
+                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300">
                   Create Profile
                 </Button>
               </div>
@@ -184,8 +137,6 @@ const ProfileUpload = () => {
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default ProfileUpload;
