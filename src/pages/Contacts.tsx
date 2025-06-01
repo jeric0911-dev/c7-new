@@ -159,7 +159,7 @@ const Contacts = () => {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleViewProfile(contact)}
-                      className="text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
+                      className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30"
                     >
                       <Eye size={16} />
                     </Button>
