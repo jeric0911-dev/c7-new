@@ -53,21 +53,21 @@ const DirectMessage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
       {/* Header */}
-      <div className="p-6 pb-4">
-        <div className="flex items-center gap-4 mb-6">
+      <div className="p-4 sm:p-6 pb-4">
+        <div className="flex items-center gap-3 sm:gap-4 mb-6">
           <Button variant="ghost" onClick={() => navigate('/contacts')} className="text-gray-400 hover:text-white p-2">
             <ArrowLeft size={24} />
           </Button>
           <div className="flex items-center gap-3">
-            <Avatar className="w-12 h-12">
+            <Avatar className="w-10 h-10 sm:w-12 sm:h-12">
               <AvatarImage src={contact.image} alt={contact.name} />
               <AvatarFallback className="bg-muted text-muted-foreground">
                 <User size={20} />
               </AvatarFallback>
             </Avatar>
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-                Message {contact.name}
+              <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+                Message to {contact.name}
               </h1>
               <p className="text-gray-400 text-sm">{contact.profession}</p>
             </div>
@@ -76,7 +76,7 @@ const DirectMessage = () => {
       </div>
 
       {/* Main Content */}
-      <div className="px-6 pb-6 space-y-6">
+      <div className="px-4 sm:px-6 pb-6 space-y-6">
         {/* Preset Messages */}
         <Card className="bg-card border-border backdrop-blur-sm">
           <CardHeader>
@@ -84,20 +84,19 @@ const DirectMessage = () => {
           </CardHeader>
           <CardContent className="space-y-3">
             {presetMessages.map((preset) => (
-              <div key={preset.id} className="space-y-2">
-                <Button
-                  onClick={() => handlePresetMessage(preset.text)}
-                  variant="outline"
-                  className="w-full text-left h-auto p-4 bg-secondary/20 border-border hover:bg-secondary/30 transition-colors"
-                >
-                  <div className="space-y-1">
-                    <div className="text-sm font-medium text-foreground">{preset.description}</div>
-                    <div className="text-xs text-muted-foreground leading-relaxed">
-                      "{preset.text}"
-                    </div>
+              <Button
+                key={preset.id}
+                onClick={() => handlePresetMessage(preset.text)}
+                variant="outline"
+                className="w-full text-left h-auto p-3 sm:p-4 bg-secondary/20 border-border hover:bg-secondary/30 transition-colors"
+              >
+                <div className="space-y-1 w-full">
+                  <div className="text-sm font-medium text-foreground text-left">{preset.description}</div>
+                  <div className="text-xs text-muted-foreground leading-relaxed text-left break-words">
+                    "{preset.text}"
                   </div>
-                </Button>
-              </div>
+                </div>
+              </Button>
             ))}
           </CardContent>
         </Card>
@@ -112,14 +111,14 @@ const DirectMessage = () => {
               placeholder="Write your message here..."
               value={customMessage}
               onChange={(e) => setCustomMessage(e.target.value)}
-              className="min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none"
+              className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none"
               rows={4}
             />
             <div className="flex justify-end">
               <Button
                 onClick={handleCustomMessage}
                 disabled={!customMessage.trim()}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 w-full sm:w-auto"
               >
                 <Send size={16} className="mr-2" />
                 Send Message
