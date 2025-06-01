@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -108,7 +107,7 @@ const Contacts = () => {
 
   const handleMeetupRequest = (contact: Contact) => {
     console.log('Send meetup request to:', contact.name);
-    // TODO: Implement meetup request functionality
+    navigate('/meetup-request');
   };
 
   return (
