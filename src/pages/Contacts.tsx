@@ -4,7 +4,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Search, ArrowLeft, User } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Search, ArrowLeft, User, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface Contact {
@@ -12,22 +13,73 @@ interface Contact {
   name: string;
   profession: string;
   image?: string;
+  mission?: string;
 }
 
 const contactsData: Contact[] = [
-  { id: '1', name: 'Sarah Chen', profession: 'Software Developer', image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face' },
-  { id: '2', name: 'Marcus Johnson', profession: 'Graphic Designer', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' },
-  { id: '3', name: 'Elena Rodriguez', profession: 'Artist', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face' },
-  { id: '4', name: 'David Kim', profession: 'Musician', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face' },
-  { id: '5', name: 'Rachel Green', profession: 'Writer', image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=150&h=150&fit=crop&crop=face' },
-  { id: '6', name: 'Alex Thompson', profession: 'Photographer', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face' },
-  { id: '7', name: 'Maya Patel', profession: 'UX Designer', image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face' },
-  { id: '8', name: 'James Wilson', profession: 'Data Scientist', image: 'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?w=150&h=150&fit=crop&crop=face' },
+  { 
+    id: '1', 
+    name: 'Sarah Chen', 
+    profession: 'Software Developer', 
+    image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face',
+    mission: 'Passionate about creating innovative solutions that bridge the gap between technology and human needs. I believe in building software that makes a meaningful impact on people\'s lives.'
+  },
+  { 
+    id: '2', 
+    name: 'Marcus Johnson', 
+    profession: 'Graphic Designer', 
+    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+    mission: 'Dedicated to visual storytelling that inspires and connects people. My goal is to create designs that not only look beautiful but also communicate powerful messages.'
+  },
+  { 
+    id: '3', 
+    name: 'Elena Rodriguez', 
+    profession: 'Artist', 
+    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
+    mission: 'Through my art, I aim to explore the depths of human emotion and experience. I believe art has the power to heal, inspire, and bring communities together.'
+  },
+  { 
+    id: '4', 
+    name: 'David Kim', 
+    profession: 'Musician', 
+    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+    mission: 'Music is my universal language. I create melodies that transcend boundaries and bring people together, fostering connection and understanding through sound.'
+  },
+  { 
+    id: '5', 
+    name: 'Rachel Green', 
+    profession: 'Writer', 
+    image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=150&h=150&fit=crop&crop=face',
+    mission: 'Words have the power to change the world. I write to give voice to the voiceless and to share stories that matter, inspiring others to take action.'
+  },
+  { 
+    id: '6', 
+    name: 'Alex Thompson', 
+    profession: 'Photographer', 
+    image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
+    mission: 'I capture moments that tell stories and preserve memories. Through my lens, I aim to show the beauty in everyday life and document the human experience.'
+  },
+  { 
+    id: '7', 
+    name: 'Maya Patel', 
+    profession: 'UX Designer', 
+    image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
+    mission: 'Creating user experiences that are intuitive, accessible, and delightful. I believe good design should make technology invisible and empower users to achieve their goals effortlessly.'
+  },
+  { 
+    id: '8', 
+    name: 'James Wilson', 
+    profession: 'Data Scientist', 
+    image: 'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?w=150&h=150&fit=crop&crop=face',
+    mission: 'Using data to uncover insights that drive positive change. I\'m passionate about leveraging analytics to solve complex problems and make data-driven decisions that benefit society.'
+  },
 ];
 
 const Contacts = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const filteredContacts = contactsData.filter(contact =>
     contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -42,6 +94,11 @@ const Contacts = () => {
     acc[profession].push(contact);
     return acc;
   }, {} as Record<string, Contact[]>);
+
+  const handleViewProfile = (contact: Contact) => {
+    setSelectedContact(contact);
+    setIsProfileOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
@@ -86,7 +143,7 @@ const Contacts = () => {
                 {contacts.map((contact) => (
                   <div
                     key={contact.id}
-                    className="flex items-center gap-3 p-3 bg-secondary/20 rounded-lg border border-border hover:bg-secondary/30 transition-colors cursor-pointer"
+                    className="flex items-center gap-3 p-3 bg-secondary/20 rounded-lg border border-border hover:bg-secondary/30 transition-colors"
                   >
                     <Avatar className="w-12 h-12">
                       <AvatarImage src={contact.image} alt={contact.name} />
@@ -98,6 +155,14 @@ const Contacts = () => {
                       <h3 className="text-foreground font-medium truncate">{contact.name}</h3>
                       <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
                     </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleViewProfile(contact)}
+                      className="text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
+                    >
+                      <Eye size={16} />
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -113,6 +178,47 @@ const Contacts = () => {
           </Card>
         )}
       </div>
+
+      {/* Profile Dialog */}
+      <Dialog open={isProfileOpen} onOpenChange={setIsProfileOpen}>
+        <DialogContent className="bg-card border-border backdrop-blur-sm max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-card-foreground text-center">Profile</DialogTitle>
+          </DialogHeader>
+          {selectedContact && (
+            <div className="space-y-6">
+              {/* Profile Image */}
+              <div className="flex justify-center">
+                <Avatar className="w-24 h-24">
+                  <AvatarImage src={selectedContact.image} alt={selectedContact.name} />
+                  <AvatarFallback className="bg-muted text-muted-foreground">
+                    <User size={32} />
+                  </AvatarFallback>
+                </Avatar>
+              </div>
+
+              {/* Name */}
+              <div className="text-center">
+                <h2 className="text-xl font-bold text-foreground">{selectedContact.name}</h2>
+              </div>
+
+              {/* Profession/Giftedness */}
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium text-muted-foreground">Profession or Giftedness</h3>
+                <p className="text-foreground">{selectedContact.profession}</p>
+              </div>
+
+              {/* Mission Statement */}
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium text-muted-foreground">Mission Statement</h3>
+                <p className="text-foreground text-sm leading-relaxed">
+                  {selectedContact.mission || 'No mission statement provided.'}
+                </p>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
