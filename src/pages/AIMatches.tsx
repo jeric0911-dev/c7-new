@@ -182,18 +182,20 @@ const AIMatches = () => {
           </div>
         </div>
 
-        {/* Match Info */}
-        <div className="bg-card/20 border border-border rounded-lg p-4 mb-4">
-          <div className="flex items-center gap-2 mb-2">
-            <RefreshCcw size={16} className="text-purple-400" />
-            <span className="text-sm font-medium text-purple-400">Matched Keywords</span>
+        {/* Update Button - moved up and styled */}
+        {!isEditingCriteria ? (
+          <div className="mb-6">
+            <Button
+              onClick={() => setIsEditingCriteria(true)}
+              className="bg-purple-800 hover:bg-purple-700 text-white rounded-full px-6 py-2"
+            >
+              <Edit3 size={14} className="mr-2" />
+              Update Who are you looking to meet
+            </Button>
           </div>
-          {!isEditingCriteria ? (
-            <p className="text-xs text-muted-foreground mb-2">
-              Based on your profile: "{searchCriteria}"
-            </p>
-          ) : (
-            <div className="space-y-2 mb-2">
+        ) : (
+          <div className="bg-card/20 border border-border rounded-lg p-4 mb-6">
+            <div className="space-y-2">
               <div className="relative">
                 <Textarea
                   value={searchCriteria}
@@ -237,21 +239,6 @@ const AIMatches = () => {
                 </Button>
               </div>
             </div>
-          )}
-        </div>
-
-        {/* Update Button */}
-        {!isEditingCriteria && (
-          <div className="mb-6">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsEditingCriteria(true)}
-              className="bg-secondary border-border text-secondary-foreground hover:bg-accent"
-            >
-              <Edit3 size={14} className="mr-2" />
-              Update Who are you looking to meet
-            </Button>
           </div>
         )}
       </div>
