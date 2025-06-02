@@ -1,13 +1,9 @@
-
 import { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Search, ArrowLeft, User, Eye, Users, MessageCircle, Calendar, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import ContactsHeader from '@/components/contacts/ContactsHeader';
+import ContactsGrid from '@/components/contacts/ContactsGrid';
+import ContactProfileDialog from '@/components/contacts/ContactProfileDialog';
 
 interface Contact {
   id: string;
@@ -139,178 +135,33 @@ const Contacts = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
-      {/* Header */}
-      <div className="p-6 pb-4">
-        <div className="flex items-center gap-4 mb-6">
-          <Button variant="ghost" onClick={() => navigate('/')} className="text-gray-400 hover:text-white p-2">
-            <ArrowLeft size={24} />
-          </Button>
-          <div className="relative">
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-              Contacts ({favoriteContacts.size})
-            </h1>
-            <p className="text-gray-400 text-sm">
-              Connect with professionals and talented individuals
-            </p>
-          </div>
-        </div>
+      <ContactsHeader
+        contactsCount={favoriteContacts.size}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        showMissions={showMissions}
+        onToggleMissions={() => setShowMissions(!showMissions)}
+      />
 
-        {/* Search Bar */}
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
-          <Input
-            type="text"
-            placeholder="Search by name or profession..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-input border-border text-foreground placeholder-muted-foreground"
-          />
-        </div>
-
-        {/* Master Mission Button */}
-        <Button
-          onClick={() => setShowMissions(!showMissions)}
-          variant={showMissions ? "default" : "outline"}
-          className="mb-6 w-full sm:w-auto"
-        >
-          <Users size={16} className="mr-2" />
-          {showMissions ? 'Hide Mission Statements' : 'Show Mission Statements'}
-        </Button>
-      </div>
-
-      {/* Main Content */}
       <div className="px-6 pb-6">
-        {Object.entries(groupedContacts).map(([profession, contacts]) => (
-          <Card key={profession} className="bg-card border-border backdrop-blur-sm mb-6">
-            <CardHeader>
-              <CardTitle className="text-card-foreground text-lg">{profession}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {contacts.map((contact) => (
-                  <div
-                    key={contact.id}
-                    className="flex flex-col gap-3 p-3 bg-secondary/20 rounded-lg border border-border hover:bg-secondary/30 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Avatar className="w-12 h-12">
-                        <AvatarImage src={contact.image} alt={contact.name} />
-                        <AvatarFallback className="bg-muted text-muted-foreground">
-                          <User size={20} />
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-foreground font-medium truncate">{contact.name}</h3>
-                        <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
-                        {contact.eventTitle && (
-                          <p className="text-purple-400 text-xs truncate">{contact.eventTitle}</p>
-                        )}
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleRemoveFromContacts(contact)}
-                          className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 p-2"
-                          title="Remove from contacts"
-                        >
-                          <Heart 
-                            size={16} 
-                            fill="currentColor"
-                          />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDirectMessage(contact)}
-                          className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 p-2"
-                          title="Send direct message"
-                        >
-                          <MessageCircle size={16} />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleMeetupRequest(contact)}
-                          className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 p-2"
-                          title="Request meetup"
-                        >
-                          <Calendar size={16} />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleViewProfile(contact)}
-                          className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 p-2"
-                          title="View profile"
-                        >
-                          <Eye size={16} />
-                        </Button>
-                      </div>
-                    </div>
-                    {showMissions && (
-                      <div className="mt-2 pt-2 border-t border-border/30">
-                        <p className="text-muted-foreground text-xs leading-relaxed">
-                          {contact.mission || 'No mission statement provided.'}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-
-        {filteredContacts.length === 0 && (
-          <Card className="bg-card border-border backdrop-blur-sm">
-            <CardContent className="text-center py-12">
-              <p className="text-muted-foreground">No contacts found matching your search.</p>
-            </CardContent>
-          </Card>
-        )}
+        <ContactsGrid
+          groupedContacts={groupedContacts}
+          showMissions={showMissions}
+          onViewProfile={handleViewProfile}
+          onDirectMessage={handleDirectMessage}
+          onMeetupRequest={handleMeetupRequest}
+          onRemoveFromContacts={handleRemoveFromContacts}
+        />
       </div>
 
-      {/* Profile Dialog */}
-      <Dialog open={isProfileOpen} onOpenChange={setIsProfileOpen}>
-        <DialogContent className="bg-card border-border backdrop-blur-sm max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-card-foreground text-center">Profile</DialogTitle>
-          </DialogHeader>
-          {selectedContact && (
-            <div className="space-y-6">
-              {/* Profile Image */}
-              <div className="flex justify-center">
-                <Avatar className="w-24 h-24">
-                  <AvatarImage src={selectedContact.image} alt={selectedContact.name} />
-                  <AvatarFallback className="bg-muted text-muted-foreground">
-                    <User size={32} />
-                  </AvatarFallback>
-                </Avatar>
-              </div>
-
-              {/* Name */}
-              <div className="text-center">
-                <h2 className="text-xl font-bold text-foreground">{selectedContact.name}</h2>
-              </div>
-
-              {/* Profession/Skills */}
-              <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">Profession or Skills</h3>
-                <p className="text-foreground">{selectedContact.profession}</p>
-              </div>
-
-              {/* Mission Statement */}
-              <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">Mission Statement</h3>
-                <p className="text-foreground text-sm leading-relaxed">
-                  {selectedContact.mission || 'No mission statement provided.'}
-                </p>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <ContactProfileDialog
+        isOpen={isProfileOpen}
+        onClose={() => {
+          setIsProfileOpen(false);
+          setSelectedContact(null);
+        }}
+        contact={selectedContact}
+      />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
