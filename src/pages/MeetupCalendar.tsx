@@ -1,10 +1,9 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare, X, Smile } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare, X, Smile, MapPin, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { format, addDays, startOfWeek, addWeeks, subWeeks } from 'date-fns';
 import FooterNavigation from '@/components/FooterNavigation';
@@ -36,6 +35,13 @@ const MeetupCalendar = () => {
     const ampm = hour >= 12 ? 'pm' : 'am';
     const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
     return `${displayHour}:${minutes}${ampm}`;
+  };
+
+  // Function to open location in maps
+  const openInMaps = (location: string) => {
+    const encodedLocation = encodeURIComponent(location);
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedLocation}`;
+    window.open(mapsUrl, '_blank');
   };
 
   // Mock accepted meetup data - in a real app this would come from a backend
@@ -292,7 +298,15 @@ const MeetupCalendar = () => {
               {selectedMeetup.location && (
                 <div className="flex items-center gap-2 text-gray-300">
                   <Briefcase size={16} />
-                  <span className="text-sm">{selectedMeetup.location}</span>
+                  <span className="text-sm flex-1">{selectedMeetup.location}</span>
+                  <Button
+                    onClick={() => openInMaps(selectedMeetup.location!)}
+                    variant="ghost"
+                    size="sm"
+                    className="text-purple-400 hover:text-purple-300 p-1"
+                  >
+                    <MapPin size={16} />
+                  </Button>
                 </div>
               )}
               {selectedMeetup.notes && (
@@ -335,6 +349,7 @@ const MeetupCalendar = () => {
                       onClick={handleCancelMeetup}
                       className="w-full bg-red-900 hover:bg-red-800 text-white"
                     >
+                      <XCircle size={16} className="mr-2" />
                       Confirm Cancel
                     </Button>
                     <Button 
