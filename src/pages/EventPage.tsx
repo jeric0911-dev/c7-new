@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { MessageSquare, RefreshCcw, Heart, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -96,10 +97,10 @@ const EventPage = () => {
           <Button 
             variant="outline"
             onClick={handleCrowdClick}
-            className={`flex-1 border-border py-4 text-lg font-semibold flex items-center gap-2 ${
+            className={`flex-1 border-purple-400 py-4 text-lg font-semibold flex items-center gap-2 ${
               activeButton === 'crowd' 
-                ? 'bg-purple-950/50 text-white hover:bg-purple-900/50 border-purple-700/30' 
-                : 'bg-purple-950/50 text-white hover:bg-purple-900/50 border-purple-700/30'
+                ? 'bg-purple-900 text-white hover:bg-purple-800 border-purple-400' 
+                : 'bg-purple-900 text-white hover:bg-purple-800 border-purple-400'
             }`}
           >
             <RefreshCcw size={20} />
