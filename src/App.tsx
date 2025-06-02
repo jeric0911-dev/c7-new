@@ -16,6 +16,7 @@ import Notifications from "./pages/Notifications";
 import HamburgerMenu from "./pages/HamburgerMenu";
 import UserAgreement from "./pages/UserAgreement";
 import Payment from "./pages/Payment";
+import AIMatches from "./pages/AIMatches";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -39,6 +40,7 @@ const App = () => (
           <Route path="/menu" element={<HamburgerMenu />} />
           <Route path="/user-agreement" element={<UserAgreement />} />
           <Route path="/payment" element={<Payment />} />
+          <Route path="/ai-matches" element={<AIMatches />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

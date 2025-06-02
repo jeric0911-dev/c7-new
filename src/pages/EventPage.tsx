@@ -1,14 +1,15 @@
-
 import { useState } from 'react';
 import { MessageSquare, RefreshCcw, Heart, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
 
 const EventPage = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
   const [activeButton, setActiveButton] = useState<'crowd' | 'ai-match'>('crowd');
 
@@ -38,6 +39,7 @@ const EventPage = () => {
 
   const handleAiMatchClick = () => {
     setActiveButton('ai-match');
+    navigate('/ai-matches');
   };
 
   return (
