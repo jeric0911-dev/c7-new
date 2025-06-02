@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { MessageSquare, RefreshCcw, Heart, Newspaper } from 'lucide-react';
+import { MessageSquare, RefreshCcw, Heart, Newspaper, MoreVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
@@ -38,6 +44,10 @@ const EventPage = () => {
     setActiveButton('ai-match');
     navigate('/ai-matches');
   };
+
+  // Check if current user is admin (this would normally come from authentication)
+  const isCurrentUserAdmin = true; // This should be determined by actual auth state
+
   return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
@@ -100,9 +110,56 @@ const EventPage = () => {
                   </Avatar>
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-card-foreground font-semibold text-lg">Jane Smith</h3>
-                  <p className="text-purple-400 mb-2">Software Engineer</p>
-                  <p className="text-sm text-zinc-50">Building innovative tech solutions to connect people and transform communities through code.</p>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="text-card-foreground font-semibold text-lg">Jane Smith</h3>
+                      <p className="text-purple-400 mb-2">Software Engineer</p>
+                      <p className="text-sm text-zinc-50">Building innovative tech solutions to connect people and transform communities through code.</p>
+                    </div>
+                    
+                    {/* 3-dot menu */}
+                    <ContextMenu>
+                      <ContextMenuTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-gray-400 hover:text-white p-1"
+                        >
+                          <MoreVertical size={16} />
+                        </Button>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent className="w-48">
+                        <ContextMenuItem onClick={() => navigate('/report-abuse/jane-smith', { 
+                          state: { 
+                            profile: {
+                              id: 'jane-smith',
+                              name: 'Jane Smith',
+                              profession: 'Software Engineer',
+                              mission: 'Building innovative tech solutions to connect people and transform communities through code.',
+                              image: 'https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop',
+                              matchKeywords: []
+                            }
+                          }
+                        })}>
+                          Report Abuse
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={() => toast({
+                          title: "User Blocked",
+                          description: "Jane Smith has been blocked.",
+                        })}>
+                          Block
+                        </ContextMenuItem>
+                        {isCurrentUserAdmin && (
+                          <ContextMenuItem onClick={() => toast({
+                            title: "User Removed",
+                            description: "Jane Smith has been removed from the event.",
+                          })} className="text-red-600">
+                            Remove User
+                          </ContextMenuItem>
+                        )}
+                      </ContextMenuContent>
+                    </ContextMenu>
+                  </div>
                 </div>
               </div>
               <div className="flex gap-4 justify-center">
@@ -130,9 +187,56 @@ const EventPage = () => {
                   </Avatar>
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-card-foreground font-semibold text-lg">Michael Johnson</h3>
-                  <p className="text-purple-400 mb-2">Creative Director</p>
-                  <p className="text-sm text-zinc-50">Passionate about visual storytelling and creating meaningful brand experiences that inspire.</p>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="text-card-foreground font-semibold text-lg">Michael Johnson</h3>
+                      <p className="text-purple-400 mb-2">Creative Director</p>
+                      <p className="text-sm text-zinc-50">Passionate about visual storytelling and creating meaningful brand experiences that inspire.</p>
+                    </div>
+                    
+                    {/* 3-dot menu */}
+                    <ContextMenu>
+                      <ContextMenuTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-gray-400 hover:text-white p-1"
+                        >
+                          <MoreVertical size={16} />
+                        </Button>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent className="w-48">
+                        <ContextMenuItem onClick={() => navigate('/report-abuse/michael-johnson', { 
+                          state: { 
+                            profile: {
+                              id: 'michael-johnson',
+                              name: 'Michael Johnson',
+                              profession: 'Creative Director',
+                              mission: 'Passionate about visual storytelling and creating meaningful brand experiences that inspire.',
+                              image: 'https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop',
+                              matchKeywords: []
+                            }
+                          }
+                        })}>
+                          Report Abuse
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={() => toast({
+                          title: "User Blocked",
+                          description: "Michael Johnson has been blocked.",
+                        })}>
+                          Block
+                        </ContextMenuItem>
+                        {isCurrentUserAdmin && (
+                          <ContextMenuItem onClick={() => toast({
+                            title: "User Removed",
+                            description: "Michael Johnson has been removed from the event.",
+                          })} className="text-red-600">
+                            Remove User
+                          </ContextMenuItem>
+                        )}
+                      </ContextMenuContent>
+                    </ContextMenu>
+                  </div>
                 </div>
               </div>
               <div className="flex gap-4 justify-center">
@@ -160,9 +264,56 @@ const EventPage = () => {
                   </Avatar>
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-card-foreground font-semibold text-lg">Sarah Davis</h3>
-                  <p className="text-purple-400 mb-2">Data Scientist</p>
-                  <p className="text-sm text-zinc-50">Using data insights to solve complex problems and drive positive change in healthcare and beyond.</p>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="text-card-foreground font-semibold text-lg">Sarah Davis</h3>
+                      <p className="text-purple-400 mb-2">Data Scientist</p>
+                      <p className="text-sm text-zinc-50">Using data insights to solve complex problems and drive positive change in healthcare and beyond.</p>
+                    </div>
+                    
+                    {/* 3-dot menu */}
+                    <ContextMenu>
+                      <ContextMenuTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-gray-400 hover:text-white p-1"
+                        >
+                          <MoreVertical size={16} />
+                        </Button>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent className="w-48">
+                        <ContextMenuItem onClick={() => navigate('/report-abuse/sarah-davis', { 
+                          state: { 
+                            profile: {
+                              id: 'sarah-davis',
+                              name: 'Sarah Davis',
+                              profession: 'Data Scientist',
+                              mission: 'Using data insights to solve complex problems and drive positive change in healthcare and beyond.',
+                              image: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop',
+                              matchKeywords: []
+                            }
+                          }
+                        })}>
+                          Report Abuse
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={() => toast({
+                          title: "User Blocked",
+                          description: "Sarah Davis has been blocked.",
+                        })}>
+                          Block
+                        </ContextMenuItem>
+                        {isCurrentUserAdmin && (
+                          <ContextMenuItem onClick={() => toast({
+                            title: "User Removed",
+                            description: "Sarah Davis has been removed from the event.",
+                          })} className="text-red-600">
+                            Remove User
+                          </ContextMenuItem>
+                        )}
+                      </ContextMenuContent>
+                    </ContextMenu>
+                  </div>
                 </div>
               </div>
               <div className="flex gap-4 justify-center">

@@ -1,8 +1,16 @@
 
-import { Heart } from 'lucide-react';
+import { Heart, MoreVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 
 interface Profile {
   id: string;
@@ -19,6 +27,7 @@ interface ProfileCardProps {
   onToggleFavorite: (profileId: string, profileName: string) => void;
   onMessage: (profileName: string) => void;
   onMeetupRequest: (profileName: string) => void;
+  isAdmin?: boolean;
 }
 
 const ProfileCard = ({ 
@@ -26,8 +35,34 @@ const ProfileCard = ({
   isFavorite, 
   onToggleFavorite, 
   onMessage, 
-  onMeetupRequest 
+  onMeetupRequest,
+  isAdmin = false
 }: ProfileCardProps) => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handleReportAbuse = () => {
+    navigate(`/report-abuse/${profile.id}`, { 
+      state: { 
+        profile: profile 
+      }
+    });
+  };
+
+  const handleBlock = () => {
+    toast({
+      title: "User Blocked",
+      description: `${profile.name} has been blocked.`,
+    });
+  };
+
+  const handleRemoveUser = () => {
+    toast({
+      title: "User Removed",
+      description: `${profile.name} has been removed from the event.`,
+    });
+  };
+
   return (
     <Card className="bg-card border-border backdrop-blur-sm">
       <CardContent className="p-4">
@@ -41,9 +76,39 @@ const ProfileCard = ({
             </Avatar>
           </div>
           <div className="flex-1">
-            <h3 className="text-card-foreground font-semibold text-lg">{profile.name}</h3>
-            <p className="mb-2 text-violet-300">{profile.profession}</p>
-            <p className="text-sm mb-2 text-zinc-50">{profile.mission}</p>
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <h3 className="text-card-foreground font-semibold text-lg">{profile.name}</h3>
+                <p className="mb-2 text-violet-300">{profile.profession}</p>
+                <p className="text-sm mb-2 text-zinc-50">{profile.mission}</p>
+              </div>
+              
+              {/* 3-dot menu */}
+              <ContextMenu>
+                <ContextMenuTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-gray-400 hover:text-white p-1"
+                  >
+                    <MoreVertical size={16} />
+                  </Button>
+                </ContextMenuTrigger>
+                <ContextMenuContent className="w-48">
+                  <ContextMenuItem onClick={handleReportAbuse}>
+                    Report Abuse
+                  </ContextMenuItem>
+                  <ContextMenuItem onClick={handleBlock}>
+                    Block
+                  </ContextMenuItem>
+                  {isAdmin && (
+                    <ContextMenuItem onClick={handleRemoveUser} className="text-red-600">
+                      Remove User
+                    </ContextMenuItem>
+                  )}
+                </ContextMenuContent>
+              </ContextMenu>
+            </div>
             
             {/* Match Keywords */}
             <div className="flex flex-wrap gap-1">
