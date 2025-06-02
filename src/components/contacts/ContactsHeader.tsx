@@ -1,8 +1,6 @@
-
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Users } from 'lucide-react';
-
 interface ContactsHeaderProps {
   contactsCount: number;
   searchTerm: string;
@@ -10,7 +8,6 @@ interface ContactsHeaderProps {
   showMissions: boolean;
   onToggleMissions: () => void;
 }
-
 const ContactsHeader = ({
   contactsCount,
   searchTerm,
@@ -18,8 +15,7 @@ const ContactsHeader = ({
   showMissions,
   onToggleMissions
 }: ContactsHeaderProps) => {
-  return (
-    <div className="p-6 pb-4">
+  return <div className="p-6 pb-4">
       <div className="flex items-center gap-4 mb-6">
         <div className="relative">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
@@ -31,26 +27,14 @@ const ContactsHeader = ({
       {/* Search Bar */}
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
-        <Input
-          type="text"
-          placeholder="Search by name or profession..."
-          value={searchTerm}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-10 bg-input border-purple-500 text-foreground placeholder-muted-foreground"
-        />
+        <Input type="text" placeholder="Search by name or profession..." value={searchTerm} onChange={e => onSearchChange(e.target.value)} className="pl-10 border-purple-500 text-foreground placeholder-muted-foreground bg-gray-950" />
       </div>
 
       {/* Master Mission Button */}
-      <Button
-        onClick={onToggleMissions}
-        variant={showMissions ? "default" : "outline"}
-        className="mb-6 w-full sm:w-auto"
-      >
+      <Button onClick={onToggleMissions} variant={showMissions ? "default" : "outline"} className="mb-6 w-full sm:w-auto">
         <Users size={16} className="mr-2" />
         {showMissions ? 'Hide Mission Statements' : 'Show Mission Statements'}
       </Button>
-    </div>
-  );
+    </div>;
 };
-
 export default ContactsHeader;
