@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { ArrowLeft, User, MessageSquare, Users, Heart, Newspaper } from 'lucide-react';
+import { ArrowLeft, User, MessageSquare, Users, Heart, Newspaper, Check, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import FooterNavigation from '@/components/FooterNavigation';
+import ProfilePictureModal from '@/components/ProfilePictureModal';
+import { useToast } from '@/hooks/use-toast';
 
 interface Notification {
   id: string;
@@ -22,8 +24,18 @@ interface Notification {
 
 const Notifications = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [selectedNotifications, setSelectedNotifications] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<string>('all');
+  const [expandedMissions, setExpandedMissions] = useState<string[]>([]);
+  const [profileModalState, setProfileModalState] = useState<{
+    isOpen: boolean;
+    imageSrc?: string;
+    name: string;
+  }>({
+    isOpen: false,
+    name: ''
+  });
 
   // Mock notification data
   const notifications: Notification[] = [
@@ -97,6 +109,38 @@ const Notifications = () => {
     );
   };
 
+  const handleProfileClick = (imageSrc: string, name: string) => {
+    setProfileModalState({
+      isOpen: true,
+      imageSrc,
+      name
+    });
+  };
+
+  const handleAcceptMeetup = (notificationId: string, name: string) => {
+    console.log('Accepting meetup request from:', name);
+    toast({
+      title: "Meetup Accepted",
+      description: `You accepted the meetup request from ${name}`,
+    });
+  };
+
+  const handleDeclineMeetup = (notificationId: string, name: string) => {
+    console.log('Declining meetup request from:', name);
+    toast({
+      title: "Meetup Declined",
+      description: `You declined the meetup request from ${name}`,
+    });
+  };
+
+  const toggleMissionExpansion = (notificationId: string) => {
+    setExpandedMissions(prev => 
+      prev.includes(notificationId)
+        ? prev.filter(id => id !== notificationId)
+        : [...prev, notificationId]
+    );
+  };
+
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'meetup':
@@ -156,55 +200,106 @@ const Notifications = () => {
     return notifications.filter(n => n.type === type && !n.isRead).length;
   };
 
-  const renderNotificationCard = (notification: Notification) => (
-    <div
-      key={notification.id}
-      onClick={() => handleNotificationTap(notification.id)}
-      className={cn(
-        "p-3 rounded-lg border cursor-pointer transition-colors",
-        selectedNotifications.includes(notification.id)
-          ? "bg-secondary/30 border-primary/50"
-          : "bg-secondary/10 border-border hover:bg-secondary/20",
-        !notification.isRead && "border-l-4",
-        notification.type === 'meetup' && !notification.isRead && "border-l-green-500",
-        notification.type === 'message' && !notification.isRead && "border-l-blue-500",
-        notification.type === 'ai-match' && !notification.isRead && "border-l-pink-500",
-        notification.type === 'event-news' && !notification.isRead && "border-l-orange-500"
-      )}
-    >
-      <div className="flex items-start gap-3">
-        <Avatar className="w-10 h-10 flex-shrink-0">
-          <AvatarImage src={notification.image} alt={notification.name} />
-          <AvatarFallback className="bg-muted text-muted-foreground">
-            <User size={16} />
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="font-semibold text-foreground text-sm">{notification.name}</h3>
-            <span className="text-xs text-muted-foreground flex-shrink-0">
-              {formatTimestamp(notification.timestamp)}
-            </span>
-          </div>
-          <p className={cn(
-            "text-xs font-medium mb-1",
-            notification.type === 'meetup' && "text-green-400",
-            notification.type === 'message' && "text-blue-400",
-            notification.type === 'ai-match' && "text-pink-400",
-            notification.type === 'event-news' && "text-orange-400"
-          )}>
-            {notification.profession}
-          </p>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {truncateMission(notification.mission)}
-            {notification.mission.length > 80 && (
-              <span className="text-primary cursor-pointer hover:underline ml-1">more...</span>
+  const renderNotificationCard = (notification: Notification) => {
+    const isExpanded = expandedMissions.includes(notification.id);
+    const shouldShowMore = notification.mission.length > 80;
+
+    return (
+      <div
+        key={notification.id}
+        onClick={() => handleNotificationTap(notification.id)}
+        className={cn(
+          "p-3 rounded-lg border cursor-pointer transition-colors",
+          selectedNotifications.includes(notification.id)
+            ? "bg-secondary/30 border-primary/50"
+            : "bg-secondary/10 border-border hover:bg-secondary/20",
+          !notification.isRead && "border-l-4",
+          notification.type === 'meetup' && !notification.isRead && "border-l-green-500",
+          notification.type === 'message' && !notification.isRead && "border-l-blue-500",
+          notification.type === 'ai-match' && !notification.isRead && "border-l-pink-500",
+          notification.type === 'event-news' && !notification.isRead && "border-l-orange-500"
+        )}
+      >
+        <div className="flex items-start gap-3">
+          <Avatar 
+            className="w-10 h-10 flex-shrink-0 cursor-pointer" 
+            onClick={(e) => {
+              e.stopPropagation();
+              handleProfileClick(notification.image, notification.name);
+            }}
+          >
+            <AvatarImage src={notification.image} alt={notification.name} />
+            <AvatarFallback className="bg-muted text-muted-foreground">
+              <User size={16} />
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="font-semibold text-white text-sm">{notification.name}</h3>
+              <span className="text-xs text-muted-foreground flex-shrink-0">
+                {formatTimestamp(notification.timestamp)}
+              </span>
+            </div>
+            <p className={cn(
+              "font-medium mb-1 text-white",
+              "text-sm" // 25% bigger than xs (12px -> 14px)
+            )}>
+              {notification.profession}
+            </p>
+            <div 
+              className="text-white leading-relaxed text-sm cursor-pointer" // 25% bigger and white
+              onClick={(e) => {
+                e.stopPropagation();
+                if (shouldShowMore) {
+                  toggleMissionExpansion(notification.id);
+                }
+              }}
+            >
+              {isExpanded ? (
+                <span>{notification.mission}</span>
+              ) : (
+                <span>
+                  {truncateMission(notification.mission)}
+                  {shouldShowMore && (
+                    <span className="text-primary hover:underline ml-1">more...</span>
+                  )}
+                </span>
+              )}
+            </div>
+
+            {/* Accept/Decline buttons for meetup requests */}
+            {notification.type === 'meetup' && (
+              <div className="flex gap-2 mt-3">
+                <Button
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAcceptMeetup(notification.id, notification.name);
+                  }}
+                  className="bg-green-600 hover:bg-green-700 text-white flex-1"
+                >
+                  <Check size={14} className="mr-1" />
+                  Accept
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeclineMeetup(notification.id, notification.name);
+                  }}
+                  className="flex-1"
+                >
+                  <X size={14} className="mr-1" />
+                  Decline
+                </Button>
+              </div>
             )}
-          </p>
+          </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-20">
@@ -278,6 +373,14 @@ const Notifications = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Profile Picture Modal */}
+      <ProfilePictureModal
+        isOpen={profileModalState.isOpen}
+        onClose={() => setProfileModalState({ isOpen: false, name: '' })}
+        imageSrc={profileModalState.imageSrc}
+        name={profileModalState.name}
+      />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
