@@ -52,11 +52,11 @@ const ContactCard = ({
             variant="ghost"
             size="sm"
             onClick={() => onRemoveFromContacts(contact)}
-            className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 p-2"
+            className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 p-2"
             title="Remove from contacts"
           >
             <Heart 
-              size={25} 
+              size={31} 
               fill="currentColor"
             />
           </Button>
@@ -64,35 +64,35 @@ const ContactCard = ({
             variant="ghost"
             size="sm"
             onClick={() => onDirectMessage(contact)}
-            className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 p-2"
+            className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 border border-purple-400 p-2 font-bold"
             title="Send direct message"
           >
-            <MessageCircle size={25} />
+            <MessageCircle size={31} />
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onMeetupRequest(contact)}
-            className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 p-2"
+            className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 border border-purple-400 p-2 font-bold"
             title="Request meetup"
           >
-            <Calendar size={25} />
+            <Calendar size={31} />
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onViewProfile(contact)}
-            className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 p-2"
+            className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 border border-purple-400 p-2"
             title="View profile"
           >
-            <Eye size={25} />
+            <Eye size={31} />
           </Button>
         </div>
       )}
       
       {showMissions && (
         <div className="mt-2 pt-2 border-t border-border/30">
-          <p className="text-white text-lg leading-relaxed">
+          <p className="text-white text-2xl leading-relaxed">
             {contact.mission || 'No mission statement provided.'}
           </p>
         </div>
