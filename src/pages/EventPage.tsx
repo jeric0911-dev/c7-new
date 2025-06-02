@@ -1,24 +1,24 @@
+
 import { useState } from 'react';
 import { MessageSquare, RefreshCcw, Heart, Newspaper, MoreVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
+
 const EventPage = () => {
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
   const [activeButton, setActiveButton] = useState<'crowd' | 'ai-match'>('crowd');
+  
   const handleToggleFavorite = (profileId: string, profileName: string) => {
     const newFavorites = new Set(favoriteProfiles);
     if (favoriteProfiles.has(profileId)) {
@@ -37,9 +37,11 @@ const EventPage = () => {
       });
     }
   };
+  
   const handleCrowdClick = () => {
     setActiveButton('crowd');
   };
+  
   const handleAiMatchClick = () => {
     setActiveButton('ai-match');
     navigate('/ai-matches');
@@ -48,7 +50,8 @@ const EventPage = () => {
   // Check if current user is admin (this would normally come from authentication)
   const isCurrentUserAdmin = true; // This should be determined by actual auth state
 
-  return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
         <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=300&fit=crop" alt="Event Header" className="w-full h-full object-cover" />
@@ -118,8 +121,8 @@ const EventPage = () => {
                     </div>
                     
                     {/* 3-dot menu */}
-                    <ContextMenu>
-                      <ContextMenuTrigger asChild>
+                    <Popover>
+                      <PopoverTrigger asChild>
                         <Button 
                           variant="ghost" 
                           size="sm" 
@@ -127,38 +130,42 @@ const EventPage = () => {
                         >
                           <MoreVertical size={16} />
                         </Button>
-                      </ContextMenuTrigger>
-                      <ContextMenuContent className="w-48">
-                        <ContextMenuItem onClick={() => navigate('/report-abuse/jane-smith', { 
-                          state: { 
-                            profile: {
-                              id: 'jane-smith',
-                              name: 'Jane Smith',
-                              profession: 'Software Engineer',
-                              mission: 'Building innovative tech solutions to connect people and transform communities through code.',
-                              image: 'https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop',
-                              matchKeywords: []
-                            }
-                          }
-                        })}>
-                          Report Abuse
-                        </ContextMenuItem>
-                        <ContextMenuItem onClick={() => toast({
-                          title: "User Blocked",
-                          description: "Jane Smith has been blocked.",
-                        })}>
-                          Block
-                        </ContextMenuItem>
-                        {isCurrentUserAdmin && (
-                          <ContextMenuItem onClick={() => toast({
-                            title: "User Removed",
-                            description: "Jane Smith has been removed from the event.",
-                          })} className="text-red-600">
-                            Remove User
-                          </ContextMenuItem>
-                        )}
-                      </ContextMenuContent>
-                    </ContextMenu>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-48 p-1">
+                        <div className="flex flex-col">
+                          <Button
+                            variant="ghost"
+                            className="justify-start text-left h-auto p-2 text-sm"
+                            onClick={() => navigate('/report-abuse/jane-smith', { 
+                              state: { 
+                                profile: {
+                                  id: 'jane-smith',
+                                  name: 'Jane Smith',
+                                  profession: 'Software Engineer',
+                                  mission: 'Building innovative tech solutions to connect people and transform communities through code.',
+                                  image: 'https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop',
+                                  matchKeywords: []
+                                }
+                              }
+                            })}
+                          >
+                            Report Abuse or Block
+                          </Button>
+                          {isCurrentUserAdmin && (
+                            <Button
+                              variant="ghost"
+                              className="justify-start text-left h-auto p-2 text-sm text-red-600 hover:text-red-600"
+                              onClick={() => toast({
+                                title: "User Removed",
+                                description: "Jane Smith has been removed from the event.",
+                              })}
+                            >
+                              Remove User
+                            </Button>
+                          )}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </div>
               </div>
@@ -195,8 +202,8 @@ const EventPage = () => {
                     </div>
                     
                     {/* 3-dot menu */}
-                    <ContextMenu>
-                      <ContextMenuTrigger asChild>
+                    <Popover>
+                      <PopoverTrigger asChild>
                         <Button 
                           variant="ghost" 
                           size="sm" 
@@ -204,38 +211,42 @@ const EventPage = () => {
                         >
                           <MoreVertical size={16} />
                         </Button>
-                      </ContextMenuTrigger>
-                      <ContextMenuContent className="w-48">
-                        <ContextMenuItem onClick={() => navigate('/report-abuse/michael-johnson', { 
-                          state: { 
-                            profile: {
-                              id: 'michael-johnson',
-                              name: 'Michael Johnson',
-                              profession: 'Creative Director',
-                              mission: 'Passionate about visual storytelling and creating meaningful brand experiences that inspire.',
-                              image: 'https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop',
-                              matchKeywords: []
-                            }
-                          }
-                        })}>
-                          Report Abuse
-                        </ContextMenuItem>
-                        <ContextMenuItem onClick={() => toast({
-                          title: "User Blocked",
-                          description: "Michael Johnson has been blocked.",
-                        })}>
-                          Block
-                        </ContextMenuItem>
-                        {isCurrentUserAdmin && (
-                          <ContextMenuItem onClick={() => toast({
-                            title: "User Removed",
-                            description: "Michael Johnson has been removed from the event.",
-                          })} className="text-red-600">
-                            Remove User
-                          </ContextMenuItem>
-                        )}
-                      </ContextMenuContent>
-                    </ContextMenu>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-48 p-1">
+                        <div className="flex flex-col">
+                          <Button
+                            variant="ghost"
+                            className="justify-start text-left h-auto p-2 text-sm"
+                            onClick={() => navigate('/report-abuse/michael-johnson', { 
+                              state: { 
+                                profile: {
+                                  id: 'michael-johnson',
+                                  name: 'Michael Johnson',
+                                  profession: 'Creative Director',
+                                  mission: 'Passionate about visual storytelling and creating meaningful brand experiences that inspire.',
+                                  image: 'https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop',
+                                  matchKeywords: []
+                                }
+                              }
+                            })}
+                          >
+                            Report Abuse or Block
+                          </Button>
+                          {isCurrentUserAdmin && (
+                            <Button
+                              variant="ghost"
+                              className="justify-start text-left h-auto p-2 text-sm text-red-600 hover:text-red-600"
+                              onClick={() => toast({
+                                title: "User Removed",
+                                description: "Michael Johnson has been removed from the event.",
+                              })}
+                            >
+                              Remove User
+                            </Button>
+                          )}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </div>
               </div>
@@ -272,8 +283,8 @@ const EventPage = () => {
                     </div>
                     
                     {/* 3-dot menu */}
-                    <ContextMenu>
-                      <ContextMenuTrigger asChild>
+                    <Popover>
+                      <PopoverTrigger asChild>
                         <Button 
                           variant="ghost" 
                           size="sm" 
@@ -281,38 +292,42 @@ const EventPage = () => {
                         >
                           <MoreVertical size={16} />
                         </Button>
-                      </ContextMenuTrigger>
-                      <ContextMenuContent className="w-48">
-                        <ContextMenuItem onClick={() => navigate('/report-abuse/sarah-davis', { 
-                          state: { 
-                            profile: {
-                              id: 'sarah-davis',
-                              name: 'Sarah Davis',
-                              profession: 'Data Scientist',
-                              mission: 'Using data insights to solve complex problems and drive positive change in healthcare and beyond.',
-                              image: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop',
-                              matchKeywords: []
-                            }
-                          }
-                        })}>
-                          Report Abuse
-                        </ContextMenuItem>
-                        <ContextMenuItem onClick={() => toast({
-                          title: "User Blocked",
-                          description: "Sarah Davis has been blocked.",
-                        })}>
-                          Block
-                        </ContextMenuItem>
-                        {isCurrentUserAdmin && (
-                          <ContextMenuItem onClick={() => toast({
-                            title: "User Removed",
-                            description: "Sarah Davis has been removed from the event.",
-                          })} className="text-red-600">
-                            Remove User
-                          </ContextMenuItem>
-                        )}
-                      </ContextMenuContent>
-                    </ContextMenu>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-48 p-1">
+                        <div className="flex flex-col">
+                          <Button
+                            variant="ghost"
+                            className="justify-start text-left h-auto p-2 text-sm"
+                            onClick={() => navigate('/report-abuse/sarah-davis', { 
+                              state: { 
+                                profile: {
+                                  id: 'sarah-davis',
+                                  name: 'Sarah Davis',
+                                  profession: 'Data Scientist',
+                                  mission: 'Using data insights to solve complex problems and drive positive change in healthcare and beyond.',
+                                  image: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop',
+                                  matchKeywords: []
+                                }
+                              }
+                            })}
+                          >
+                            Report Abuse or Block
+                          </Button>
+                          {isCurrentUserAdmin && (
+                            <Button
+                              variant="ghost"
+                              className="justify-start text-left h-auto p-2 text-sm text-red-600 hover:text-red-600"
+                              onClick={() => toast({
+                                title: "User Removed",
+                                description: "Sarah Davis has been removed from the event.",
+                              })}
+                            >
+                              Remove User
+                            </Button>
+                          )}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </div>
               </div>
@@ -340,6 +355,8 @@ const EventPage = () => {
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default EventPage;

@@ -4,11 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
@@ -84,8 +83,8 @@ const ProfileCard = ({
               </div>
               
               {/* 3-dot menu */}
-              <ContextMenu>
-                <ContextMenuTrigger asChild>
+              <Popover>
+                <PopoverTrigger asChild>
                   <Button 
                     variant="ghost" 
                     size="sm" 
@@ -93,21 +92,28 @@ const ProfileCard = ({
                   >
                     <MoreVertical size={16} />
                   </Button>
-                </ContextMenuTrigger>
-                <ContextMenuContent className="w-48">
-                  <ContextMenuItem onClick={handleReportAbuse}>
-                    Report Abuse
-                  </ContextMenuItem>
-                  <ContextMenuItem onClick={handleBlock}>
-                    Block
-                  </ContextMenuItem>
-                  {isAdmin && (
-                    <ContextMenuItem onClick={handleRemoveUser} className="text-red-600">
-                      Remove User
-                    </ContextMenuItem>
-                  )}
-                </ContextMenuContent>
-              </ContextMenu>
+                </PopoverTrigger>
+                <PopoverContent className="w-48 p-1">
+                  <div className="flex flex-col">
+                    <Button
+                      variant="ghost"
+                      className="justify-start text-left h-auto p-2 text-sm"
+                      onClick={handleReportAbuse}
+                    >
+                      Report Abuse or Block
+                    </Button>
+                    {isAdmin && (
+                      <Button
+                        variant="ghost"
+                        className="justify-start text-left h-auto p-2 text-sm text-red-600 hover:text-red-600"
+                        onClick={handleRemoveUser}
+                      >
+                        Remove User
+                      </Button>
+                    )}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
             
             {/* Match Keywords */}
