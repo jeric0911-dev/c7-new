@@ -31,18 +31,18 @@ const News = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white">
+    <div className="min-h-screen bg-black text-gray-100">
       {/* Header */}
-      <div className="flex items-center p-6 border-b border-gray-800">
+      <div className="flex items-center p-6 border-b border-gray-700 bg-gray-900">
         <Button 
           variant="ghost" 
           size="sm" 
           onClick={() => navigate(-1)}
-          className="text-white hover:bg-white/10 p-2 mr-3"
+          className="text-gray-100 hover:bg-gray-800 p-2 mr-3"
         >
           <ArrowLeft size={20} />
         </Button>
-        <h1 className="text-xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+        <h1 className="text-xl font-bold text-gray-100">
           Event News
         </h1>
       </div>
@@ -50,7 +50,7 @@ const News = () => {
       {/* News Content */}
       <div className="p-6 space-y-4">
         {newsItems.map((item) => (
-          <Card key={item.id} className="bg-card border-border backdrop-blur-sm">
+          <Card key={item.id} className="bg-gray-900 border-gray-700">
             <CardContent className="p-6">
               {item.image && (
                 <img 
@@ -60,19 +60,13 @@ const News = () => {
                 />
               )}
               <div className="flex justify-between items-start mb-2">
-                <h2 className="text-lg font-semibold text-card-foreground">{item.title}</h2>
-                <span className="text-sm text-muted-foreground">{item.date}</span>
+                <h2 className="text-lg font-semibold text-gray-100">{item.title}</h2>
+                <span className="text-sm text-gray-400">{item.date}</span>
               </div>
-              <p className="text-card-foreground leading-relaxed">{item.content}</p>
+              <p className="text-gray-300 leading-relaxed">{item.content}</p>
             </CardContent>
           </Card>
         ))}
-      </div>
-
-      {/* Background Effects */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
     </div>
   );
