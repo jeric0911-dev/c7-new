@@ -17,7 +17,7 @@ const C7LinkLogo = ({ size = 'md', className }: C7LinkLogoProps) => {
   return (
     <div className={cn("flex items-center justify-center", className)}>
       <img 
-        src="/lovable-uploads/ca8b2203-dd9a-4001-aceb-6e349f616999.png"
+        src="/lovable-uploads/8ab384f3-6bd3-4162-89ec-dde0220555cb.png"
         alt="C7Link Logo"
         className={cn("object-contain", sizeClasses[size])}
       />
