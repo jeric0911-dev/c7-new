@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import ContactsHeader from '@/components/contacts/ContactsHeader';
 import ContactsGrid from '@/components/contacts/ContactsGrid';
 import ContactProfileDialog from '@/components/contacts/ContactProfileDialog';
+import FooterNavigation from '@/components/FooterNavigation';
 
 interface Contact {
   id: string;
@@ -134,7 +135,7 @@ const Contacts = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-20">
       <ContactsHeader
         contactsCount={favoriteContacts.size}
         searchTerm={searchTerm}
@@ -162,6 +163,8 @@ const Contacts = () => {
         }}
         contact={selectedContact}
       />
+
+      <FooterNavigation />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
