@@ -22,6 +22,7 @@ import Payment from "./pages/Payment";
 import AIMatches from "./pages/AIMatches";
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
+import ReportAbuse from "./pages/ReportAbuse";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -51,6 +52,7 @@ const App = () => (
           <Route path="/user-agreement" element={<UserAgreement />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/ai-matches" element={<AIMatches />} />
+          <Route path="/report-abuse/:profileId" element={<ReportAbuse />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
