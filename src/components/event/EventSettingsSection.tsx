@@ -34,7 +34,7 @@ const EventSettingsSection = ({ switches, onSwitchChange }: EventSettingsSection
         <div>
           <div className="flex items-center justify-between">
             <Label htmlFor="direct-messaging" className="text-foreground">
-              Allow direct messaging to Admin
+              Allow Direct Messaging to Admin
             </Label>
             <Switch
               id="direct-messaging"
@@ -43,22 +43,7 @@ const EventSettingsSection = ({ switches, onSwitchChange }: EventSettingsSection
             />
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            You may experience high messaging volumes if activated. We recommend you put all itinerary and common Q&A information in your news feed.
-          </p>
-        </div>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="public-event" className="text-foreground">
-              Make Event Public
-            </Label>
-            <Switch
-              id="public-event"
-              checked={switches.publicEvent}
-              onCheckedChange={(checked) => onSwitchChange('publicEvent', checked)}
-            />
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Public Events are posted to our homepage. The Crowd must still scan the QR code onsite to join, but this lets folks know C7Link is available
+            All direct messages to Admin will appear in their Direct Message inbox with the title "Admin" Above it. You may experience high messaging volumes if activated. We recommend you put all itinerary and common Q&A information in your news feed.
           </p>
         </div>
       </div>
