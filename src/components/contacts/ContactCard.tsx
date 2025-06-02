@@ -1,4 +1,3 @@
-
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { User, Eye, MessageCircle, Calendar, Heart } from 'lucide-react';
@@ -48,7 +47,7 @@ const ContactCard = ({
       </div>
       
       {contact.eventTitle && (
-        <div className="flex gap-3 justify-center">
+        <div className="flex gap-4 justify-center">
           <Button
             variant="ghost"
             size="sm"
@@ -93,7 +92,7 @@ const ContactCard = ({
       
       {showMissions && (
         <div className="mt-2 pt-2 border-t border-border/30">
-          <p className="text-white text-sm leading-relaxed">
+          <p className="text-white text-lg leading-relaxed">
             {contact.mission || 'No mission statement provided.'}
           </p>
         </div>
