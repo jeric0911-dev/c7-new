@@ -170,6 +170,16 @@ const AIMatches = () => {
               <Edit3 size={14} className="mr-2" />
               Update Who are you looking to meet
             </Button>
+            
+            {/* Profile Matches Counter */}
+            <div className="mt-4 text-center">
+              <div className="inline-flex items-center gap-2 bg-purple-800/30 border border-purple-600/50 rounded-full px-4 py-2">
+                <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
+                <span className="text-purple-200 font-medium">
+                  {matchedProfiles.length} Profile{matchedProfiles.length !== 1 ? 's' : ''} Found
+                </span>
+              </div>
+            </div>
           </div> : <div className="bg-card/20 border border-border rounded-lg p-4 mb-6">
             <div className="space-y-2">
               <div className="relative">
