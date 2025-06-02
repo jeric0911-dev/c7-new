@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ArrowLeft, User, MessageSquare, Users, Heart, Newspaper } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import FooterNavigation from '@/components/FooterNavigation';
 
 interface Notification {
   id: string;
@@ -207,7 +207,7 @@ const Notifications = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-20">
       {/* Header */}
       <div className="p-4 sm:p-6 pb-4">
         <div className="flex items-center gap-3 sm:gap-4 mb-6">
@@ -284,6 +284,8 @@ const Notifications = () => {
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
+
+      <FooterNavigation />
     </div>
   );
 };
