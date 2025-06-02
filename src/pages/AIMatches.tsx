@@ -226,7 +226,7 @@ const AIMatches = () => {
                   
                   {/* Match Keywords */}
                   <div className="flex flex-wrap gap-1">
-                    {profile.matchKeywords.map((keyword, index) => <span key={index} className="inline-block px-2 py-1 text-xs bg-purple-600/20 text-purple-300 rounded-full border border-purple-600/30">
+                    {profile.matchKeywords.map((keyword, index) => <span key={index} className="inline-block px-2 py-1 text-xs bg-purple-600/20 rounded-full border border-purple-600/30 text-purple-200">
                         {keyword}
                       </span>)}
                   </div>
