@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Upload, User, ArrowLeft, MapPin, FileText } from 'lucide-react';
+import { Upload, User, ArrowLeft, MapPin, FileText, Plus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const EventCreate = () => {
@@ -17,8 +17,10 @@ const EventCreate = () => {
   const [formData, setFormData] = useState({
     eventName: '',
     location: '',
-    eventDescription: ''
   });
+  const [eventDetails, setEventDetails] = useState<Array<{ description: string; images: string[] }>>([
+    { description: '', images: [] }
+  ]);
   const [switches, setSwitches] = useState({
     allowDirectMessaging: false,
     enableNotifications: false,
@@ -36,13 +38,19 @@ const EventCreate = () => {
     }
   };
 
-  const handleNewsImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDetailImageUpload = (event: React.ChangeEvent<HTMLInputElement>, detailIndex: number) => {
     const files = event.target.files;
     if (files) {
       Array.from(files).forEach(file => {
         const reader = new FileReader();
         reader.onload = e => {
-          setNewsImages(prev => [...prev, e.target?.result as string]);
+          setEventDetails(prev => 
+            prev.map((detail, index) => 
+              index === detailIndex 
+                ? { ...detail, images: [...detail.images, e.target?.result as string] }
+                : detail
+            )
+          );
         };
         reader.readAsDataURL(file);
       });
@@ -54,6 +62,26 @@ const EventCreate = () => {
       ...prev,
       [field]: value
     }));
+  };
+
+  const handleDetailChange = (index: number, value: string) => {
+    setEventDetails(prev => 
+      prev.map((detail, i) => 
+        i === index ? { ...detail, description: value } : detail
+      )
+    );
+  };
+
+  const addEventDetail = () => {
+    if (eventDetails.length < 10) {
+      setEventDetails(prev => [...prev, { description: '', images: [] }]);
+    }
+  };
+
+  const removeEventDetail = (index: number) => {
+    if (eventDetails.length > 1) {
+      setEventDetails(prev => prev.filter((_, i) => i !== index));
+    }
   };
 
   const handleSwitchChange = (field: string, value: boolean) => {
@@ -69,7 +97,7 @@ const EventCreate = () => {
       ...formData,
       ...switches,
       headerImage,
-      newsImages
+      eventDetails
     });
     // Handle form submission here
   };
@@ -212,53 +240,91 @@ const EventCreate = () => {
                 </div>
               </div>
 
-              {/* Event Description (unified News and Info) */}
+              {/* Event Details (unified News and Info) */}
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="eventDescription" className="text-foreground flex items-center gap-2">
+                  <Label className="text-foreground flex items-center gap-2">
                     <FileText size={16} />
-                    Event Description
+                    Event Details
                   </Label>
-                  <Textarea
-                    id="eventDescription"
-                    value={formData.eventDescription}
-                    onChange={e => handleInputChange('eventDescription', e.target.value)}
-                    placeholder="Add event description, news, and information..."
-                    className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[120px]"
-                  />
+                  <p className="text-xs text-muted-foreground">
+                    Details and images uploaded will appear in the Event News feed for all attendees to see.
+                  </p>
                 </div>
 
-                {/* Images Upload */}
-                <div className="space-y-2">
-                  <Label className="text-foreground">Upload Images</Label>
-                  <div className="border-2 border-dashed border-border rounded-lg p-4">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handleNewsImageUpload}
-                      className="hidden"
-                      id="event-images"
-                    />
-                    <Label htmlFor="event-images" className="cursor-pointer">
-                      <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-                        <Upload size={20} />
-                        <span>Click to upload images</span>
+                {/* Event Details Entries */}
+                <div className="space-y-4">
+                  {eventDetails.map((detail, index) => (
+                    <div key={index} className="space-y-3 p-4 border border-border rounded-lg">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-foreground">Detail {index + 1}</Label>
+                        {eventDetails.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeEventDetail(index)}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <X size={16} />
+                          </Button>
+                        )}
                       </div>
-                    </Label>
-                    {newsImages.length > 0 && (
-                      <div className="grid grid-cols-3 gap-2 mt-4">
-                        {newsImages.map((image, index) => (
-                          <img
-                            key={index}
-                            src={image}
-                            alt={`Event image ${index + 1}`}
-                            className="w-full h-20 object-cover rounded"
+                      
+                      <Textarea
+                        value={detail.description}
+                        onChange={e => handleDetailChange(index, e.target.value)}
+                        placeholder="Add event detail, news, and information..."
+                        className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]"
+                      />
+
+                      {/* Images Upload for this detail */}
+                      <div className="space-y-2">
+                        <Label className="text-foreground text-sm">Upload Images</Label>
+                        <div className="border-2 border-dashed border-border rounded-lg p-3">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            onChange={(e) => handleDetailImageUpload(e, index)}
+                            className="hidden"
+                            id={`detail-images-${index}`}
                           />
-                        ))}
+                          <Label htmlFor={`detail-images-${index}`} className="cursor-pointer">
+                            <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+                              <Upload size={16} />
+                              <span className="text-sm">Click to upload images</span>
+                            </div>
+                          </Label>
+                          {detail.images.length > 0 && (
+                            <div className="grid grid-cols-3 gap-2 mt-3">
+                              {detail.images.map((image, imgIndex) => (
+                                <img
+                                  key={imgIndex}
+                                  src={image}
+                                  alt={`Detail ${index + 1} image ${imgIndex + 1}`}
+                                  className="w-full h-16 object-cover rounded"
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  ))}
+
+                  {/* Add Detail Button */}
+                  {eventDetails.length < 10 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={addEventDetail}
+                      className="w-full border-border text-foreground hover:bg-accent"
+                    >
+                      <Plus size={16} className="mr-2" />
+                      Add Event Detail ({eventDetails.length}/10)
+                    </Button>
+                  )}
                 </div>
               </div>
 
