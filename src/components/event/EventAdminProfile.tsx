@@ -11,7 +11,7 @@ const EventAdminProfile = () => {
         <Avatar className="w-10 h-10">
           <AvatarImage src="" />
           <AvatarFallback className="bg-muted text-muted-foreground">
-            <User size={20} />
+            <User size={12} />
           </AvatarFallback>
         </Avatar>
         <span className="text-foreground font-medium">Admin</span>
