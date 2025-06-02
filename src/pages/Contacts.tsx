@@ -15,6 +15,7 @@ interface Contact {
   profession: string;
   image?: string;
   mission?: string;
+  eventTitle?: string;
 }
 
 const contactsData: Contact[] = [
@@ -23,56 +24,64 @@ const contactsData: Contact[] = [
     name: 'Sarah Chen', 
     profession: 'Software Developer', 
     image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face',
-    mission: 'Passionate about creating innovative solutions that bridge the gap between technology and human needs. I believe in building software that makes a meaningful impact on people\'s lives.'
+    mission: 'Passionate about creating innovative solutions that bridge the gap between technology and human needs. I believe in building software that makes a meaningful impact on people\'s lives.',
+    eventTitle: 'Surge 2025'
   },
   { 
     id: '2', 
     name: 'Marcus Johnson', 
     profession: 'Graphic Designer', 
     image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-    mission: 'Dedicated to visual storytelling that inspires and connects people. My goal is to create designs that not only look beautiful but also communicate powerful messages.'
+    mission: 'Dedicated to visual storytelling that inspires and connects people. My goal is to create designs that not only look beautiful but also communicate powerful messages.',
+    eventTitle: 'Creative Summit 2024'
   },
   { 
     id: '3', 
     name: 'Elena Rodriguez', 
     profession: 'Artist', 
     image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
-    mission: 'Through my art, I aim to explore the depths of human emotion and experience. I believe art has the power to heal, inspire, and bring communities together.'
+    mission: 'Through my art, I aim to explore the depths of human emotion and experience. I believe art has the power to heal, inspire, and bring communities together.',
+    eventTitle: 'Art Connect 2024'
   },
   { 
     id: '4', 
     name: 'David Kim', 
     profession: 'Musician', 
     image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-    mission: 'Music is my universal language. I create melodies that transcend boundaries and bring people together, fostering connection and understanding through sound.'
+    mission: 'Music is my universal language. I create melodies that transcend boundaries and bring people together, fostering connection and understanding through sound.',
+    eventTitle: 'Music Fest 2024'
   },
   { 
     id: '5', 
     name: 'Rachel Green', 
     profession: 'Writer', 
     image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=150&h=150&fit=crop&crop=face',
-    mission: 'Words have the power to change the world. I write to give voice to the voiceless and to share stories that matter, inspiring others to take action.'
+    mission: 'Words have the power to change the world. I write to give voice to the voiceless and to share stories that matter, inspiring others to take action.',
+    eventTitle: 'Writers Conference 2024'
   },
   { 
     id: '6', 
     name: 'Alex Thompson', 
     profession: 'Photographer', 
     image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
-    mission: 'I capture moments that tell stories and preserve memories. Through my lens, I aim to show the beauty in everyday life and document the human experience.'
+    mission: 'I capture moments that tell stories and preserve memories. Through my lens, I aim to show the beauty in everyday life and document the human experience.',
+    eventTitle: 'Photo Expo 2024'
   },
   { 
     id: '7', 
     name: 'Maya Patel', 
     profession: 'UX Designer', 
     image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
-    mission: 'Creating user experiences that are intuitive, accessible, and delightful. I believe good design should make technology invisible and empower users to achieve their goals effortlessly.'
+    mission: 'Creating user experiences that are intuitive, accessible, and delightful. I believe good design should make technology invisible and empower users to achieve their goals effortlessly.',
+    eventTitle: 'UX Summit 2024'
   },
   { 
     id: '8', 
     name: 'James Wilson', 
     profession: 'Data Scientist', 
     image: 'https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?w=150&h=150&fit=crop&crop=face',
-    mission: 'Using data to uncover insights that drive positive change. I\'m passionate about leveraging analytics to solve complex problems and make data-driven decisions that benefit society.'
+    mission: 'Using data to uncover insights that drive positive change. I\'m passionate about leveraging analytics to solve complex problems and make data-driven decisions that benefit society.',
+    eventTitle: 'Data Con 2024'
   },
 ];
 
@@ -83,11 +92,15 @@ const Contacts = () => {
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [showMissions, setShowMissions] = useState(false);
-  const [favoriteContacts, setFavoriteContacts] = useState<Set<string>>(new Set());
+  const [favoriteContacts, setFavoriteContacts] = useState<Set<string>>(
+    new Set(contactsData.map(contact => contact.id)) // All contacts are in favorites by default
+  );
 
   const filteredContacts = contactsData.filter(contact =>
-    contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    contact.profession.toLowerCase().includes(searchTerm.toLowerCase())
+    favoriteContacts.has(contact.id) && (
+      contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      contact.profession.toLowerCase().includes(searchTerm.toLowerCase())
+    )
   );
 
   const groupedContacts = filteredContacts.reduce((acc, contact) => {
@@ -114,24 +127,14 @@ const Contacts = () => {
     navigate('/meetup-request');
   };
 
-  const handleToggleFavorite = (contact: Contact) => {
+  const handleRemoveFromContacts = (contact: Contact) => {
     const newFavorites = new Set(favoriteContacts);
-    
-    if (favoriteContacts.has(contact.id)) {
-      newFavorites.delete(contact.id);
-      setFavoriteContacts(newFavorites);
-      toast({
-        title: "Contact Removed",
-        description: `${contact.name} has been removed from your C7Link contacts.`,
-      });
-    } else {
-      newFavorites.add(contact.id);
-      setFavoriteContacts(newFavorites);
-      toast({
-        title: "Contact Added",
-        description: `${contact.name} has been added to your C7Link contacts.`,
-      });
-    }
+    newFavorites.delete(contact.id);
+    setFavoriteContacts(newFavorites);
+    toast({
+      title: "Contact Removed",
+      description: `${contact.name} has been removed from your C7Link contacts.`,
+    });
   };
 
   return (
@@ -144,7 +147,7 @@ const Contacts = () => {
           </Button>
           <div className="relative">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-              Contacts
+              Contacts ({favoriteContacts.size})
             </h1>
             <p className="text-gray-400 text-sm">
               Connect with professionals and talented individuals
@@ -199,22 +202,21 @@ const Contacts = () => {
                       <div className="flex-1 min-w-0">
                         <h3 className="text-foreground font-medium truncate">{contact.name}</h3>
                         <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
+                        {contact.eventTitle && (
+                          <p className="text-purple-400 text-xs truncate">{contact.eventTitle}</p>
+                        )}
                       </div>
                       <div className="flex gap-1">
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleToggleFavorite(contact)}
-                          className={`p-2 transition-colors ${
-                            favoriteContacts.has(contact.id)
-                              ? 'text-purple-400 hover:text-purple-300 hover:bg-purple-800/30'
-                              : 'text-gray-400 hover:text-purple-400 hover:bg-gray-800/30'
-                          }`}
-                          title={favoriteContacts.has(contact.id) ? "Remove from contacts" : "Add to contacts"}
+                          onClick={() => handleRemoveFromContacts(contact)}
+                          className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 p-2"
+                          title="Remove from contacts"
                         >
                           <Heart 
                             size={16} 
-                            fill={favoriteContacts.has(contact.id) ? 'currentColor' : 'none'}
+                            fill="currentColor"
                           />
                         </Button>
                         <Button
@@ -292,9 +294,9 @@ const Contacts = () => {
                 <h2 className="text-xl font-bold text-foreground">{selectedContact.name}</h2>
               </div>
 
-              {/* Profession/Giftedness */}
+              {/* Profession/Skills */}
               <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">Profession or Giftedness</h3>
+                <h3 className="text-sm font-medium text-muted-foreground">Profession or Skills</h3>
                 <p className="text-foreground">{selectedContact.profession}</p>
               </div>
 
