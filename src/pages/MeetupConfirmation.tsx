@@ -26,6 +26,14 @@ const MeetupConfirmation = () => {
   const notification = location.state?.notification;
   const meetupDetails = location.state?.meetupDetails;
 
+  // Mock current user data - in a real app this would come from auth context
+  const currentUser = {
+    name: "You",
+    profession: "Software Engineer",
+    image: "/placeholder.svg",
+    mission: "Passionate about creating innovative solutions that make a difference in people's lives."
+  };
+
   if (!notification) {
     navigate('/notifications');
     return null;
@@ -43,6 +51,15 @@ const MeetupConfirmation = () => {
     toast({
       title: "Meetup Confirmed",
       description: `You confirmed the meetup with ${notification.name}`,
+    });
+    navigate('/notifications');
+  };
+
+  const handleDeclineMeetup = () => {
+    toast({
+      title: "Meetup Declined",
+      description: `You declined the meetup with ${notification.name}`,
+      variant: "destructive"
     });
     navigate('/notifications');
   };
@@ -80,96 +97,141 @@ const MeetupConfirmation = () => {
             <ArrowLeft size={24} />
           </Button>
           <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-            Meetup Confirmation
+            Meetup Summary
           </h1>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="px-4 sm:px-6 pb-6">
+      <div className="px-4 sm:px-6 pb-6 space-y-6">
+        {/* Both Parties Section */}
         <Card className="bg-secondary/10 border-border">
           <CardHeader>
-            <CardTitle className="text-white text-lg">Confirm Meetup Request</CardTitle>
+            <CardTitle className="text-white text-lg">Meeting Participants</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Profile Section */}
-            <div className="flex items-start gap-4">
-              <Avatar 
-                className="w-16 h-16 flex-shrink-0 cursor-pointer" 
-                onClick={() => handleProfileClick(notification.image, notification.name)}
-              >
-                <AvatarImage src={notification.image} alt={notification.name} />
-                <AvatarFallback className="bg-muted text-muted-foreground">
-                  <User size={24} />
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <h2 className="text-xl font-semibold text-white mb-1">{notification.name}</h2>
-                <p className="text-lg font-medium text-white mb-2">{notification.profession}</p>
-                <p className="text-sm text-muted-foreground">
-                  Requested {formatTimestamp(notification.timestamp)}
+            {/* Requesting Party */}
+            <div className="space-y-4">
+              <h3 className="font-semibold text-purple-400">Requesting Meetup</h3>
+              <div className="flex items-start gap-4">
+                <Avatar 
+                  className="w-16 h-16 flex-shrink-0 cursor-pointer" 
+                  onClick={() => handleProfileClick(notification.image, notification.name)}
+                >
+                  <AvatarImage src={notification.image} alt={notification.name} />
+                  <AvatarFallback className="bg-muted text-muted-foreground">
+                    <User size={24} />
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h2 className="text-xl font-semibold text-white mb-1">{notification.name}</h2>
+                  <p className="text-lg font-medium text-white mb-2">{notification.profession}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Requested {formatTimestamp(notification.timestamp)}
+                  </p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <h4 className="font-medium text-white">Mission Statement</h4>
+                <p className="text-white text-sm leading-relaxed">
+                  {notification.mission}
                 </p>
               </div>
             </div>
 
-            {/* Mission Statement */}
-            <div className="space-y-2">
-              <h3 className="font-semibold text-white">Mission Statement</h3>
-              <p className="text-white text-sm leading-relaxed">
-                {notification.mission}
-              </p>
+            {/* Divider */}
+            <div className="border-t border-border"></div>
+
+            {/* Current User */}
+            <div className="space-y-4">
+              <h3 className="font-semibold text-indigo-400">You</h3>
+              <div className="flex items-start gap-4">
+                <Avatar 
+                  className="w-16 h-16 flex-shrink-0 cursor-pointer" 
+                  onClick={() => handleProfileClick(currentUser.image, currentUser.name)}
+                >
+                  <AvatarImage src={currentUser.image} alt={currentUser.name} />
+                  <AvatarFallback className="bg-muted text-muted-foreground">
+                    <User size={24} />
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h2 className="text-xl font-semibold text-white mb-1">{currentUser.name}</h2>
+                  <p className="text-lg font-medium text-white mb-2">{currentUser.profession}</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <h4 className="font-medium text-white">Mission Statement</h4>
+                <p className="text-white text-sm leading-relaxed">
+                  {currentUser.mission}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Meetup Details */}
+        <Card className="bg-secondary/10 border-border">
+          <CardHeader>
+            <CardTitle className="text-white text-lg">Meetup Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 text-sm">
+                <Calendar size={16} className="text-purple-400" />
+                <span className="text-white">
+                  {meetupDetails?.date 
+                    ? format(new Date(meetupDetails.date), 'PPPP')
+                    : 'Date to be scheduled'
+                  }
+                </span>
+              </div>
+              {meetupDetails?.time && (
+                <div className="flex items-center gap-3 text-sm">
+                  <Clock size={16} className="text-purple-400" />
+                  <span className="text-white">
+                    Time: {formatTime(meetupDetails.time)}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center gap-3 text-sm">
+                <MapPin size={16} className="text-purple-400" />
+                <span className="text-white">
+                  {meetupDetails?.location || 'Location to be determined'}
+                </span>
+              </div>
             </div>
 
             {/* Custom Message */}
-            {notification.customMessage && (
-              <div className="space-y-2">
+            {meetupDetails?.customMessage && (
+              <div className="space-y-2 pt-4 border-t border-border">
                 <h3 className="font-semibold text-white">Message</h3>
                 <div className="p-3 bg-secondary/20 rounded-md border border-border">
                   <p className="text-white text-sm leading-relaxed whitespace-pre-line">
-                    {notification.customMessage}
+                    {meetupDetails.customMessage}
                   </p>
                 </div>
               </div>
             )}
+          </CardContent>
+        </Card>
 
-            {/* Meetup Details */}
-            <div className="space-y-4">
-              <h3 className="font-semibold text-white">Meetup Details</h3>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-sm">
-                  <MapPin size={16} className="text-purple-400" />
-                  <span className="text-white">
-                    {meetupDetails?.location || 'Location to be determined'}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Calendar size={16} className="text-purple-400" />
-                  <span className="text-white">
-                    {meetupDetails?.date 
-                      ? format(new Date(meetupDetails.date), 'PPPP')
-                      : 'Date to be scheduled'
-                    }
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Clock size={16} className="text-purple-400" />
-                  <span className="text-white">
-                    {meetupDetails?.time 
-                      ? `Time: ${formatTime(meetupDetails.time)}`
-                      : 'Duration: 1-2 hours'
-                    }
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col gap-3 pt-4">
+        {/* Action Buttons */}
+        <Card className="bg-secondary/10 border-border">
+          <CardContent className="pt-6">
+            <div className="flex flex-col gap-3">
               <Button
                 onClick={handleConfirmMeetup}
                 className="bg-green-600 hover:bg-green-700 text-white"
               >
                 Confirm Meetup
+              </Button>
+              <Button
+                onClick={handleDeclineMeetup}
+                variant="destructive"
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                Decline Meetup
               </Button>
               <Button
                 onClick={handleSendMessage}
