@@ -302,6 +302,14 @@ const MeetupRequest = () => {
           </CardContent>
         </Card>
 
+        {/* Meetup Details Tagline */}
+        <div className="px-4 py-3 bg-secondary/10 border border-border rounded-lg">
+          <p className="text-sm text-foreground font-medium mb-1">Meetup Details</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            This section is optional. If you select a Date, Time, or Location, it will be noted on your Meetup Calendar and sent with your message and added to your selected person's Meetup Calendar, once accepted.
+          </p>
+        </div>
+
         {/* Time and Location Selection */}
         <Card className="bg-card border-border backdrop-blur-sm">
           <CardHeader>
