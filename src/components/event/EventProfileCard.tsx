@@ -47,60 +47,65 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
   };
 
   return (
-    <Card className="bg-card border-border backdrop-blur-sm">
+    <Card className="bg-card border-border backdrop-blur-sm max-w-md mx-auto">
       <CardContent className="p-4">
-        <div className="flex items-start gap-4 mb-4">
-          <div className="relative">
-            <Avatar className="w-16 h-16">
-              <AvatarImage src={profile.image} />
-              <AvatarFallback className="bg-muted text-muted-foreground">
-                {profile.name.split(' ').map(n => n[0]).join('')}
-              </AvatarFallback>
-            </Avatar>
-          </div>
-          <div className="flex-1">
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <h3 className="text-card-foreground font-semibold text-lg">{profile.name}</h3>
-                <p className="text-purple-400 mb-2">{profile.profession}</p>
-                <p className="text-sm text-zinc-50">{profile.mission}</p>
-              </div>
-              
-              {/* 3-dot menu */}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="text-gray-400 hover:text-white p-1"
-                  >
-                    <MoreVertical size={16} />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-1">
-                  <div className="flex flex-col">
-                    <Button
-                      variant="ghost"
-                      className="justify-start text-left h-auto p-2 text-sm"
-                      onClick={handleReportAbuse}
+        <div className="mb-4">
+          <div className="flex items-start gap-4 mb-3">
+            <div className="relative flex-shrink-0">
+              <Avatar className="w-16 h-16">
+                <AvatarImage src={profile.image} />
+                <AvatarFallback className="bg-muted text-muted-foreground">
+                  {profile.name.split(' ').map(n => n[0]).join('')}
+                </AvatarFallback>
+              </Avatar>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <h3 className="text-card-foreground font-semibold text-lg">{profile.name}</h3>
+                  <p className="text-purple-400 mb-2">{profile.profession}</p>
+                </div>
+                
+                {/* 3-dot menu */}
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-gray-400 hover:text-white p-1 flex-shrink-0"
                     >
-                      Report Abuse or Block
+                      <MoreVertical size={16} />
                     </Button>
-                    {isAdmin && (
+                  </PopoverTrigger>
+                  <PopoverContent className="w-48 p-1">
+                    <div className="flex flex-col">
                       <Button
                         variant="ghost"
-                        className="justify-start text-left h-auto p-2 text-sm text-red-600 hover:text-red-600"
-                        onClick={handleRemoveUser}
+                        className="justify-start text-left h-auto p-2 text-sm"
+                        onClick={handleReportAbuse}
                       >
-                        Remove User
+                        Report Abuse or Block
                       </Button>
-                    )}
-                  </div>
-                </PopoverContent>
-              </Popover>
+                      {isAdmin && (
+                        <Button
+                          variant="ghost"
+                          className="justify-start text-left h-auto p-2 text-sm text-red-600 hover:text-red-600"
+                          onClick={handleRemoveUser}
+                        >
+                          Remove User
+                        </Button>
+                      )}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
           </div>
+          
+          {/* Mission statement flows under the entire top section */}
+          <p className="text-sm text-zinc-50">{profile.mission}</p>
         </div>
+        
         <div className="flex gap-4 justify-center">
           <Button size="sm" variant="outline" className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold">
             Message
