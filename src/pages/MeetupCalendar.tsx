@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { format, addDays, startOfWeek, addWeeks, subWeeks } from 'date-fns';
 import FooterNavigation from '@/components/FooterNavigation';
@@ -25,6 +25,15 @@ const MeetupCalendar = () => {
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const [selectedMeetup, setSelectedMeetup] = useState<MeetupEvent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Helper function to format time to am/pm
+  const formatTimeAmPm = (time: string) => {
+    const [hours, minutes] = time.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'pm' : 'am';
+    const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+    return `${displayHour}:${minutes}${ampm}`;
+  };
 
   // Mock accepted meetup data - in a real app this would come from a backend
   const acceptedMeetups: MeetupEvent[] = [
@@ -95,6 +104,10 @@ const MeetupCalendar = () => {
     setSelectedMeetup(null);
   };
 
+  const handleMessageClick = (meetupId: string) => {
+    navigate('/direct-message', { state: { contactId: meetupId } });
+  };
+
   return (
     <div className="min-h-screen bg-black text-white pb-20">
       {/* Header */}
@@ -153,7 +166,7 @@ const MeetupCalendar = () => {
                 {timeSlots.map((time) => (
                   <div key={time} className="grid grid-cols-4 border-b border-gray-800 last:border-b-0">
                     <div className="p-3 border-r border-gray-800 bg-gray-800/50">
-                      <span className="text-sm text-gray-400">{time}</span>
+                      <span className="text-sm text-gray-400">{formatTimeAmPm(time)}</span>
                     </div>
                     {threeDays.map((day, dayIndex) => {
                       const meetup = getMeetupForSlot(day, time);
@@ -204,8 +217,17 @@ const MeetupCalendar = () => {
                     <div className="text-sm text-white">{meetup.name}</div>
                     <div className="text-xs text-gray-400">{meetup.profession}</div>
                   </div>
-                  <div className="text-xs text-purple-400">
-                    {format(new Date(meetup.date), 'MMM d')} at {meetup.time}
+                  <div className="flex items-center gap-2">
+                    <div className="text-xs text-purple-400">
+                      {format(new Date(meetup.date), 'MMM d')} at {formatTimeAmPm(meetup.time)}
+                    </div>
+                    <Button
+                      onClick={() => handleMessageClick(meetup.id)}
+                      className="bg-black hover:bg-gray-800 text-white px-2 py-1 h-6"
+                      size="sm"
+                    >
+                      <MessageSquare size={12} />
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -247,7 +269,7 @@ const MeetupCalendar = () => {
               </div>
               <div className="flex items-center gap-2 text-gray-300">
                 <Clock size={16} />
-                <span className="text-sm">{selectedMeetup.time}</span>
+                <span className="text-sm">{formatTimeAmPm(selectedMeetup.time)}</span>
               </div>
               {selectedMeetup.location && (
                 <div className="flex items-center gap-2 text-gray-300">
@@ -260,12 +282,21 @@ const MeetupCalendar = () => {
                   <p className="text-gray-300 text-sm">{selectedMeetup.notes}</p>
                 </div>
               )}
-              <Button 
-                onClick={handleCloseModal}
-                className="w-full bg-purple-600 hover:bg-purple-700"
-              >
-                Close
-              </Button>
+              <div className="space-y-2">
+                <Button 
+                  onClick={() => handleMessageClick(selectedMeetup.id)}
+                  className="w-full bg-black hover:bg-gray-800 text-white"
+                >
+                  <MessageSquare size={16} className="mr-2" />
+                  Message
+                </Button>
+                <Button 
+                  onClick={handleCloseModal}
+                  className="w-full bg-purple-600 hover:bg-purple-700"
+                >
+                  Close
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>
