@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,8 +5,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Upload, User, ArrowLeft, MapPin } from 'lucide-react';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Upload, User, ArrowLeft, MapPin, Calendar as CalendarIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 const EventCreate = () => {
   const navigate = useNavigate();
@@ -16,6 +19,7 @@ const EventCreate = () => {
     eventName: '',
     location: '',
   });
+  const [eventStartDate, setEventStartDate] = useState<Date | undefined>(undefined);
   const [switches, setSwitches] = useState({
     allowDirectMessaging: false,
     publicEvent: true,
@@ -49,7 +53,7 @@ const EventCreate = () => {
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Event basic info:', { ...formData, ...switches });
+    console.log('Event basic info:', { ...formData, eventStartDate, ...switches });
     navigate('/event/settings');
   };
 
@@ -133,6 +137,38 @@ const EventCreate = () => {
                   placeholder="Enter event location"
                   className="bg-input border-border text-foreground placeholder-muted-foreground"
                 />
+              </div>
+
+              {/* Event Start Date Field */}
+              <div className="space-y-2">
+                <Label className="text-foreground flex items-center gap-2">
+                  <CalendarIcon size={16} />
+                  Event Start Date
+                </Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal bg-input border-border text-foreground",
+                        !eventStartDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {eventStartDate ? format(eventStartDate, "PPP") : <span>Pick a date</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={eventStartDate}
+                      onSelect={setEventStartDate}
+                      disabled={(date) => date < new Date()}
+                      initialFocus
+                      className="p-3 pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
 
               {/* Admin Profile Display */}
