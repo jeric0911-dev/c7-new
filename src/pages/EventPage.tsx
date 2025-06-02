@@ -46,7 +46,7 @@ const EventPage = () => {
       </div>
 
       {/* Content */}
-      <div className="px-6 py-6">
+      <div className="px-6 py-6 bg-zinc-950">
         {/* Event Title */}
         <div className="mb-6 flex items-center justify-between">
           <div>
