@@ -1,11 +1,10 @@
-
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { User, Send } from 'lucide-react';
+import { User, Send, Mic, MicOff, Square } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
@@ -14,6 +13,10 @@ const DirectMessage = () => {
   const navigate = useNavigate();
   const [customMessage, setCustomMessage] = useState('');
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   // Example contact data - in real app this would come from props/routing
   const contact = {
@@ -52,6 +55,88 @@ const DirectMessage = () => {
     console.log('Sending custom message:', customMessage, 'to:', contact.name);
     setCustomMessage('');
     // TODO: Implement message sending functionality
+  };
+
+  const startVoiceToText = () => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      alert('Speech recognition is not supported in your browser');
+      return;
+    }
+
+    const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      console.log('Voice recognition started');
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setCustomMessage(transcript);
+    };
+
+    recognition.onerror = (event) => {
+      console.error('Speech recognition error:', event.error);
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      console.log('Voice recognition ended');
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  };
+
+  const stopVoiceToText = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    }
+  };
+
+  const startAudioRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      const audioChunks: BlobPart[] = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        audioChunks.push(event.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        console.log('Audio recorded:', audioBlob);
+        // TODO: Handle audio message sending
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorderRef.current = mediaRecorder;
+      mediaRecorder.start();
+      setIsRecording(true);
+      console.log('Audio recording started');
+    } catch (error) {
+      console.error('Error starting audio recording:', error);
+      alert('Could not access microphone');
+    }
+  };
+
+  const stopAudioRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      console.log('Audio recording stopped');
+    }
   };
 
   return (
@@ -114,13 +199,47 @@ const DirectMessage = () => {
             <CardTitle className="text-card-foreground text-lg">Custom Message</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Textarea
-              placeholder="Write your message here..."
-              value={customMessage}
-              onChange={(e) => setCustomMessage(e.target.value)}
-              className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none"
-              rows={4}
-            />
+            <div className="relative">
+              <Textarea
+                placeholder="Write your message here or use voice..."
+                value={customMessage}
+                onChange={(e) => setCustomMessage(e.target.value)}
+                className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none pr-20"
+                rows={4}
+              />
+              <div className="absolute top-2 right-2 flex gap-2">
+                <Button
+                  onClick={isListening ? stopVoiceToText : startVoiceToText}
+                  variant="ghost"
+                  size="sm"
+                  className={`p-2 ${isListening ? 'bg-red-500 hover:bg-red-600' : 'bg-blue-500 hover:bg-blue-600'} text-white`}
+                  title={isListening ? "Stop voice to text" : "Start voice to text"}
+                >
+                  {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+                </Button>
+                <Button
+                  onClick={isRecording ? stopAudioRecording : startAudioRecording}
+                  variant="ghost"
+                  size="sm"
+                  className={`p-2 ${isRecording ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-green-500 hover:bg-green-600'} text-white`}
+                  title={isRecording ? "Stop audio recording" : "Record audio message"}
+                >
+                  {isRecording ? <Square size={16} /> : <Mic size={16} />}
+                </Button>
+              </div>
+            </div>
+            {isListening && (
+              <div className="text-xs text-blue-400 flex items-center gap-2">
+                <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+                Listening... Speak now
+              </div>
+            )}
+            {isRecording && (
+              <div className="text-xs text-red-400 flex items-center gap-2">
+                <div className="w-2 h-2 bg-red-400 rounded-full animate-pulse"></div>
+                Recording audio message...
+              </div>
+            )}
             <div className="flex justify-end">
               <Button
                 onClick={handleCustomMessage}
