@@ -1,10 +1,35 @@
 
+import { useState } from 'react';
 import { MessageSquare, RefreshCcw, Heart, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 const EventPage = () => {
+  const { toast } = useToast();
+  const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
+
+  const handleToggleFavorite = (profileId: string, profileName: string) => {
+    const newFavorites = new Set(favoriteProfiles);
+    
+    if (favoriteProfiles.has(profileId)) {
+      newFavorites.delete(profileId);
+      setFavoriteProfiles(newFavorites);
+      toast({
+        title: "Contact Removed",
+        description: `${profileName} has been removed from your contacts.`,
+      });
+    } else {
+      newFavorites.add(profileId);
+      setFavoriteProfiles(newFavorites);
+      toast({
+        title: "Contact Added",
+        description: `${profileName} has been added to your contacts.`,
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
       {/* Header Image */}
@@ -98,8 +123,17 @@ const EventPage = () => {
                 <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
                   Meetup Request
                 </Button>
-                <Button size="sm" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2">
-                  <Heart size={12} />
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2"
+                  onClick={() => handleToggleFavorite('jane-smith', 'Jane Smith')}
+                >
+                  <Heart 
+                    size={12} 
+                    fill={favoriteProfiles.has('jane-smith') ? '#a855f7' : 'none'}
+                    className={favoriteProfiles.has('jane-smith') ? 'text-purple-500' : ''}
+                  />
                 </Button>
               </div>
             </CardContent>
@@ -128,8 +162,17 @@ const EventPage = () => {
                 <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
                   Meetup Request
                 </Button>
-                <Button size="sm" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2">
-                  <Heart size={12} />
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2"
+                  onClick={() => handleToggleFavorite('michael-johnson', 'Michael Johnson')}
+                >
+                  <Heart 
+                    size={12} 
+                    fill={favoriteProfiles.has('michael-johnson') ? '#a855f7' : 'none'}
+                    className={favoriteProfiles.has('michael-johnson') ? 'text-purple-500' : ''}
+                  />
                 </Button>
               </div>
             </CardContent>
@@ -158,8 +201,17 @@ const EventPage = () => {
                 <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
                   Meetup Request
                 </Button>
-                <Button size="sm" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2">
-                  <Heart size={12} />
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2"
+                  onClick={() => handleToggleFavorite('sarah-davis', 'Sarah Davis')}
+                >
+                  <Heart 
+                    size={12} 
+                    fill={favoriteProfiles.has('sarah-davis') ? '#a855f7' : 'none'}
+                    className={favoriteProfiles.has('sarah-davis') ? 'text-purple-500' : ''}
+                  />
                 </Button>
               </div>
             </CardContent>
