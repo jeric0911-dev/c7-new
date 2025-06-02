@@ -125,43 +125,6 @@ const EventCreate = () => {
                 </div>
               </div>
 
-              {/* Switches */}
-              <div className="space-y-4">
-                <Label className="text-foreground">Event Settings</Label>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="direct-messaging" className="text-foreground">
-                      Allow direct messaging to Admin
-                    </Label>
-                    <Switch
-                      id="direct-messaging"
-                      checked={switches.allowDirectMessaging}
-                      onCheckedChange={(checked) => handleSwitchChange('allowDirectMessaging', checked)}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="notifications" className="text-foreground">
-                      Enable notifications
-                    </Label>
-                    <Switch
-                      id="notifications"
-                      checked={switches.enableNotifications}
-                      onCheckedChange={(checked) => handleSwitchChange('enableNotifications', checked)}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="public-event" className="text-foreground">
-                      Public event
-                    </Label>
-                    <Switch
-                      id="public-event"
-                      checked={switches.publicEvent}
-                      onCheckedChange={(checked) => handleSwitchChange('publicEvent', checked)}
-                    />
-                  </div>
-                </div>
-              </div>
-
               {/* Event Name Field */}
               <div className="space-y-2">
                 <Label htmlFor="eventName" className="text-foreground">
@@ -204,6 +167,48 @@ const EventCreate = () => {
                     </AvatarFallback>
                   </Avatar>
                   <span className="text-foreground font-medium">Admin</span>
+                </div>
+              </div>
+
+              {/* Event Settings - moved below Event Admin */}
+              <div className="space-y-4">
+                <Label className="text-foreground">Event Settings</Label>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="direct-messaging" className="text-foreground">
+                      Allow direct messaging to Admin
+                    </Label>
+                    <Switch
+                      id="direct-messaging"
+                      checked={switches.allowDirectMessaging}
+                      onCheckedChange={(checked) => handleSwitchChange('allowDirectMessaging', checked)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="notifications" className="text-foreground">
+                      Enable notifications
+                    </Label>
+                    <Switch
+                      id="notifications"
+                      checked={switches.enableNotifications}
+                      onCheckedChange={(checked) => handleSwitchChange('enableNotifications', checked)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="public-event" className="text-foreground">
+                        Make Event Public
+                      </Label>
+                      <Switch
+                        id="public-event"
+                        checked={switches.publicEvent}
+                        onCheckedChange={(checked) => handleSwitchChange('publicEvent', checked)}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Public Events are posted to our homepage. The Crowd must still scan the QR code onsite to join, but this lets folks know C7Link is available
+                    </p>
+                  </div>
                 </div>
               </div>
 
