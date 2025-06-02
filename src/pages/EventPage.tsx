@@ -1,169 +1,159 @@
 
-import { MessageSquare, RefreshCcw, Heart, Newspaper } from 'lucide-react';
+import { useState } from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Card, CardContent } from '@/components/ui/card';
+import { ArrowLeft, User, MapPin, Calendar, Clock, Users, Heart } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 
 const EventPage = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [isFavorited, setIsFavorited] = useState(false);
+
+  const handleToggleFavorite = () => {
+    if (isFavorited) {
+      setIsFavorited(false);
+      toast({
+        title: "Contact Removed",
+        description: "This event host has been removed from your contacts.",
+      });
+    } else {
+      setIsFavorited(true);
+      toast({
+        title: "Contact Added",
+        description: "This event host has been added to your contacts.",
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
-      {/* Header Image */}
-      <div className="relative h-48 w-full overflow-hidden">
-        <img 
-          src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=300&fit=crop" 
-          alt="Event Header" 
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/30"></div>
+      {/* Header */}
+      <div className="p-6 pb-4">
+        <div className="flex items-center justify-between mb-6">
+          <Button variant="ghost" onClick={() => navigate('/')} className="text-gray-400 hover:text-white p-2">
+            <ArrowLeft size={24} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleToggleFavorite}
+            className={`p-2 transition-colors ${
+              isFavorited
+                ? 'text-purple-400 hover:text-purple-300 hover:bg-purple-800/30'
+                : 'text-gray-400 hover:text-purple-400 hover:bg-gray-800/30'
+            }`}
+            title={isFavorited ? "Remove from contacts" : "Add to contacts"}
+          >
+            <Heart 
+              size={20} 
+              fill={isFavorited ? 'currentColor' : 'none'}
+            />
+          </Button>
+        </div>
       </div>
 
-      {/* Content */}
-      <div className="px-6 py-6">
-        {/* Event Title */}
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">Surge 2025</h1>
-            <p className="text-gray-400 text-lg">Portland, OR</p>
+      {/* Event Banner */}
+      <div className="px-6 mb-6">
+        <div className="relative h-48 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg overflow-hidden">
+          <div className="absolute inset-0 bg-black/20"></div>
+          <div className="absolute bottom-4 left-4">
+            <h1 className="text-2xl font-bold text-white mb-2">Creative Workshop 2024</h1>
+            <div className="flex items-center gap-2 text-white/90">
+              <Calendar size={16} />
+              <span>March 15, 2024</span>
+            </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-gray-400 hover:text-white p-2"
-          >
-            <Newspaper size={20} />
-          </Button>
         </div>
+      </div>
 
-        {/* Admin Profile and Contact */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-3">
-            <Avatar className="w-12 h-12">
-              <AvatarImage src="" />
-              <AvatarFallback className="bg-muted text-muted-foreground">
-                A
-              </AvatarFallback>
-            </Avatar>
-            <span className="text-white font-medium">Admin</span>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-gray-400 hover:text-white p-2"
-          >
-            <MessageSquare size={20} />
-          </Button>
-        </div>
+      {/* Event Details */}
+      <div className="px-6 space-y-6">
+        <Card className="bg-card border-border backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-card-foreground">Event Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Calendar className="text-purple-400" size={20} />
+              <div>
+                <p className="text-foreground font-medium">Date</p>
+                <p className="text-muted-foreground">Friday, March 15, 2024</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <Clock className="text-purple-400" size={20} />
+              <div>
+                <p className="text-foreground font-medium">Time</p>
+                <p className="text-muted-foreground">2:00 PM - 6:00 PM</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <MapPin className="text-purple-400" size={20} />
+              <div>
+                <p className="text-foreground font-medium">Location</p>
+                <p className="text-muted-foreground">Innovation Hub, Downtown</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Users className="text-purple-400" size={20} />
+              <div>
+                <p className="text-foreground font-medium">Attendees</p>
+                <p className="text-muted-foreground">42 people attending</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Host Information */}
+        <Card className="bg-card border-border backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-card-foreground">Event Host</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-4">
+              <Avatar className="w-16 h-16">
+                <AvatarImage src="https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face" alt="Sarah Chen" />
+                <AvatarFallback className="bg-muted text-muted-foreground">
+                  <User size={24} />
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <h3 className="text-foreground font-semibold">Sarah Chen</h3>
+                <p className="text-muted-foreground">Event Organizer</p>
+                <p className="text-muted-foreground text-sm mt-1">
+                  Passionate about bringing creative minds together
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Description */}
+        <Card className="bg-card border-border backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-card-foreground">About This Event</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground leading-relaxed">
+              Join us for an inspiring creative workshop where artists, designers, and innovators come together to share ideas, collaborate on projects, and push the boundaries of creativity. This event features hands-on activities, networking opportunities, and presentations from industry leaders.
+            </p>
+          </CardContent>
+        </Card>
 
         {/* Action Buttons */}
-        <div className="flex gap-3 mb-8">
-          <Button 
-            variant="outline"
-            className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent py-4 text-lg font-semibold flex items-center gap-2"
-          >
-            <RefreshCcw size={20} />
-            CROWD
+        <div className="space-y-3 pb-6">
+          <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">
+            RSVP to Event
           </Button>
-          
-          <Button 
-            variant="outline"
-            className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent py-4 text-lg font-semibold flex items-center gap-2"
-          >
-            <RefreshCcw size={20} />
-            A.I Match
+          <Button variant="outline" className="w-full border-border text-foreground hover:bg-accent">
+            Share Event
           </Button>
-        </div>
-
-        {/* Profile Cards */}
-        <div className="space-y-4">
-          {/* Profile Card 1 */}
-          <Card className="bg-card border-border backdrop-blur-sm">
-            <CardContent className="p-4">
-              <div className="flex items-start gap-4 mb-4">
-                <div className="relative">
-                  <Avatar className="w-16 h-16">
-                    <AvatarImage src="https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop" />
-                    <AvatarFallback className="bg-muted text-muted-foreground">JS</AvatarFallback>
-                  </Avatar>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-card-foreground font-semibold text-lg">Jane Smith</h3>
-                  <p className="text-primary mb-2">Software Engineer</p>
-                  <p className="text-muted-foreground text-sm">Building innovative tech solutions to connect people and transform communities through code.</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
-                  Message
-                </Button>
-                <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
-                  Meetup Request
-                </Button>
-                <Button size="sm" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2">
-                  <Heart size={12} />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Profile Card 2 */}
-          <Card className="bg-card border-border backdrop-blur-sm">
-            <CardContent className="p-4">
-              <div className="flex items-start gap-4 mb-4">
-                <div className="relative">
-                  <Avatar className="w-16 h-16">
-                    <AvatarImage src="https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop" />
-                    <AvatarFallback className="bg-muted text-muted-foreground">MJ</AvatarFallback>
-                  </Avatar>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-card-foreground font-semibold text-lg">Michael Johnson</h3>
-                  <p className="text-primary mb-2">Creative Director</p>
-                  <p className="text-muted-foreground text-sm">Passionate about visual storytelling and creating meaningful brand experiences that inspire.</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
-                  Message
-                </Button>
-                <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
-                  Meetup Request
-                </Button>
-                <Button size="sm" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2">
-                  <Heart size={12} />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Profile Card 3 */}
-          <Card className="bg-card border-border backdrop-blur-sm">
-            <CardContent className="p-4">
-              <div className="flex items-start gap-4 mb-4">
-                <div className="relative">
-                  <Avatar className="w-16 h-16">
-                    <AvatarImage src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop" />
-                    <AvatarFallback className="bg-muted text-muted-foreground">SD</AvatarFallback>
-                  </Avatar>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-card-foreground font-semibold text-lg">Sarah Davis</h3>
-                  <p className="text-primary mb-2">Data Scientist</p>
-                  <p className="text-muted-foreground text-sm">Using data insights to solve complex problems and drive positive change in healthcare and beyond.</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
-                  Message
-                </Button>
-                <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
-                  Meetup Request
-                </Button>
-                <Button size="sm" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2">
-                  <Heart size={12} />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
 
