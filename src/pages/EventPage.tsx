@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { MessageSquare, RefreshCcw, Heart, Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -139,7 +138,7 @@ const EventPage = () => {
                   <p className="text-muted-foreground text-sm">Building innovative tech solutions to connect people and transform communities through code.</p>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
                   Message
                 </Button>
@@ -153,7 +152,7 @@ const EventPage = () => {
                   onClick={() => handleToggleFavorite('jane-smith', 'Jane Smith')}
                 >
                   <Heart 
-                    size={12} 
+                    size={20} 
                     fill={favoriteProfiles.has('jane-smith') ? '#a855f7' : 'none'}
                     className={favoriteProfiles.has('jane-smith') ? 'text-purple-500' : ''}
                   />
@@ -178,7 +177,7 @@ const EventPage = () => {
                   <p className="text-muted-foreground text-sm">Passionate about visual storytelling and creating meaningful brand experiences that inspire.</p>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
                   Message
                 </Button>
@@ -192,7 +191,7 @@ const EventPage = () => {
                   onClick={() => handleToggleFavorite('michael-johnson', 'Michael Johnson')}
                 >
                   <Heart 
-                    size={12} 
+                    size={20} 
                     fill={favoriteProfiles.has('michael-johnson') ? '#a855f7' : 'none'}
                     className={favoriteProfiles.has('michael-johnson') ? 'text-purple-500' : ''}
                   />
@@ -217,7 +216,7 @@ const EventPage = () => {
                   <p className="text-muted-foreground text-sm">Using data insights to solve complex problems and drive positive change in healthcare and beyond.</p>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <Button size="sm" variant="outline" className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent">
                   Message
                 </Button>
@@ -231,7 +230,7 @@ const EventPage = () => {
                   onClick={() => handleToggleFavorite('sarah-davis', 'Sarah Davis')}
                 >
                   <Heart 
-                    size={12} 
+                    size={20} 
                     fill={favoriteProfiles.has('sarah-davis') ? '#a855f7' : 'none'}
                     className={favoriteProfiles.has('sarah-davis') ? 'text-purple-500' : ''}
                   />

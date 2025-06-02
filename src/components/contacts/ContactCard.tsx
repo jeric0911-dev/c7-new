@@ -48,7 +48,7 @@ const ContactCard = ({
       </div>
       
       {contact.eventTitle && (
-        <div className="flex gap-1 justify-center">
+        <div className="flex gap-3 justify-center">
           <Button
             variant="ghost"
             size="sm"
@@ -57,7 +57,7 @@ const ContactCard = ({
             title="Remove from contacts"
           >
             <Heart 
-              size={16} 
+              size={20} 
               fill="currentColor"
             />
           </Button>
@@ -68,7 +68,7 @@ const ContactCard = ({
             className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 p-2"
             title="Send direct message"
           >
-            <MessageCircle size={16} />
+            <MessageCircle size={20} />
           </Button>
           <Button
             variant="ghost"
@@ -77,7 +77,7 @@ const ContactCard = ({
             className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 p-2"
             title="Request meetup"
           >
-            <Calendar size={16} />
+            <Calendar size={20} />
           </Button>
           <Button
             variant="ghost"
@@ -86,7 +86,7 @@ const ContactCard = ({
             className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 p-2"
             title="View profile"
           >
-            <Eye size={16} />
+            <Eye size={20} />
           </Button>
         </div>
       )}
