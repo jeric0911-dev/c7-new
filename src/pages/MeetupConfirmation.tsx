@@ -8,6 +8,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
+import { format } from 'date-fns';
 
 const MeetupConfirmation = () => {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ const MeetupConfirmation = () => {
   });
 
   const notification = location.state?.notification;
+  const meetupDetails = location.state?.meetupDetails;
 
   if (!notification) {
     navigate('/notifications');
@@ -61,6 +63,12 @@ const MeetupConfirmation = () => {
     
     const diffInDays = Math.floor(diffInHours / 24);
     return `${diffInDays}d ago`;
+  };
+
+  const formatTime = (timeString: string) => {
+    if (!timeString) return null;
+    const date = new Date(`2000-01-01T${timeString}`);
+    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
   };
 
   return (
@@ -112,21 +120,45 @@ const MeetupConfirmation = () => {
               </p>
             </div>
 
+            {/* Custom Message */}
+            {notification.customMessage && (
+              <div className="space-y-2">
+                <h3 className="font-semibold text-white">Message</h3>
+                <div className="p-3 bg-secondary/20 rounded-md border border-border">
+                  <p className="text-white text-sm leading-relaxed whitespace-pre-line">
+                    {notification.customMessage}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Meetup Details */}
             <div className="space-y-4">
               <h3 className="font-semibold text-white">Meetup Details</h3>
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-sm">
                   <MapPin size={16} className="text-purple-400" />
-                  <span className="text-white">Location to be determined</span>
+                  <span className="text-white">
+                    {meetupDetails?.location || 'Location to be determined'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-3 text-sm">
                   <Calendar size={16} className="text-purple-400" />
-                  <span className="text-white">Date to be scheduled</span>
+                  <span className="text-white">
+                    {meetupDetails?.date 
+                      ? format(new Date(meetupDetails.date), 'PPPP')
+                      : 'Date to be scheduled'
+                    }
+                  </span>
                 </div>
                 <div className="flex items-center gap-3 text-sm">
                   <Clock size={16} className="text-purple-400" />
-                  <span className="text-white">Duration: 1-2 hours</span>
+                  <span className="text-white">
+                    {meetupDetails?.time 
+                      ? `Time: ${formatTime(meetupDetails.time)}`
+                      : 'Duration: 1-2 hours'
+                    }
+                  </span>
                 </div>
               </div>
             </div>
