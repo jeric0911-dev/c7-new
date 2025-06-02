@@ -45,7 +45,10 @@ const ContactCard = ({
             <p className="text-purple-400 text-xs truncate">{contact.eventTitle}</p>
           )}
         </div>
-        <div className="flex gap-1">
+      </div>
+      
+      {contact.eventTitle && (
+        <div className="flex gap-1 justify-center">
           <Button
             variant="ghost"
             size="sm"
@@ -86,7 +89,8 @@ const ContactCard = ({
             <Eye size={16} />
           </Button>
         </div>
-      </div>
+      )}
+      
       {showMissions && (
         <div className="mt-2 pt-2 border-t border-border/30">
           <p className="text-muted-foreground text-xs leading-relaxed">
