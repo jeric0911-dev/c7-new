@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import ProfileUpload from "./pages/ProfileUpload";
 import EventPage from "./pages/EventPage";
 import EventCreate from "./pages/EventCreate";
+import EventSettings from "./pages/EventSettings";
 import Contacts from "./pages/Contacts";
 import DirectMessage from "./pages/DirectMessage";
 import MeetupRequest from "./pages/MeetupRequest";
@@ -37,6 +38,7 @@ const App = () => (
           <Route path="/profile" element={<ProfileUpload />} />
           <Route path="/event" element={<EventPage />} />
           <Route path="/event/create" element={<EventCreate />} />
+          <Route path="/event/settings" element={<EventSettings />} />
           <Route path="/contacts" element={<Contacts />} />
           <Route path="/direct-message" element={<DirectMessage />} />
           <Route path="/meetup-request" element={<MeetupRequest />} />
