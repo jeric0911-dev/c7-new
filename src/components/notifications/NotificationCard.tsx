@@ -1,12 +1,17 @@
-
 import { useState } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, Check, X, Play, MoreHorizontal } from 'lucide-react';
+import { User, Check, X, Play, MoreHorizontal, Flag, UserX, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Notification } from '@/types/notification';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
 
 interface NotificationCardProps {
   notification: Notification;
@@ -36,8 +41,12 @@ const NotificationCard = ({
   onDeclineMeetup
 }: NotificationCardProps) => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const shouldShowMore = notification.mission.length > 80;
   const isPlayingThisAudio = playingAudio === notification.id;
+
+  // Mock admin status - in a real app this would come from user context
+  const isAdmin = true; // This would be determined by actual user permissions
 
   const formatTimestamp = (timestamp: Date) => {
     const now = new Date();
@@ -58,11 +67,29 @@ const NotificationCard = ({
     return mission.substring(0, maxLength) + '...';
   };
 
-  const handleReport = (e: React.MouseEvent) => {
+  const handleReportAbuse = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigate('/report-abuse', { 
+      state: { 
+        reportedUser: notification.name,
+        reportedUserId: notification.id 
+      }
+    });
+  };
+
+  const handleBlockUser = (e: React.MouseEvent) => {
     e.stopPropagation();
     toast({
-      title: "Report submitted",
-      description: `Report for ${notification.name} has been submitted`,
+      title: "User Blocked",
+      description: `${notification.name} has been blocked`,
+    });
+  };
+
+  const handleRemoveUser = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toast({
+      title: "User Removed",
+      description: `${notification.name} has been removed from the event`,
     });
   };
 
@@ -118,14 +145,43 @@ const NotificationCard = ({
               <span className="text-xs text-purple-300 flex-shrink-0">
                 {formatTimestamp(notification.timestamp)}
               </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleReport}
-                className="h-6 w-6 p-0 text-purple-400 hover:text-purple-200 hover:bg-purple-800/50"
-              >
-                <MoreHorizontal size={14} />
-              </Button>
+              <ContextMenu>
+                <ContextMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={(e) => e.stopPropagation()}
+                    className="h-6 w-6 p-0 text-purple-400 hover:text-purple-200 hover:bg-purple-800/50"
+                  >
+                    <MoreHorizontal size={14} />
+                  </Button>
+                </ContextMenuTrigger>
+                <ContextMenuContent className="bg-black border-purple-800/50">
+                  <ContextMenuItem 
+                    onClick={handleReportAbuse}
+                    className="text-purple-200 hover:bg-purple-900/50 cursor-pointer"
+                  >
+                    <Flag size={14} className="mr-2" />
+                    Report Abuse
+                  </ContextMenuItem>
+                  <ContextMenuItem 
+                    onClick={handleBlockUser}
+                    className="text-purple-200 hover:bg-purple-900/50 cursor-pointer"
+                  >
+                    <UserX size={14} className="mr-2" />
+                    Block User
+                  </ContextMenuItem>
+                  {isAdmin && (
+                    <ContextMenuItem 
+                      onClick={handleRemoveUser}
+                      className="text-red-400 hover:bg-red-900/50 cursor-pointer"
+                    >
+                      <Trash2 size={14} className="mr-2" />
+                      Remove User from Event
+                    </ContextMenuItem>
+                  )}
+                </ContextMenuContent>
+              </ContextMenu>
             </div>
           </div>
           <p className="font-medium mb-1 text-purple-200 text-sm">
