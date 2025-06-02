@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Upload, User, ArrowLeft, MapPin, Newspaper, Info } from 'lucide-react';
+import { Upload, User, ArrowLeft, MapPin, FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const EventCreate = () => {
@@ -16,8 +17,12 @@ const EventCreate = () => {
   const [formData, setFormData] = useState({
     eventName: '',
     location: '',
-    newsText: '',
-    infoText: ''
+    eventDescription: ''
+  });
+  const [switches, setSwitches] = useState({
+    allowDirectMessaging: false,
+    enableNotifications: false,
+    publicEvent: true
   });
 
   const handleHeaderImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -51,10 +56,18 @@ const EventCreate = () => {
     }));
   };
 
+  const handleSwitchChange = (field: string, value: boolean) => {
+    setSwitches(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     console.log('Event data:', {
       ...formData,
+      ...switches,
       headerImage,
       newsImages
     });
@@ -112,6 +125,43 @@ const EventCreate = () => {
                 </div>
               </div>
 
+              {/* Switches */}
+              <div className="space-y-4">
+                <Label className="text-foreground">Event Settings</Label>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="direct-messaging" className="text-foreground">
+                      Allow direct messaging to Admin
+                    </Label>
+                    <Switch
+                      id="direct-messaging"
+                      checked={switches.allowDirectMessaging}
+                      onCheckedChange={(checked) => handleSwitchChange('allowDirectMessaging', checked)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="notifications" className="text-foreground">
+                      Enable notifications
+                    </Label>
+                    <Switch
+                      id="notifications"
+                      checked={switches.enableNotifications}
+                      onCheckedChange={(checked) => handleSwitchChange('enableNotifications', checked)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="public-event" className="text-foreground">
+                      Public event
+                    </Label>
+                    <Switch
+                      id="public-event"
+                      checked={switches.publicEvent}
+                      onCheckedChange={(checked) => handleSwitchChange('publicEvent', checked)}
+                    />
+                  </div>
+                </div>
+              </div>
+
               {/* Event Name Field */}
               <div className="space-y-2">
                 <Label htmlFor="eventName" className="text-foreground">
@@ -157,40 +207,25 @@ const EventCreate = () => {
                 </div>
               </div>
 
-              {/* News/Info Upload Section */}
+              {/* Event Description (unified News and Info) */}
               <div className="space-y-4">
-                <div className="flex gap-4">
-                  <div className="flex-1 space-y-2">
-                    <Label htmlFor="newsText" className="text-foreground flex items-center gap-2">
-                      <Newspaper size={16} />
-                      News
-                    </Label>
-                    <Textarea
-                      id="newsText"
-                      value={formData.newsText}
-                      onChange={e => handleInputChange('newsText', e.target.value)}
-                      placeholder="Add news updates..."
-                      className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]"
-                    />
-                  </div>
-                  <div className="flex-1 space-y-2">
-                    <Label htmlFor="infoText" className="text-foreground flex items-center gap-2">
-                      <Info size={16} />
-                      Info
-                    </Label>
-                    <Textarea
-                      id="infoText"
-                      value={formData.infoText}
-                      onChange={e => handleInputChange('infoText', e.target.value)}
-                      placeholder="Add event information..."
-                      className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]"
-                    />
-                  </div>
+                <div className="space-y-2">
+                  <Label htmlFor="eventDescription" className="text-foreground flex items-center gap-2">
+                    <FileText size={16} />
+                    Event Description
+                  </Label>
+                  <Textarea
+                    id="eventDescription"
+                    value={formData.eventDescription}
+                    onChange={e => handleInputChange('eventDescription', e.target.value)}
+                    placeholder="Add event description, news, and information..."
+                    className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[120px]"
+                  />
                 </div>
 
-                {/* News/Info Images Upload */}
+                {/* Images Upload */}
                 <div className="space-y-2">
-                  <Label className="text-foreground">Upload Images for News/Info</Label>
+                  <Label className="text-foreground">Upload Images</Label>
                   <div className="border-2 border-dashed border-border rounded-lg p-4">
                     <input
                       type="file"
@@ -198,9 +233,9 @@ const EventCreate = () => {
                       multiple
                       onChange={handleNewsImageUpload}
                       className="hidden"
-                      id="news-images"
+                      id="event-images"
                     />
-                    <Label htmlFor="news-images" className="cursor-pointer">
+                    <Label htmlFor="event-images" className="cursor-pointer">
                       <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
                         <Upload size={20} />
                         <span>Click to upload images</span>
@@ -212,7 +247,7 @@ const EventCreate = () => {
                           <img
                             key={index}
                             src={image}
-                            alt={`News image ${index + 1}`}
+                            alt={`Event image ${index + 1}`}
                             className="w-full h-20 object-cover rounded"
                           />
                         ))}
@@ -220,6 +255,13 @@ const EventCreate = () => {
                     )}
                   </div>
                 </div>
+              </div>
+
+              {/* Instructions Text */}
+              <div className="bg-secondary/10 border border-border rounded-lg p-4">
+                <p className="text-foreground text-sm leading-relaxed">
+                  After you upload your event, you must download your QR code and overhead slide. This QR code is only valid for your one event. If you host this event weekly and want a permit QR code, please contact us.
+                </p>
               </div>
 
               {/* Create Event Button */}
@@ -230,6 +272,22 @@ const EventCreate = () => {
                 >
                   Create Event
                 </Button>
+              </div>
+
+              {/* Legal Clauses */}
+              <div className="space-y-3 pt-4 border-t border-border">
+                <div className="text-center space-y-2">
+                  <Button variant="link" className="text-muted-foreground hover:text-foreground underline p-0 h-auto">
+                    User Agreement
+                  </Button>
+                  <span className="text-muted-foreground mx-2">•</span>
+                  <Button variant="link" className="text-muted-foreground hover:text-foreground underline p-0 h-auto">
+                    Privacy Policy
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground text-center">
+                  By creating an event, you agree to our terms of service and privacy policy.
+                </p>
               </div>
             </form>
           </CardContent>
