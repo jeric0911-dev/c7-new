@@ -56,10 +56,10 @@ const SignUp = () => {
       </div>
 
       <div className="w-full max-w-md relative z-10">
-        {/* C7Link Logo */}
+        {/* C7link Logo */}
         <div className="text-center mb-8">
-          <div className="C7LInk relative mx-auto w-fit">
-            C7Link
+          <div className="relative mx-auto w-fit text-6xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+            C7link
           </div>
         </div>
 
