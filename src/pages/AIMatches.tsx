@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { MessageSquare, RefreshCcw, Heart, ArrowLeft, Edit3, Check, X } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { MessageSquare, RefreshCcw, Heart, ArrowLeft, Edit3, Check, X, Mic, MicOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,12 +8,22 @@ import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
 
+// Extend the Window interface for speech recognition
+declare global {
+  interface Window {
+    webkitSpeechRecognition?: any;
+    SpeechRecognition?: any;
+  }
+}
+
 const AIMatches = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
   const [isEditingCriteria, setIsEditingCriteria] = useState(false);
   const [searchCriteria, setSearchCriteria] = useState("designer, creative, AI, technology, entrepreneur, product strategy");
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
 
   // Mock data for AI matched profiles based on keywords
   const matchedProfiles = [
@@ -93,6 +103,62 @@ const AIMatches = () => {
     // Reset to original value if needed
   };
 
+  const startVoiceToText = () => {
+    if (!window.webkitSpeechRecognition && !window.SpeechRecognition) {
+      toast({
+        title: "Not Supported",
+        description: "Speech recognition is not supported in your browser.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      console.log('Voice recognition started');
+    };
+
+    recognition.onresult = (event: any) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setSearchCriteria(transcript);
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error:', event.error);
+      setIsListening(false);
+      toast({
+        title: "Voice Recognition Error",
+        description: "There was an error with voice recognition. Please try again.",
+        variant: "destructive",
+      });
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      console.log('Voice recognition ended');
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  };
+
+  const stopVoiceToText = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header */}
@@ -128,12 +194,29 @@ const AIMatches = () => {
             </p>
           ) : (
             <div className="space-y-2 mb-2">
-              <Textarea
-                value={searchCriteria}
-                onChange={(e) => setSearchCriteria(e.target.value)}
-                placeholder="Enter keywords, skills, or passions you're looking for..."
-                className="bg-input border-border text-foreground placeholder-muted-foreground text-xs min-h-[60px]"
-              />
+              <div className="relative">
+                <Textarea
+                  value={searchCriteria}
+                  onChange={(e) => setSearchCriteria(e.target.value)}
+                  placeholder="Enter keywords, skills, or passions you're looking for..."
+                  className="bg-input border-border text-foreground placeholder-muted-foreground text-xs min-h-[60px] pr-12"
+                />
+                <Button
+                  onClick={isListening ? stopVoiceToText : startVoiceToText}
+                  variant="ghost"
+                  size="sm"
+                  className={`absolute top-2 right-2 p-2 ${isListening ? 'bg-purple-700 hover:bg-purple-800' : 'bg-purple-600 hover:bg-purple-700'} text-white`}
+                  title={isListening ? "Stop voice to text" : "Start voice to text"}
+                >
+                  {isListening ? <MicOff size={12} /> : <Mic size={12} />}
+                </Button>
+              </div>
+              {isListening && (
+                <div className="text-xs text-purple-400 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
+                  Listening... Speak now
+                </div>
+              )}
               <div className="flex gap-2">
                 <Button
                   size="sm"
