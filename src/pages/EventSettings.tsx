@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -80,8 +79,8 @@ const EventSettings = () => {
       description: "Your event has been created successfully!",
     });
     
-    // Navigate to event page or wherever appropriate
-    navigate('/event');
+    // Navigate to QR code page
+    navigate('/event/qr-code');
   };
 
   return (
