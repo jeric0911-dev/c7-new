@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import C7LinkLogo from '@/components/C7LinkLogo';
 
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -84,8 +86,7 @@ const Login = () => {
       <div className="w-full max-w-md relative z-10">
         {/* C7Link Logo */}
         <div className="text-center mb-8">
-          <div className="C7LInk relative mx-auto w-fit">
-        </div>
+          <C7LinkLogo size="lg" />
         </div>
 
         <Card className="border-purple-400/30 backdrop-blur-sm bg-zinc-950">
