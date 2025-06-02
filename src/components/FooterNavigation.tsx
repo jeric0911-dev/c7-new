@@ -1,4 +1,3 @@
-
 import { ArrowLeft, ArrowRight, Bell, User, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -25,7 +24,7 @@ const FooterNavigation = () => {
   };
 
   const handleMenu = () => {
-    navigate('/');
+    navigate('/menu');
   };
 
   return (
