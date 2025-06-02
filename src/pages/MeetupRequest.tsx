@@ -5,21 +5,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ArrowLeft, User, Send, CalendarIcon, MapPin } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { User, Send, CalendarIcon, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import TimePicker from '@/components/TimePicker';
 import LocationPicker from '@/components/LocationPicker';
 import { useToast } from '@/hooks/use-toast';
+import FooterNavigation from '@/components/FooterNavigation';
+import ProfilePictureModal from '@/components/ProfilePictureModal';
 
 const MeetupRequest = () => {
-  const navigate = useNavigate();
   const { toast } = useToast();
   const [customMessage, setCustomMessage] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [selectedTime, setSelectedTime] = useState('');
   const [selectedLocation, setSelectedLocation] = useState('');
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   // Example contact data - in real app this would come from props/routing
   const contact = {
@@ -99,18 +100,18 @@ const MeetupRequest = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header */}
       <div className="p-4 sm:p-6 pb-4">
         <div className="flex items-center gap-3 sm:gap-4 mb-6">
-          <Button variant="ghost" onClick={() => navigate('/contacts')} className="text-gray-400 hover:text-white p-2">
-            <ArrowLeft size={24} />
-          </Button>
           <div className="flex items-center gap-3">
-            <Avatar className="w-10 h-10 sm:w-12 sm:h-12">
+            <Avatar 
+              className="w-20 h-20 sm:w-24 sm:h-24 cursor-pointer" 
+              onClick={() => setIsProfileModalOpen(true)}
+            >
               <AvatarImage src={contact.image} alt={contact.name} />
               <AvatarFallback className="bg-muted text-muted-foreground">
-                <User size={20} />
+                <User size={40} />
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
@@ -129,7 +130,7 @@ const MeetupRequest = () => {
         <div className="mb-6">
           <Button
             onClick={handleIllComeYourWay}
-            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 h-auto"
+            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 h-auto text-lg"
           >
             <MapPin size={20} className="mr-2" />
             I'll come your way now
@@ -250,6 +251,17 @@ const MeetupRequest = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Footer Navigation */}
+      <FooterNavigation />
+
+      {/* Profile Picture Modal */}
+      <ProfilePictureModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+        imageSrc={contact.image}
+        name={contact.name}
+      />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
