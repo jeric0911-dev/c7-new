@@ -1,6 +1,7 @@
 
-import { Newspaper } from 'lucide-react';
+import { Newspaper, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useNavigate } from 'react-router-dom';
 
 interface EventHeaderProps {
@@ -33,17 +34,33 @@ const EventHeader = ({
         <div className="mb-6">
           <h1 className="text-xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">{title}</h1>
           <p className="text-gray-400 text-sm mb-4">{location}</p>
-          
-          {/* News Button */}
-          <Button 
-            variant="outline" 
-            onClick={handleNewsClick}
-            className="bg-transparent border-purple-400 text-purple-400 hover:bg-purple-950/20 rounded-full px-4 py-2 flex items-center gap-2"
-          >
-            <Newspaper size={16} />
-            News
+        </div>
+
+        {/* Admin Contact Section */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <Avatar className="w-12 h-12">
+              <AvatarImage src="" />
+              <AvatarFallback className="bg-muted text-muted-foreground">
+                A
+              </AvatarFallback>
+            </Avatar>
+            <span className="text-white font-medium">Admin</span>
+          </div>
+          <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
+            <MessageSquare size={20} />
           </Button>
         </div>
+        
+        {/* News Button */}
+        <Button 
+          variant="outline" 
+          onClick={handleNewsClick}
+          className="bg-transparent border-purple-400 text-purple-400 hover:bg-purple-950/20 rounded-full px-4 py-2 flex items-center gap-2"
+        >
+          <Newspaper size={16} />
+          News
+        </Button>
       </div>
     </>;
 };
