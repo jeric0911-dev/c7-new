@@ -5,10 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import FooterNavigation from '@/components/FooterNavigation';
 
 const EventPage = () => {
   const { toast } = useToast();
   const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
+  const [activeButton, setActiveButton] = useState<'crowd' | 'ai-match'>('crowd');
 
   const handleToggleFavorite = (profileId: string, profileName: string) => {
     const newFavorites = new Set(favoriteProfiles);
@@ -30,8 +32,16 @@ const EventPage = () => {
     }
   };
 
+  const handleCrowdClick = () => {
+    setActiveButton('crowd');
+  };
+
+  const handleAiMatchClick = () => {
+    setActiveButton('ai-match');
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
         <img 
@@ -83,7 +93,12 @@ const EventPage = () => {
         <div className="flex gap-3 mb-8">
           <Button 
             variant="outline"
-            className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent py-4 text-lg font-semibold flex items-center gap-2"
+            onClick={handleCrowdClick}
+            className={`flex-1 border-border py-4 text-lg font-semibold flex items-center gap-2 ${
+              activeButton === 'crowd' 
+                ? 'bg-purple-600 text-white hover:bg-purple-700' 
+                : 'bg-secondary text-secondary-foreground hover:bg-accent'
+            }`}
           >
             <RefreshCcw size={20} />
             CROWD
@@ -91,7 +106,12 @@ const EventPage = () => {
           
           <Button 
             variant="outline"
-            className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent py-4 text-lg font-semibold flex items-center gap-2"
+            onClick={handleAiMatchClick}
+            className={`flex-1 border-border py-4 text-lg font-semibold flex items-center gap-2 ${
+              activeButton === 'ai-match' 
+                ? 'bg-purple-600 text-white hover:bg-purple-700' 
+                : 'bg-secondary text-secondary-foreground hover:bg-accent'
+            }`}
           >
             <RefreshCcw size={20} />
             A.I Match
@@ -112,7 +132,7 @@ const EventPage = () => {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-card-foreground font-semibold text-lg">Jane Smith</h3>
-                  <p className="text-primary mb-2">Software Engineer</p>
+                  <p className="text-purple-400 mb-2">Software Engineer</p>
                   <p className="text-muted-foreground text-sm">Building innovative tech solutions to connect people and transform communities through code.</p>
                 </div>
               </div>
@@ -151,7 +171,7 @@ const EventPage = () => {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-card-foreground font-semibold text-lg">Michael Johnson</h3>
-                  <p className="text-primary mb-2">Creative Director</p>
+                  <p className="text-purple-400 mb-2">Creative Director</p>
                   <p className="text-muted-foreground text-sm">Passionate about visual storytelling and creating meaningful brand experiences that inspire.</p>
                 </div>
               </div>
@@ -190,7 +210,7 @@ const EventPage = () => {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-card-foreground font-semibold text-lg">Sarah Davis</h3>
-                  <p className="text-primary mb-2">Data Scientist</p>
+                  <p className="text-purple-400 mb-2">Data Scientist</p>
                   <p className="text-muted-foreground text-sm">Using data insights to solve complex problems and drive positive change in healthcare and beyond.</p>
                 </div>
               </div>
@@ -218,6 +238,9 @@ const EventPage = () => {
           </Card>
         </div>
       </div>
+
+      {/* Footer Navigation */}
+      <FooterNavigation />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
