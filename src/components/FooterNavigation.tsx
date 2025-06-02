@@ -1,3 +1,4 @@
+
 import { ArrowLeft, ArrowRight, Bell, User, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -6,6 +7,14 @@ import { cn } from '@/lib/utils';
 const FooterNavigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Mock function to check for unread notifications
+  // In a real app, this would come from your notification state/context
+  const hasUnreadNotifications = () => {
+    // This would normally check your notification store/context
+    // For now, we'll simulate having unread direct messages or meetup requests
+    return true; // Set to true to show the notification indicator
+  };
 
   const handleBack = () => {
     window.history.back();
@@ -36,7 +45,7 @@ const FooterNavigation = () => {
           onClick={handleBack}
           className="text-gray-400 hover:text-white"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={25} />
         </Button>
 
         <Button
@@ -45,20 +54,26 @@ const FooterNavigation = () => {
           onClick={handleForward}
           className="text-gray-400 hover:text-white"
         >
-          <ArrowRight size={20} />
+          <ArrowRight size={25} />
         </Button>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={handleNotifications}
-          className={cn(
-            "text-gray-400 hover:text-white",
-            location.pathname === '/notifications' && "text-purple-400"
+        <div className="relative">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleNotifications}
+            className={cn(
+              "text-gray-400 hover:text-white",
+              location.pathname === '/notifications' && "text-purple-400",
+              hasUnreadNotifications() && location.pathname !== '/notifications' && "text-purple-400 animate-pulse"
+            )}
+          >
+            <Bell size={25} />
+          </Button>
+          {hasUnreadNotifications() && location.pathname !== '/notifications' && (
+            <div className="absolute -top-1 -right-1 w-3 h-3 bg-purple-500 rounded-full animate-pulse shadow-lg shadow-purple-500/50"></div>
           )}
-        >
-          <Bell size={20} />
-        </Button>
+        </div>
 
         <Button
           variant="ghost"
@@ -69,7 +84,7 @@ const FooterNavigation = () => {
             location.pathname === '/profile' && "text-purple-400"
           )}
         >
-          <User size={20} />
+          <User size={25} />
         </Button>
 
         <Button
@@ -81,7 +96,7 @@ const FooterNavigation = () => {
             location.pathname === '/' && "text-purple-400"
           )}
         >
-          <Menu size={20} />
+          <Menu size={25} />
         </Button>
       </div>
     </div>
