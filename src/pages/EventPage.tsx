@@ -98,8 +98,8 @@ const EventPage = () => {
             onClick={handleCrowdClick}
             className={`flex-1 border-border py-4 text-lg font-semibold flex items-center gap-2 ${
               activeButton === 'crowd' 
-                ? 'bg-purple-600 text-white hover:bg-purple-700' 
-                : 'bg-secondary text-secondary-foreground hover:bg-accent'
+                ? 'bg-purple-950/50 text-white hover:bg-purple-900/50 border-purple-700/30' 
+                : 'bg-purple-950/50 text-white hover:bg-purple-900/50 border-purple-700/30'
             }`}
           >
             <RefreshCcw size={20} />
@@ -109,10 +109,10 @@ const EventPage = () => {
           <Button 
             variant="outline"
             onClick={handleAiMatchClick}
-            className={`flex-1 border-border py-4 text-lg font-semibold flex items-center gap-2 ${
+            className={`flex-1 py-4 text-lg font-semibold flex items-center gap-2 ${
               activeButton === 'ai-match' 
-                ? 'bg-purple-600 text-white hover:bg-purple-700' 
-                : 'bg-secondary text-secondary-foreground hover:bg-accent'
+                ? 'bg-transparent text-purple-400 hover:bg-purple-950/20 border-purple-500' 
+                : 'bg-transparent text-purple-400 hover:bg-purple-950/20 border-purple-500'
             }`}
           >
             <RefreshCcw size={20} />
