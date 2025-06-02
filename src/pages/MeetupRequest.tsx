@@ -68,13 +68,6 @@ const MeetupRequest = () => {
 
       {/* Main Content */}
       <div className="px-4 sm:px-6 pb-6 space-y-6">
-        {/* Preset Messages */}
-        <PresetMessages
-          onPresetMessage={handlePresetMessage}
-          onQuickMessage={handleQuickMessage}
-          savedMessage={savedMessage}
-        />
-
         {/* Meetup Details */}
         <MeetupDetailsForm
           selectedDate={selectedDate}
@@ -83,6 +76,13 @@ const MeetupRequest = () => {
           onDateChange={setSelectedDate}
           onTimeChange={setSelectedTime}
           onLocationChange={setSelectedLocation}
+        />
+
+        {/* Preset Messages */}
+        <PresetMessages
+          onPresetMessage={handlePresetMessage}
+          onQuickMessage={handleQuickMessage}
+          savedMessage={savedMessage}
         />
 
         {/* Custom Message */}
