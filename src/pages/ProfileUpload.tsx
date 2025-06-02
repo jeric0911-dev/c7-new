@@ -199,9 +199,21 @@ const ProfileUpload = () => {
               <div className="text-center text-xs text-muted-foreground space-y-1">
                 <p>
                   By creating a profile, you agree to our{' '}
-                  <a href="#" className="text-primary hover:underline">User Agreement</a>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/user-agreement')}
+                    className="text-primary hover:underline cursor-pointer"
+                  >
+                    User Agreement
+                  </button>
                   {' '}and{' '}
-                  <a href="#" className="text-primary hover:underline">Privacy Policy</a>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/user-agreement')}
+                    className="text-primary hover:underline cursor-pointer"
+                  >
+                    Privacy Policy
+                  </button>
                 </p>
               </div>
             </form>

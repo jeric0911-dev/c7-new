@@ -14,6 +14,7 @@ import MeetupRequest from "./pages/MeetupRequest";
 import MeetupConfirmation from "./pages/MeetupConfirmation";
 import Notifications from "./pages/Notifications";
 import HamburgerMenu from "./pages/HamburgerMenu";
+import UserAgreement from "./pages/UserAgreement";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,6 +36,7 @@ const App = () => (
           <Route path="/meetup-confirmation" element={<MeetupConfirmation />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/menu" element={<HamburgerMenu />} />
+          <Route path="/user-agreement" element={<UserAgreement />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
