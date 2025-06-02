@@ -2,10 +2,11 @@ import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { User, Send, CalendarIcon, MapPin, Mic, MicOff, Square, Speaker } from 'lucide-react';
+import { User, Send, CalendarIcon, MapPin, Mic, MicOff, Square, Speaker, Bookmark } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import TimePicker from '@/components/TimePicker';
@@ -31,6 +32,8 @@ const MeetupRequest = () => {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [saveCustomMessage, setSaveCustomMessage] = useState(false);
+  const [savedMessage, setSavedMessage] = useState('');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<any>(null);
 
@@ -66,6 +69,13 @@ const MeetupRequest = () => {
     setCustomMessage(message);
   };
 
+  const handleQuickMessage = () => {
+    if (savedMessage) {
+      setCustomMessage(savedMessage);
+      console.log('Loading saved custom message:', savedMessage);
+    }
+  };
+
   const generateMeetupMessage = () => {
     let message = customMessage;
     
@@ -92,11 +102,23 @@ const MeetupRequest = () => {
   const handleCustomMessage = () => {
     const finalMessage = generateMeetupMessage();
     if (!finalMessage.trim()) return;
+    
+    // Save the custom message if checkbox is checked
+    if (saveCustomMessage && customMessage.trim()) {
+      setSavedMessage(customMessage);
+      console.log('Saved custom message:', customMessage);
+      toast({
+        title: "Message Saved",
+        description: "Your custom message has been saved for quick access.",
+      });
+    }
+    
     console.log('Sending meetup request:', finalMessage, 'to:', contact.name);
     setCustomMessage('');
     setSelectedDate(undefined);
     setSelectedTime('');
     setSelectedLocation('');
+    setSaveCustomMessage(false);
     // TODO: Implement meetup request functionality
   };
 
@@ -258,6 +280,25 @@ const MeetupRequest = () => {
                 </div>
               </Button>
             ))}
+            
+            {/* Quick Message Button */}
+            {savedMessage && (
+              <Button
+                onClick={handleQuickMessage}
+                variant="outline"
+                className="w-full text-left h-auto p-3 sm:p-4 bg-purple-500/20 border-purple-400 hover:bg-purple-500/30 transition-colors"
+              >
+                <div className="space-y-1 w-full">
+                  <div className="text-sm font-medium text-purple-200 text-left flex items-center gap-2">
+                    <Bookmark size={16} />
+                    Saved Custom Message
+                  </div>
+                  <div className="text-xs text-purple-300 leading-relaxed text-left whitespace-normal">
+                    "{savedMessage}"
+                  </div>
+                </div>
+              </Button>
+            )}
           </CardContent>
         </Card>
 
@@ -357,6 +398,22 @@ const MeetupRequest = () => {
                 Recording audio message...
               </div>
             )}
+            
+            {/* Save Custom Message Checkbox */}
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="save-message"
+                checked={saveCustomMessage}
+                onCheckedChange={(checked) => setSaveCustomMessage(checked as boolean)}
+                className="data-[state=checked]:bg-purple-600 data-[state=checked]:border-purple-600"
+              />
+              <label
+                htmlFor="save-message"
+                className="text-sm font-medium text-foreground cursor-pointer"
+              >
+                Save this custom message for quick access
+              </label>
+            </div>
             
             {/* Preview of final message */}
             {(selectedDate || selectedTime || selectedLocation) && (
