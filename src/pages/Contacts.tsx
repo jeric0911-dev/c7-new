@@ -1,11 +1,13 @@
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Search, ArrowLeft, User, Eye, Users, MessageCircle, Calendar } from 'lucide-react';
+import { Search, ArrowLeft, User, Eye, Users, MessageCircle, Calendar, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 
 interface Contact {
   id: string;
@@ -76,10 +78,12 @@ const contactsData: Contact[] = [
 
 const Contacts = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [showMissions, setShowMissions] = useState(false);
+  const [favoriteContacts, setFavoriteContacts] = useState<Set<string>>(new Set());
 
   const filteredContacts = contactsData.filter(contact =>
     contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -108,6 +112,26 @@ const Contacts = () => {
   const handleMeetupRequest = (contact: Contact) => {
     console.log('Send meetup request to:', contact.name);
     navigate('/meetup-request');
+  };
+
+  const handleToggleFavorite = (contact: Contact) => {
+    const newFavorites = new Set(favoriteContacts);
+    
+    if (favoriteContacts.has(contact.id)) {
+      newFavorites.delete(contact.id);
+      setFavoriteContacts(newFavorites);
+      toast({
+        title: "Contact Removed",
+        description: `${contact.name} has been removed from your C7Link contacts.`,
+      });
+    } else {
+      newFavorites.add(contact.id);
+      setFavoriteContacts(newFavorites);
+      toast({
+        title: "Contact Added",
+        description: `${contact.name} has been added to your C7Link contacts.`,
+      });
+    }
   };
 
   return (
@@ -177,6 +201,22 @@ const Contacts = () => {
                         <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
                       </div>
                       <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleToggleFavorite(contact)}
+                          className={`p-2 transition-colors ${
+                            favoriteContacts.has(contact.id)
+                              ? 'text-purple-400 hover:text-purple-300 hover:bg-purple-800/30'
+                              : 'text-gray-400 hover:text-purple-400 hover:bg-gray-800/30'
+                          }`}
+                          title={favoriteContacts.has(contact.id) ? "Remove from contacts" : "Add to contacts"}
+                        >
+                          <Heart 
+                            size={16} 
+                            fill={favoriteContacts.has(contact.id) ? 'currentColor' : 'none'}
+                          />
+                        </Button>
                         <Button
                           variant="ghost"
                           size="sm"
