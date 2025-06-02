@@ -121,10 +121,10 @@ const ProfileUpload = () => {
                 <Input id="name" type="text" value={formData.name} onChange={e => handleInputChange('name', e.target.value)} placeholder="Enter your full name" className="bg-input border-border text-foreground placeholder-muted-foreground" />
               </div>
 
-              {/* Profession or Giftedness Field */}
+              {/* Profession or Skills Field */}
               <div className="space-y-2">
                 <Label htmlFor="profession" className="text-foreground">
-                  Profession or Giftedness
+                  Profession or Skills
                 </Label>
                 <Input id="profession" type="text" value={formData.profession} onChange={e => handleInputChange('profession', e.target.value)} placeholder="e.g., Software Developer, Artist, Musician" className="bg-input border-border text-foreground placeholder-muted-foreground" />
               </div>
