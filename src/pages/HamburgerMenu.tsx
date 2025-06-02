@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import FooterNavigation from '@/components/FooterNavigation';
 
 const HamburgerMenu = () => {
   const navigate = useNavigate();
@@ -105,7 +106,7 @@ const HamburgerMenu = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white pb-24">
       {/* Header */}
       <div className="p-4 sm:p-6 pb-4">
         <div className="flex items-center justify-between mb-6">
@@ -167,6 +168,9 @@ const HamburgerMenu = () => {
           ))}
         </div>
       </div>
+
+      {/* Footer Navigation */}
+      <FooterNavigation />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">

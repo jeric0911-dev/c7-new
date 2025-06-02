@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,12 +7,15 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
-import { Upload, User, ArrowLeft } from 'lucide-react';
+import { Upload, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import FooterNavigation from '@/components/FooterNavigation';
+import ProfilePictureModal from '@/components/ProfilePictureModal';
 
 const ProfileUpload = () => {
   const navigate = useNavigate();
   const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     profession: '',
@@ -60,13 +64,10 @@ const ProfileUpload = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header */}
       <div className="p-6 pb-4">
         <div className="flex items-center gap-4 mb-6">
-          <Button variant="ghost" onClick={() => navigate('/')} className="text-gray-400 hover:text-white p-2">
-            <ArrowLeft size={24} />
-          </Button>
           <div className="relative">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
               Create Profile
@@ -91,10 +92,13 @@ const ProfileUpload = () => {
               {/* Profile Image Upload */}
               <div className="flex flex-col items-center space-y-4">
                 <div className="relative">
-                  <Avatar className="w-24 h-24">
+                  <Avatar 
+                    className="w-48 h-48 cursor-pointer"
+                    onClick={() => profileImage && setIsProfileModalOpen(true)}
+                  >
                     <AvatarImage src={profileImage || undefined} />
                     <AvatarFallback className="bg-muted text-muted-foreground">
-                      <User size={32} />
+                      <User size={64} />
                     </AvatarFallback>
                   </Avatar>
                   <input type="file" accept="image/*" onChange={handleImageUpload} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="profile-image" />
@@ -204,6 +208,17 @@ const ProfileUpload = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Profile Picture Modal */}
+      <ProfilePictureModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+        imageSrc={profileImage || undefined}
+        name={formData.name || 'Profile Picture'}
+      />
+
+      {/* Footer Navigation */}
+      <FooterNavigation />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">

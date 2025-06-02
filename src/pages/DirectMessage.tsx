@@ -5,12 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { ArrowLeft, User, Send } from 'lucide-react';
+import { User, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import FooterNavigation from '@/components/FooterNavigation';
+import ProfilePictureModal from '@/components/ProfilePictureModal';
 
 const DirectMessage = () => {
   const navigate = useNavigate();
   const [customMessage, setCustomMessage] = useState('');
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   // Example contact data - in real app this would come from props/routing
   const contact = {
@@ -52,18 +55,18 @@ const DirectMessage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header */}
       <div className="p-4 sm:p-6 pb-4">
         <div className="flex items-center gap-3 sm:gap-4 mb-6">
-          <Button variant="ghost" onClick={() => navigate('/contacts')} className="text-gray-400 hover:text-white p-2">
-            <ArrowLeft size={24} />
-          </Button>
           <div className="flex items-center gap-3">
-            <Avatar className="w-10 h-10 sm:w-12 sm:h-12">
+            <Avatar 
+              className="w-20 h-20 sm:w-24 sm:h-24 cursor-pointer"
+              onClick={() => setIsProfileModalOpen(true)}
+            >
               <AvatarImage src={contact.image} alt={contact.name} />
               <AvatarFallback className="bg-muted text-muted-foreground">
-                <User size={20} />
+                <User size={32} />
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
@@ -131,6 +134,17 @@ const DirectMessage = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Profile Picture Modal */}
+      <ProfilePictureModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+        imageSrc={contact.image}
+        name={contact.name}
+      />
+
+      {/* Footer Navigation */}
+      <FooterNavigation />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
