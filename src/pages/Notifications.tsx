@@ -1,11 +1,10 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { ArrowLeft, User, MessageSquare, Users, Heart, Newspaper, Check, X } from 'lucide-react';
+import { ArrowLeft, User, MessageSquare, Users, Heart, Newspaper, Check, X, Play } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import FooterNavigation from '@/components/FooterNavigation';
@@ -21,6 +20,8 @@ interface Notification {
   image: string;
   timestamp: Date;
   isRead: boolean;
+  hasAudio?: boolean;
+  audioUrl?: string;
 }
 
 const Notifications = () => {
@@ -30,6 +31,7 @@ const Notifications = () => {
   const [activeTab, setActiveTab] = useState<string>('all');
   const [expandedMissions, setExpandedMissions] = useState<string[]>([]);
   const [declinedMeetups, setDeclinedMeetups] = useState<string[]>([]);
+  const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [profileModalState, setProfileModalState] = useState<{
     isOpen: boolean;
     imageSrc?: string;
@@ -59,7 +61,9 @@ const Notifications = () => {
       mission: 'Dedicated to crafting user experiences that are both beautiful and functional. I focus on understanding user needs and translating them into intuitive design solutions that drive engagement.',
       image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
       timestamp: new Date(Date.now() - 30 * 60 * 1000), // 30 minutes ago
-      isRead: false
+      isRead: false,
+      hasAudio: true,
+      audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav'
     },
     {
       id: '3',
@@ -99,7 +103,9 @@ const Notifications = () => {
       mission: 'Learn the fundamentals of modern UI/UX design in this hands-on workshop. Perfect for beginners and intermediate designers looking to enhance their skills.',
       image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=150&h=150&fit=crop&crop=face',
       timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000), // 8 hours ago
-      isRead: true
+      isRead: true,
+      hasAudio: true,
+      audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav'
     }
   ];
 
@@ -117,6 +123,37 @@ const Notifications = () => {
       imageSrc,
       name
     });
+  };
+
+  const handlePlayAudio = (notificationId: string, audioUrl?: string) => {
+    if (!audioUrl) return;
+    
+    console.log('Playing audio for notification:', notificationId);
+    setPlayingAudio(notificationId);
+    
+    // Create audio element and play
+    const audio = new Audio(audioUrl);
+    audio.play().catch(error => {
+      console.error('Error playing audio:', error);
+      toast({
+        title: "Audio Error",
+        description: "Could not play the audio message",
+        variant: "destructive"
+      });
+    });
+    
+    audio.onended = () => {
+      setPlayingAudio(null);
+    };
+    
+    audio.onerror = () => {
+      setPlayingAudio(null);
+      toast({
+        title: "Audio Error",
+        description: "Could not play the audio message",
+        variant: "destructive"
+      });
+    };
   };
 
   const handleAcceptMeetup = (notificationId: string, name: string) => {
@@ -211,6 +248,7 @@ const Notifications = () => {
     const isExpanded = expandedMissions.includes(notification.id);
     const shouldShowMore = notification.mission.length > 80;
     const isDeclined = declinedMeetups.includes(notification.id);
+    const isPlayingThisAudio = playingAudio === notification.id;
 
     return (
       <div
@@ -243,7 +281,28 @@ const Notifications = () => {
           </Avatar>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1">
-              <h3 className="font-semibold text-white text-sm">{notification.name}</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold text-white text-sm">{notification.name}</h3>
+                {notification.hasAudio && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePlayAudio(notification.id, notification.audioUrl);
+                    }}
+                    className={cn(
+                      "h-6 w-6 p-0 rounded-full",
+                      isPlayingThisAudio 
+                        ? "bg-purple-600 text-white" 
+                        : "bg-purple-800/50 text-purple-300 hover:bg-purple-700/70"
+                    )}
+                    disabled={isPlayingThisAudio}
+                  >
+                    <Play size={12} />
+                  </Button>
+                )}
+              </div>
               <span className="text-xs text-muted-foreground flex-shrink-0">
                 {formatTimestamp(notification.timestamp)}
               </span>
@@ -289,7 +348,7 @@ const Notifications = () => {
                     "flex-1",
                     isDeclined 
                       ? "bg-gray-500 hover:bg-gray-500 text-gray-300 cursor-not-allowed" 
-                      : "bg-green-600 hover:bg-green-700 text-white"
+                      : "bg-purple-700 hover:bg-purple-800 text-white"
                   )}
                 >
                   <Check size={14} className="mr-1" />
@@ -297,7 +356,6 @@ const Notifications = () => {
                 </Button>
                 <Button
                   size="sm"
-                  variant="destructive"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleDeclineMeetup(notification.id, notification.name);
@@ -305,7 +363,9 @@ const Notifications = () => {
                   disabled={isDeclined}
                   className={cn(
                     "flex-1",
-                    isDeclined && "bg-gray-500 hover:bg-gray-500 text-gray-300 cursor-not-allowed"
+                    isDeclined 
+                      ? "bg-gray-500 hover:bg-gray-500 text-gray-300 cursor-not-allowed"
+                      : "bg-purple-900 hover:bg-purple-950 text-white"
                   )}
                 >
                   <X size={14} className="mr-1" />
