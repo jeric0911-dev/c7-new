@@ -1,13 +1,22 @@
+
 import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { User, Send, Mic, MicOff, Square } from 'lucide-react';
+import { User, Send, Mic, MicOff, Square, Speaker } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
+
+// Extend the Window interface for speech recognition
+declare global {
+  interface Window {
+    webkitSpeechRecognition?: any;
+    SpeechRecognition?: any;
+  }
+}
 
 const DirectMessage = () => {
   const navigate = useNavigate();
@@ -58,7 +67,7 @@ const DirectMessage = () => {
   };
 
   const startVoiceToText = () => {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    if (!window.webkitSpeechRecognition && !window.SpeechRecognition) {
       alert('Speech recognition is not supported in your browser');
       return;
     }
@@ -75,7 +84,7 @@ const DirectMessage = () => {
       console.log('Voice recognition started');
     };
 
-    recognition.onresult = (event) => {
+    recognition.onresult = (event: any) => {
       let transcript = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
         transcript += event.results[i][0].transcript;
@@ -83,7 +92,7 @@ const DirectMessage = () => {
       setCustomMessage(transcript);
     };
 
-    recognition.onerror = (event) => {
+    recognition.onerror = (event: any) => {
       console.error('Speech recognition error:', event.error);
       setIsListening(false);
     };
@@ -212,7 +221,7 @@ const DirectMessage = () => {
                   onClick={isListening ? stopVoiceToText : startVoiceToText}
                   variant="ghost"
                   size="sm"
-                  className={`p-2 ${isListening ? 'bg-red-500 hover:bg-red-600' : 'bg-blue-500 hover:bg-blue-600'} text-white`}
+                  className={`p-2 ${isListening ? 'bg-purple-700 hover:bg-purple-800' : 'bg-purple-600 hover:bg-purple-700'} text-white`}
                   title={isListening ? "Stop voice to text" : "Start voice to text"}
                 >
                   {isListening ? <MicOff size={16} /> : <Mic size={16} />}
@@ -221,22 +230,22 @@ const DirectMessage = () => {
                   onClick={isRecording ? stopAudioRecording : startAudioRecording}
                   variant="ghost"
                   size="sm"
-                  className={`p-2 ${isRecording ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-green-500 hover:bg-green-600'} text-white`}
+                  className={`p-2 ${isRecording ? 'bg-purple-800 hover:bg-purple-900 animate-pulse' : 'bg-purple-600 hover:bg-purple-700'} text-white`}
                   title={isRecording ? "Stop audio recording" : "Record audio message"}
                 >
-                  {isRecording ? <Square size={16} /> : <Mic size={16} />}
+                  {isRecording ? <Square size={16} /> : <Speaker size={16} />}
                 </Button>
               </div>
             </div>
             {isListening && (
-              <div className="text-xs text-blue-400 flex items-center gap-2">
-                <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+              <div className="text-xs text-purple-400 flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
                 Listening... Speak now
               </div>
             )}
             {isRecording && (
-              <div className="text-xs text-red-400 flex items-center gap-2">
-                <div className="w-2 h-2 bg-red-400 rounded-full animate-pulse"></div>
+              <div className="text-xs text-purple-400 flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
                 Recording audio message...
               </div>
             )}
