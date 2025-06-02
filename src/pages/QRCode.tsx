@@ -1,11 +1,11 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Download, Share2, User, ArrowLeft, QrCode } from 'lucide-react';
+import { Download, Share2, User, ArrowLeft, QrCode, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import FooterNavigation from '@/components/FooterNavigation';
 
 const QRCodePage = () => {
   const navigate = useNavigate();
@@ -103,8 +103,12 @@ const QRCodePage = () => {
     }
   };
 
+  const handleViewEvent = () => {
+    navigate('/event');
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-20">
       {/* Header */}
       <div className="p-6 pb-4">
         <div className="flex items-center gap-4 mb-6">
@@ -169,6 +173,14 @@ const QRCodePage = () => {
             {/* Action Buttons */}
             <div className="space-y-3">
               <Button
+                onClick={handleViewEvent}
+                className="w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
+              >
+                <Eye size={20} className="mr-2" />
+                View Your Event
+              </Button>
+
+              <Button
                 onClick={handleDownloadQR}
                 className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
               >
@@ -211,6 +223,8 @@ const QRCodePage = () => {
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
+
+      <FooterNavigation />
     </div>
   );
 };
