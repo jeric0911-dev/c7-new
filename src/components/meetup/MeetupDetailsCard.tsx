@@ -20,7 +20,7 @@ const MeetupDetailsCard = ({ meetupDetails }: MeetupDetailsCardProps) => {
   };
 
   return (
-    <Card className="bg-secondary/10 border-border">
+    <Card className="bg-purple-950/50 border-purple-800/30 backdrop-blur-sm">
       <CardHeader>
         <CardTitle className="text-white text-lg">Meetup Details</CardTitle>
       </CardHeader>
@@ -52,9 +52,9 @@ const MeetupDetailsCard = ({ meetupDetails }: MeetupDetailsCardProps) => {
         </div>
 
         {meetupDetails?.customMessage && (
-          <div className="space-y-2 pt-4 border-t border-border">
+          <div className="space-y-2 pt-4 border-t border-purple-700/30">
             <h3 className="font-semibold text-white">Message</h3>
-            <div className="p-3 bg-secondary/20 rounded-md border border-border">
+            <div className="p-3 bg-purple-900/30 rounded-md border border-purple-700/30">
               <p className="text-white text-sm leading-relaxed whitespace-pre-line">
                 {meetupDetails.customMessage}
               </p>

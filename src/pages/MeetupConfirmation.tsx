@@ -90,7 +90,7 @@ const MeetupConfirmation = () => {
       {/* Main Content */}
       <div className="px-4 sm:px-6 pb-6 space-y-6">
         {/* Both Parties Section */}
-        <Card className="bg-secondary/10 border-border">
+        <Card className="bg-purple-950/50 border-purple-800/30 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-white text-lg">Meeting Participants</CardTitle>
           </CardHeader>
@@ -107,7 +107,7 @@ const MeetupConfirmation = () => {
             />
 
             {/* Divider */}
-            <div className="border-t border-border"></div>
+            <div className="border-t border-purple-700/30"></div>
 
             {/* Current User */}
             <ParticipantCard

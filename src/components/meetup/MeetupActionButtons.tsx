@@ -28,15 +28,16 @@ const MeetupActionButtons = ({
           </Button>
           <Button
             onClick={onDecline}
-            variant="destructive"
-            className="bg-red-600 hover:bg-red-700 text-white"
+            className="bg-maroon-800 hover:bg-maroon-900 text-white border-0"
+            style={{ backgroundColor: '#800000', borderColor: '#800000' }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#600000'}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#800000'}
           >
             Decline Meetup
           </Button>
           <Button
             onClick={onSendMessage}
-            variant="outline"
-            className="border-purple-400 text-purple-400 hover:bg-purple-400 hover:text-white"
+            className="bg-purple-800 hover:bg-purple-900 text-white border-0"
           >
             <MessageSquare size={16} className="mr-2" />
             Send Message First
