@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ const Notifications = () => {
   const [selectedNotifications, setSelectedNotifications] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<string>('all');
   const [expandedMissions, setExpandedMissions] = useState<string[]>([]);
+  const [declinedMeetups, setDeclinedMeetups] = useState<string[]>([]);
   const [profileModalState, setProfileModalState] = useState<{
     isOpen: boolean;
     imageSrc?: string;
@@ -119,14 +121,19 @@ const Notifications = () => {
 
   const handleAcceptMeetup = (notificationId: string, name: string) => {
     console.log('Accepting meetup request from:', name);
-    toast({
-      title: "Meetup Accepted",
-      description: `You accepted the meetup request from ${name}`,
-    });
+    const notification = notifications.find(n => n.id === notificationId);
+    if (notification) {
+      navigate('/meetup-confirmation', { 
+        state: { 
+          notification: notification 
+        }
+      });
+    }
   };
 
   const handleDeclineMeetup = (notificationId: string, name: string) => {
     console.log('Declining meetup request from:', name);
+    setDeclinedMeetups(prev => [...prev, notificationId]);
     toast({
       title: "Meetup Declined",
       description: `You declined the meetup request from ${name}`,
@@ -203,6 +210,7 @@ const Notifications = () => {
   const renderNotificationCard = (notification: Notification) => {
     const isExpanded = expandedMissions.includes(notification.id);
     const shouldShowMore = notification.mission.length > 80;
+    const isDeclined = declinedMeetups.includes(notification.id);
 
     return (
       <div
@@ -242,12 +250,12 @@ const Notifications = () => {
             </div>
             <p className={cn(
               "font-medium mb-1 text-white",
-              "text-sm" // 25% bigger than xs (12px -> 14px)
+              "text-sm"
             )}>
               {notification.profession}
             </p>
             <div 
-              className="text-white leading-relaxed text-sm cursor-pointer" // 25% bigger and white
+              className="text-white leading-relaxed text-sm cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
                 if (shouldShowMore) {
@@ -276,7 +284,13 @@ const Notifications = () => {
                     e.stopPropagation();
                     handleAcceptMeetup(notification.id, notification.name);
                   }}
-                  className="bg-green-600 hover:bg-green-700 text-white flex-1"
+                  disabled={isDeclined}
+                  className={cn(
+                    "flex-1",
+                    isDeclined 
+                      ? "bg-gray-500 hover:bg-gray-500 text-gray-300 cursor-not-allowed" 
+                      : "bg-green-600 hover:bg-green-700 text-white"
+                  )}
                 >
                   <Check size={14} className="mr-1" />
                   Accept
@@ -288,7 +302,11 @@ const Notifications = () => {
                     e.stopPropagation();
                     handleDeclineMeetup(notification.id, notification.name);
                   }}
-                  className="flex-1"
+                  disabled={isDeclined}
+                  className={cn(
+                    "flex-1",
+                    isDeclined && "bg-gray-500 hover:bg-gray-500 text-gray-300 cursor-not-allowed"
+                  )}
                 >
                   <X size={14} className="mr-1" />
                   Decline

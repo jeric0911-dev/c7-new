@@ -11,6 +11,7 @@ import EventCreate from "./pages/EventCreate";
 import Contacts from "./pages/Contacts";
 import DirectMessage from "./pages/DirectMessage";
 import MeetupRequest from "./pages/MeetupRequest";
+import MeetupConfirmation from "./pages/MeetupConfirmation";
 import Notifications from "./pages/Notifications";
 import HamburgerMenu from "./pages/HamburgerMenu";
 import NotFound from "./pages/NotFound";
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/contacts" element={<Contacts />} />
           <Route path="/direct-message" element={<DirectMessage />} />
           <Route path="/meetup-request" element={<MeetupRequest />} />
+          <Route path="/meetup-confirmation" element={<MeetupConfirmation />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/menu" element={<HamburgerMenu />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
