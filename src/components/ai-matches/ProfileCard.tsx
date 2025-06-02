@@ -62,7 +62,7 @@ const ProfileCard = ({
           <Button 
             size="sm" 
             variant="outline" 
-            className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent" 
+            className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold" 
             onClick={() => onMessage(profile.name)}
           >
             Message
@@ -70,7 +70,7 @@ const ProfileCard = ({
           <Button 
             size="sm" 
             variant="outline" 
-            className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent" 
+            className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold" 
             onClick={() => onMeetupRequest(profile.name)}
           >
             Meetup Request
@@ -78,7 +78,7 @@ const ProfileCard = ({
           <Button 
             size="sm" 
             variant="outline" 
-            className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2" 
+            className="bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent px-2" 
             onClick={() => onToggleFavorite(profile.id, profile.name)}
           >
             <Heart 
