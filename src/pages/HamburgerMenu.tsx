@@ -17,7 +17,8 @@ import {
   Trash2, 
   PauseCircle, 
   LogOut,
-  Menu
+  Menu,
+  Flag
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -35,7 +36,7 @@ const HamburgerMenu = () => {
         navigate('/profile');
         setIsOpen(false);
       },
-      className: 'text-blue-400 hover:text-blue-300'
+      className: 'text-white hover:text-gray-200'
     },
     {
       icon: Bell,
@@ -44,7 +45,7 @@ const HamburgerMenu = () => {
         navigate('/notifications');
         setIsOpen(false);
       },
-      className: 'text-purple-400 hover:text-purple-300'
+      className: 'text-white hover:text-gray-200'
     },
     {
       icon: Users,
@@ -53,7 +54,7 @@ const HamburgerMenu = () => {
         navigate('/create-crowd');
         setIsOpen(false);
       },
-      className: 'text-green-400 hover:text-green-300'
+      className: 'text-white hover:text-gray-200'
     },
     {
       icon: FileText,
@@ -62,7 +63,7 @@ const HamburgerMenu = () => {
         navigate('/user-agreement');
         setIsOpen(false);
       },
-      className: 'text-gray-400 hover:text-gray-300'
+      className: 'text-white hover:text-gray-200'
     },
     {
       icon: MessageCircle,
@@ -71,7 +72,17 @@ const HamburgerMenu = () => {
         navigate('/contact-us');
         setIsOpen(false);
       },
-      className: 'text-cyan-400 hover:text-cyan-300'
+      className: 'text-white hover:text-gray-200'
+    },
+    {
+      icon: Flag,
+      label: 'Report Abuse or User',
+      action: () => {
+        // Add report abuse logic here
+        console.log('Report abuse clicked');
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200'
     },
     {
       icon: PauseCircle,
@@ -81,7 +92,7 @@ const HamburgerMenu = () => {
         console.log('Pause account clicked');
         setIsOpen(false);
       },
-      className: 'text-yellow-400 hover:text-yellow-300'
+      className: 'text-white hover:text-gray-200'
     },
     {
       icon: Trash2,
@@ -91,7 +102,7 @@ const HamburgerMenu = () => {
         console.log('Delete account clicked');
         setIsOpen(false);
       },
-      className: 'text-red-400 hover:text-red-300'
+      className: 'text-white hover:text-gray-200'
     },
     {
       icon: LogOut,
@@ -101,7 +112,7 @@ const HamburgerMenu = () => {
         console.log('Log out clicked');
         setIsOpen(false);
       },
-      className: 'text-orange-400 hover:text-orange-300'
+      className: 'text-white hover:text-gray-200'
     }
   ];
 
@@ -110,12 +121,12 @@ const HamburgerMenu = () => {
       {/* Header */}
       <div className="p-4 sm:p-6 pb-4">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+          <h1 className="text-xl sm:text-2xl font-bold text-white">
             Menu
           </h1>
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white">
+              <Button variant="ghost" size="icon" className="text-white hover:text-gray-200 hover:bg-black/20">
                 <Menu size={24} />
               </Button>
             </SheetTrigger>
@@ -135,7 +146,7 @@ const HamburgerMenu = () => {
                     variant="ghost"
                     onClick={item.action}
                     className={cn(
-                      "w-full justify-start gap-3 h-12 text-left hover:bg-white/10",
+                      "w-full justify-start gap-3 h-12 text-left bg-black/60 hover:bg-black/80 border border-white/20",
                       item.className
                     )}
                   >
@@ -158,12 +169,12 @@ const HamburgerMenu = () => {
               variant="ghost"
               onClick={item.action}
               className={cn(
-                "h-24 flex flex-col gap-2 bg-secondary/10 border border-border/20 hover:bg-secondary/20 transition-colors",
+                "h-24 flex flex-col gap-2 bg-black/60 border border-white/20 hover:bg-black/80 transition-colors",
                 item.className
               )}
             >
               <item.icon size={24} />
-              <span className="text-xs font-medium text-center">{item.label}</span>
+              <span className="text-xs font-medium text-center text-white">{item.label}</span>
             </Button>
           ))}
         </div>
