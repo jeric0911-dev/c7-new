@@ -12,6 +12,7 @@ import Contacts from "./pages/Contacts";
 import DirectMessage from "./pages/DirectMessage";
 import MeetupRequest from "./pages/MeetupRequest";
 import MeetupConfirmation from "./pages/MeetupConfirmation";
+import MeetupCalendar from "./pages/MeetupCalendar";
 import Notifications from "./pages/Notifications";
 import HamburgerMenu from "./pages/HamburgerMenu";
 import UserAgreement from "./pages/UserAgreement";
@@ -36,6 +37,7 @@ const App = () => (
           <Route path="/direct-message" element={<DirectMessage />} />
           <Route path="/meetup-request" element={<MeetupRequest />} />
           <Route path="/meetup-confirmation" element={<MeetupConfirmation />} />
+          <Route path="/meetup-calendar" element={<MeetupCalendar />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/menu" element={<HamburgerMenu />} />
           <Route path="/user-agreement" element={<UserAgreement />} />
