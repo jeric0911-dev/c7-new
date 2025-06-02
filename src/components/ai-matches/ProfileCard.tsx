@@ -1,0 +1,96 @@
+
+import { Heart } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Card, CardContent } from '@/components/ui/card';
+
+interface Profile {
+  id: string;
+  name: string;
+  profession: string;
+  mission: string;
+  image: string;
+  matchKeywords: string[];
+}
+
+interface ProfileCardProps {
+  profile: Profile;
+  isFavorite: boolean;
+  onToggleFavorite: (profileId: string, profileName: string) => void;
+  onMessage: (profileName: string) => void;
+  onMeetupRequest: (profileName: string) => void;
+}
+
+const ProfileCard = ({ 
+  profile, 
+  isFavorite, 
+  onToggleFavorite, 
+  onMessage, 
+  onMeetupRequest 
+}: ProfileCardProps) => {
+  return (
+    <Card className="bg-card border-border backdrop-blur-sm">
+      <CardContent className="p-4">
+        <div className="flex items-start gap-4 mb-4">
+          <div className="relative">
+            <Avatar className="w-16 h-16">
+              <AvatarImage src={profile.image} />
+              <AvatarFallback className="bg-muted text-muted-foreground">
+                {profile.name.split(' ').map(n => n[0]).join('')}
+              </AvatarFallback>
+            </Avatar>
+          </div>
+          <div className="flex-1">
+            <h3 className="text-card-foreground font-semibold text-lg">{profile.name}</h3>
+            <p className="mb-2 text-violet-300">{profile.profession}</p>
+            <p className="text-sm mb-2 text-zinc-50">{profile.mission}</p>
+            
+            {/* Match Keywords */}
+            <div className="flex flex-wrap gap-1">
+              {profile.matchKeywords.map((keyword, index) => (
+                <span 
+                  key={index} 
+                  className="inline-block px-2 py-1 text-xs bg-purple-600/20 rounded-full border border-purple-600/30 text-purple-200"
+                >
+                  {keyword}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent" 
+            onClick={() => onMessage(profile.name)}
+          >
+            Message
+          </Button>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="flex-1 bg-secondary border-border text-secondary-foreground hover:bg-accent" 
+            onClick={() => onMeetupRequest(profile.name)}
+          >
+            Meetup Request
+          </Button>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="bg-secondary border-border text-secondary-foreground hover:bg-accent px-2" 
+            onClick={() => onToggleFavorite(profile.id, profile.name)}
+          >
+            <Heart 
+              size={12} 
+              fill={isFavorite ? '#a855f7' : 'none'} 
+              className={isFavorite ? 'text-purple-500' : ''} 
+            />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default ProfileCard;
