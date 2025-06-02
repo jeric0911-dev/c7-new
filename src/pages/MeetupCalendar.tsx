@@ -1,9 +1,9 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { format, addDays, startOfWeek, addWeeks, subWeeks } from 'date-fns';
 import FooterNavigation from '@/components/FooterNavigation';
@@ -25,6 +25,8 @@ const MeetupCalendar = () => {
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const [selectedMeetup, setSelectedMeetup] = useState<MeetupEvent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showCancelBox, setShowCancelBox] = useState(false);
+  const [cancelMessage, setCancelMessage] = useState('');
 
   // Helper function to format time to am/pm
   const formatTimeAmPm = (time: string) => {
@@ -97,15 +99,30 @@ const MeetupCalendar = () => {
   const handleProfileClick = (meetup: MeetupEvent) => {
     setSelectedMeetup(meetup);
     setIsModalOpen(true);
+    setShowCancelBox(false);
+    setCancelMessage('');
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setSelectedMeetup(null);
+    setShowCancelBox(false);
+    setCancelMessage('');
   };
 
   const handleMessageClick = (meetupId: string) => {
     navigate('/direct-message', { state: { contactId: meetupId } });
+  };
+
+  const handleCancelMeetup = () => {
+    if (selectedMeetup) {
+      console.log('Cancelling meetup with:', selectedMeetup.name);
+      if (cancelMessage.trim()) {
+        console.log('Cancel message:', cancelMessage);
+      }
+      // TODO: Implement actual cancel functionality
+      handleCloseModal();
+    }
   };
 
   return (
@@ -282,6 +299,19 @@ const MeetupCalendar = () => {
                   <p className="text-gray-300 text-sm">{selectedMeetup.notes}</p>
                 </div>
               )}
+              
+              {showCancelBox && (
+                <div className="space-y-2">
+                  <Textarea
+                    placeholder="Optional cancellation message..."
+                    value={cancelMessage}
+                    onChange={(e) => setCancelMessage(e.target.value)}
+                    className="bg-gray-800 border-gray-700 text-white placeholder-gray-400"
+                    rows={3}
+                  />
+                </div>
+              )}
+
               <div className="space-y-2">
                 <Button 
                   onClick={() => handleMessageClick(selectedMeetup.id)}
@@ -290,6 +320,34 @@ const MeetupCalendar = () => {
                   <MessageSquare size={16} className="mr-2" />
                   Message
                 </Button>
+                {!showCancelBox ? (
+                  <Button 
+                    onClick={() => setShowCancelBox(true)}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    <X size={16} className="mr-2" />
+                    Cancel Meetup
+                  </Button>
+                ) : (
+                  <div className="space-y-2">
+                    <Button 
+                      onClick={handleCancelMeetup}
+                      className="w-full bg-red-600 hover:bg-red-700 text-white"
+                    >
+                      Confirm Cancel
+                    </Button>
+                    <Button 
+                      onClick={() => {
+                        setShowCancelBox(false);
+                        setCancelMessage('');
+                      }}
+                      variant="outline"
+                      className="w-full border-gray-600 text-gray-300 hover:bg-gray-800"
+                    >
+                      Keep Meetup
+                    </Button>
+                  </div>
+                )}
                 <Button 
                   onClick={handleCloseModal}
                   className="w-full bg-purple-600 hover:bg-purple-700"
