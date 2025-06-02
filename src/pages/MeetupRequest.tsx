@@ -124,6 +124,20 @@ const MeetupRequest = () => {
             </div>
           </div>
         </div>
+
+        {/* I'll Come Your Way Now Button - moved here under mission statement */}
+        <div className="mb-6">
+          <Button
+            onClick={handleIllComeYourWay}
+            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 h-auto"
+          >
+            <MapPin size={20} className="mr-2" />
+            I'll come your way now
+          </Button>
+          <p className="text-xs text-muted-foreground mt-2 text-center">
+            This will send a real-time notification with location tracking
+          </p>
+        </div>
       </div>
 
       {/* Main Content */}
@@ -149,22 +163,6 @@ const MeetupRequest = () => {
                 </div>
               </Button>
             ))}
-          </CardContent>
-        </Card>
-
-        {/* I'll Come Your Way Now Button */}
-        <Card className="bg-card border-border backdrop-blur-sm">
-          <CardContent className="pt-6">
-            <Button
-              onClick={handleIllComeYourWay}
-              className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 h-auto"
-            >
-              <MapPin size={20} className="mr-2" />
-              I'll come your way now
-            </Button>
-            <p className="text-xs text-muted-foreground mt-2 text-center">
-              This will send a real-time notification with location tracking
-            </p>
           </CardContent>
         </Card>
 
