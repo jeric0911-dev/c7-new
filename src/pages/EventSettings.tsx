@@ -19,7 +19,6 @@ const EventSettings = () => {
   ]);
   const [switches, setSwitches] = useState({
     allowDirectMessaging: false,
-    enableNotifications: false,
     publicEvent: true
   });
 
@@ -130,25 +129,20 @@ const EventSettings = () => {
               <div className="space-y-4">
                 <Label className="text-foreground">Event Settings</Label>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="direct-messaging" className="text-foreground">
-                      Allow direct messaging to Admin
-                    </Label>
-                    <Switch
-                      id="direct-messaging"
-                      checked={switches.allowDirectMessaging}
-                      onCheckedChange={(checked) => handleSwitchChange('allowDirectMessaging', checked)}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="notifications" className="text-foreground">
-                      Enable notifications
-                    </Label>
-                    <Switch
-                      id="notifications"
-                      checked={switches.enableNotifications}
-                      onCheckedChange={(checked) => handleSwitchChange('enableNotifications', checked)}
-                    />
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="direct-messaging" className="text-foreground">
+                        Allow direct messaging to Admin
+                      </Label>
+                      <Switch
+                        id="direct-messaging"
+                        checked={switches.allowDirectMessaging}
+                        onCheckedChange={(checked) => handleSwitchChange('allowDirectMessaging', checked)}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      You may experience high messaging volumes if activated. We recommend you put all itinerary and common Q&A information in your news feed.
+                    </p>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
