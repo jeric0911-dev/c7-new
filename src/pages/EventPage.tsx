@@ -132,7 +132,7 @@ const EventPage = () => {
                 <div className="flex-1">
                   <h3 className="text-card-foreground font-semibold text-lg">Michael Johnson</h3>
                   <p className="text-purple-400 mb-2">Creative Director</p>
-                  <p className="text-muted-foreground text-sm">Passionate about visual storytelling and creating meaningful brand experiences that inspire.</p>
+                  <p className="text-sm text-zinc-50">Passionate about visual storytelling and creating meaningful brand experiences that inspire.</p>
                 </div>
               </div>
               <div className="flex gap-3">
@@ -162,7 +162,7 @@ const EventPage = () => {
                 <div className="flex-1">
                   <h3 className="text-card-foreground font-semibold text-lg">Sarah Davis</h3>
                   <p className="text-purple-400 mb-2">Data Scientist</p>
-                  <p className="text-muted-foreground text-sm">Using data insights to solve complex problems and drive positive change in healthcare and beyond.</p>
+                  <p className="text-sm text-zinc-50">Using data insights to solve complex problems and drive positive change in healthcare and beyond.</p>
                 </div>
               </div>
               <div className="flex gap-3">
