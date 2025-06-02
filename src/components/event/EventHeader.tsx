@@ -1,5 +1,5 @@
 
-import { Newspaper } from 'lucide-react';
+import { News } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 interface EventHeaderProps {
   title: string;
@@ -23,19 +23,18 @@ const EventHeader = ({
         {/* Event Title */}
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">{title}</h1>
-            <p className="text-gray-400 text-lg mb-4">{location}</p>
+            <h1 className="text-2xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">{title}</h1>
+            <p className="text-gray-400 text-base mb-2">{location}</p>
+            <p className="text-gray-300 text-sm mb-4">Admin</p>
             
-            {/* New Button */}
+            {/* News Button */}
             <Button 
               variant="outline" 
-              className="bg-transparent border-purple-400 text-purple-400 hover:bg-purple-950/20 rounded-full px-4 py-2 mb-3"
+              className="bg-transparent border-purple-400 text-purple-400 hover:bg-purple-950/20 rounded-full px-4 py-2 flex items-center gap-2"
             >
-              New
+              <News size={16} />
+              News
             </Button>
-            
-            {/* Start Date */}
-            <p className="text-gray-300 text-sm">Start Date: March 15, 2025</p>
           </div>
           
         </div>
