@@ -11,6 +11,7 @@ import EventCreate from "./pages/EventCreate";
 import Contacts from "./pages/Contacts";
 import DirectMessage from "./pages/DirectMessage";
 import MeetupRequest from "./pages/MeetupRequest";
+import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/contacts" element={<Contacts />} />
           <Route path="/direct-message" element={<DirectMessage />} />
           <Route path="/meetup-request" element={<MeetupRequest />} />
+          <Route path="/notifications" element={<Notifications />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
