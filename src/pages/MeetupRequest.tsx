@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { User, Send, CalendarIcon, MapPin } from 'lucide-react';
+import { User, Send, CalendarIcon, MapPin, Mic, MicOff, Square, Speaker } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import TimePicker from '@/components/TimePicker';
@@ -14,6 +14,14 @@ import { useToast } from '@/hooks/use-toast';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
 
+// Extend the Window interface for speech recognition
+declare global {
+  interface Window {
+    webkitSpeechRecognition?: any;
+    SpeechRecognition?: any;
+  }
+}
+
 const MeetupRequest = () => {
   const { toast } = useToast();
   const [customMessage, setCustomMessage] = useState('');
@@ -21,6 +29,10 @@ const MeetupRequest = () => {
   const [selectedTime, setSelectedTime] = useState('');
   const [selectedLocation, setSelectedLocation] = useState('');
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   // Example contact data - in real app this would come from props/routing
   const contact = {
@@ -86,6 +98,88 @@ const MeetupRequest = () => {
     setSelectedTime('');
     setSelectedLocation('');
     // TODO: Implement meetup request functionality
+  };
+
+  const startVoiceToText = () => {
+    if (!window.webkitSpeechRecognition && !window.SpeechRecognition) {
+      alert('Speech recognition is not supported in your browser');
+      return;
+    }
+
+    const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      console.log('Voice recognition started');
+    };
+
+    recognition.onresult = (event: any) => {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setCustomMessage(transcript);
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error:', event.error);
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      console.log('Voice recognition ended');
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  };
+
+  const stopVoiceToText = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    }
+  };
+
+  const startAudioRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      const audioChunks: BlobPart[] = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        audioChunks.push(event.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        console.log('Audio recorded:', audioBlob);
+        // TODO: Handle audio message sending
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorderRef.current = mediaRecorder;
+      mediaRecorder.start();
+      setIsRecording(true);
+      console.log('Audio recording started');
+    } catch (error) {
+      console.error('Error starting audio recording:', error);
+      alert('Could not access microphone');
+    }
+  };
+
+  const stopAudioRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      console.log('Audio recording stopped');
+    }
   };
 
   const handleIllComeYourWay = () => {
@@ -222,13 +316,47 @@ const MeetupRequest = () => {
             <CardTitle className="text-card-foreground text-lg">Custom Meetup Request</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Textarea
-              placeholder="Write your meetup request here..."
-              value={customMessage}
-              onChange={(e) => setCustomMessage(e.target.value)}
-              className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none"
-              rows={4}
-            />
+            <div className="relative">
+              <Textarea
+                placeholder="Write your meetup request here or use voice..."
+                value={customMessage}
+                onChange={(e) => setCustomMessage(e.target.value)}
+                className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none pr-20"
+                rows={4}
+              />
+              <div className="absolute top-2 right-2 flex gap-2">
+                <Button
+                  onClick={isListening ? stopVoiceToText : startVoiceToText}
+                  variant="ghost"
+                  size="sm"
+                  className={`p-2 ${isListening ? 'bg-purple-700 hover:bg-purple-800' : 'bg-purple-600 hover:bg-purple-700'} text-white`}
+                  title={isListening ? "Stop voice to text" : "Start voice to text"}
+                >
+                  {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+                </Button>
+                <Button
+                  onClick={isRecording ? stopAudioRecording : startAudioRecording}
+                  variant="ghost"
+                  size="sm"
+                  className={`p-2 ${isRecording ? 'bg-purple-800 hover:bg-purple-900 animate-pulse' : 'bg-purple-600 hover:bg-purple-700'} text-white`}
+                  title={isRecording ? "Stop audio recording" : "Record audio message"}
+                >
+                  {isRecording ? <Square size={16} /> : <Speaker size={16} />}
+                </Button>
+              </div>
+            </div>
+            {isListening && (
+              <div className="text-xs text-purple-400 flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
+                Listening... Speak now
+              </div>
+            )}
+            {isRecording && (
+              <div className="text-xs text-purple-400 flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
+                Recording audio message...
+              </div>
+            )}
             
             {/* Preview of final message */}
             {(selectedDate || selectedTime || selectedLocation) && (
