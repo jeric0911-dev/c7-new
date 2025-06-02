@@ -5,8 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Switch } from '@/components/ui/switch';
 import { Upload, User, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+
 const ProfileUpload = () => {
   const navigate = useNavigate();
   const [profileImage, setProfileImage] = useState<string | null>(null);
@@ -16,6 +18,12 @@ const ProfileUpload = () => {
     mission: '',
     intro: ''
   });
+  const [settings, setSettings] = useState({
+    allowDirectMessages: true,
+    allowMeetupRequests: true,
+    allowAddToContacts: true
+  });
+
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -26,21 +34,33 @@ const ProfileUpload = () => {
       reader.readAsDataURL(file);
     }
   };
+
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({
       ...prev,
       [field]: value
     }));
   };
+
+  const handleSettingChange = (setting: string, value: boolean) => {
+    setSettings(prev => ({
+      ...prev,
+      [setting]: value
+    }));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     console.log('Profile data:', {
       ...formData,
-      profileImage
+      profileImage,
+      settings
     });
     // Handle form submission here
   };
-  return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
       {/* Header */}
       <div className="p-6 pb-4">
         <div className="flex items-center gap-4 mb-6">
@@ -110,7 +130,17 @@ const ProfileUpload = () => {
                 <Label htmlFor="mission" className="text-foreground">
                   Why are you here? Mission Statement
                 </Label>
-                <Textarea id="mission" value={formData.mission} onChange={e => handleInputChange('mission', e.target.value)} placeholder="Share your mission, purpose, or what drives you..." className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]" />
+                <Textarea 
+                  id="mission" 
+                  value={formData.mission} 
+                  onChange={e => handleInputChange('mission', e.target.value)} 
+                  placeholder="Share your mission, purpose, or what drives you..." 
+                  className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]" 
+                  maxLength={200}
+                />
+                <p className="text-xs text-muted-foreground text-right">
+                  {formData.mission.length}/200 characters
+                </p>
               </div>
 
               {/* Who are you looking to meet? Field */}
@@ -121,11 +151,54 @@ const ProfileUpload = () => {
                 <Textarea id="intro" value={formData.intro} onChange={e => handleInputChange('intro', e.target.value)} placeholder="Name some people, skills or passions you're looking for at this event." className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[120px]" />
               </div>
 
+              {/* Profile Settings Switches */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label className="text-foreground">Allow Direct Messages</Label>
+                  </div>
+                  <Switch
+                    checked={settings.allowDirectMessages}
+                    onCheckedChange={(checked) => handleSettingChange('allowDirectMessages', checked)}
+                  />
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label className="text-foreground">Allow Meetup Requests</Label>
+                  </div>
+                  <Switch
+                    checked={settings.allowMeetupRequests}
+                    onCheckedChange={(checked) => handleSettingChange('allowMeetupRequests', checked)}
+                  />
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label className="text-foreground">Allow Add to Contacts</Label>
+                  </div>
+                  <Switch
+                    checked={settings.allowAddToContacts}
+                    onCheckedChange={(checked) => handleSettingChange('allowAddToContacts', checked)}
+                  />
+                </div>
+              </div>
+
               {/* Upload Button */}
               <div className="pt-4">
                 <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300">
                   Create Profile
                 </Button>
+              </div>
+
+              {/* User Agreement and Privacy Policy */}
+              <div className="text-center text-xs text-muted-foreground space-y-1">
+                <p>
+                  By creating a profile, you agree to our{' '}
+                  <a href="#" className="text-primary hover:underline">User Agreement</a>
+                  {' '}and{' '}
+                  <a href="#" className="text-primary hover:underline">Privacy Policy</a>
+                </p>
               </div>
             </form>
           </CardContent>
@@ -137,6 +210,8 @@ const ProfileUpload = () => {
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default ProfileUpload;
