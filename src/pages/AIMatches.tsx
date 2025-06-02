@@ -211,7 +211,7 @@ const AIMatches = () => {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-card-foreground font-semibold text-lg">{profile.name}</h3>
-                  <p className="text-purple-400 mb-2">{profile.profession}</p>
+                  <p className="mb-2 text-violet-300">{profile.profession}</p>
                   <p className="text-sm mb-2 text-zinc-50">{profile.mission}</p>
                   
                   {/* Match Keywords */}
