@@ -1,9 +1,10 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare, X, Smile } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { format, addDays, startOfWeek, addWeeks, subWeeks } from 'date-fns';
 import FooterNavigation from '@/components/FooterNavigation';
@@ -332,7 +333,7 @@ const MeetupCalendar = () => {
                   <div className="space-y-2">
                     <Button 
                       onClick={handleCancelMeetup}
-                      className="w-full bg-red-600 hover:bg-red-700 text-white"
+                      className="w-full bg-red-900 hover:bg-red-800 text-white"
                     >
                       Confirm Cancel
                     </Button>
@@ -341,9 +342,9 @@ const MeetupCalendar = () => {
                         setShowCancelBox(false);
                         setCancelMessage('');
                       }}
-                      variant="outline"
-                      className="w-full border-gray-600 text-gray-300 hover:bg-gray-800"
+                      className="w-full bg-purple-900 hover:bg-purple-800 text-white"
                     >
+                      <Smile size={16} className="mr-2" />
                       Keep Meetup
                     </Button>
                   </div>
