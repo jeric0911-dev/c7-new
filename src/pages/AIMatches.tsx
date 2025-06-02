@@ -1,9 +1,9 @@
-
 import { useState } from 'react';
-import { MessageSquare, RefreshCcw, Heart, ArrowLeft } from 'lucide-react';
+import { MessageSquare, RefreshCcw, Heart, ArrowLeft, Edit3, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
@@ -12,6 +12,8 @@ const AIMatches = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
+  const [isEditingCriteria, setIsEditingCriteria] = useState(false);
+  const [searchCriteria, setSearchCriteria] = useState("designer, creative, AI, technology, entrepreneur, product strategy");
 
   // Mock data for AI matched profiles based on keywords
   const matchedProfiles = [
@@ -77,6 +79,20 @@ const AIMatches = () => {
     navigate('/meetup-request', { state: { contactName: profileName } });
   };
 
+  const handleUpdateCriteria = () => {
+    setIsEditingCriteria(false);
+    toast({
+      title: "Search Updated",
+      description: "Your AI matching criteria has been updated successfully.",
+    });
+    // Here you would typically update the matching algorithm and refresh results
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditingCriteria(false);
+    // Reset to original value if needed
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header */}
@@ -101,15 +117,60 @@ const AIMatches = () => {
         </div>
 
         {/* Match Info */}
-        <div className="bg-card/20 border border-border rounded-lg p-4 mb-6">
+        <div className="bg-card/20 border border-border rounded-lg p-4 mb-4">
           <div className="flex items-center gap-2 mb-2">
             <RefreshCcw size={16} className="text-purple-400" />
             <span className="text-sm font-medium text-purple-400">Matched Keywords</span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Based on your profile: "designer, creative, AI, technology, entrepreneur, product strategy"
-          </p>
+          {!isEditingCriteria ? (
+            <p className="text-xs text-muted-foreground mb-2">
+              Based on your profile: "{searchCriteria}"
+            </p>
+          ) : (
+            <div className="space-y-2 mb-2">
+              <Textarea
+                value={searchCriteria}
+                onChange={(e) => setSearchCriteria(e.target.value)}
+                placeholder="Enter keywords, skills, or passions you're looking for..."
+                className="bg-input border-border text-foreground placeholder-muted-foreground text-xs min-h-[60px]"
+              />
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={handleUpdateCriteria}
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                >
+                  <Check size={12} className="mr-1" />
+                  Update
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCancelEdit}
+                  className="bg-secondary border-border text-secondary-foreground hover:bg-accent"
+                >
+                  <X size={12} className="mr-1" />
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
+
+        {/* Update Button */}
+        {!isEditingCriteria && (
+          <div className="mb-6">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsEditingCriteria(true)}
+              className="bg-secondary border-border text-secondary-foreground hover:bg-accent"
+            >
+              <Edit3 size={14} className="mr-2" />
+              Update Who are you looking to meet
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Profile Cards */}
