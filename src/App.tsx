@@ -19,6 +19,7 @@ import UserAgreement from "./pages/UserAgreement";
 import Payment from "./pages/Payment";
 import AIMatches from "./pages/AIMatches";
 import Login from "./pages/Login";
+import SignUp from "./pages/SignUp";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -32,6 +33,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
           <Route path="/profile" element={<ProfileUpload />} />
           <Route path="/event" element={<EventPage />} />
           <Route path="/event/create" element={<EventCreate />} />
