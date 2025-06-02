@@ -52,15 +52,17 @@ const EventHeader = ({
           </Button>
         </div>
         
-        {/* News Button */}
-        <Button 
-          variant="outline" 
-          onClick={handleNewsClick}
-          className="bg-transparent border-purple-400 text-purple-400 hover:bg-purple-950/20 rounded-full px-4 py-2 flex items-center gap-2"
-        >
-          <Newspaper size={16} />
-          News
-        </Button>
+        {/* News Button - Centered */}
+        <div className="flex justify-center">
+          <Button 
+            variant="outline" 
+            onClick={handleNewsClick}
+            className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-6 py-2 flex items-center gap-2"
+          >
+            <Newspaper size={16} />
+            News and Event Information
+          </Button>
+        </div>
       </div>
     </>;
 };
