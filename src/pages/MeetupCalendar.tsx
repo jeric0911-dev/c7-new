@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { ArrowLeft, ChevronLeft, ChevronRight, User } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { format, addDays, startOfWeek, addWeeks, subWeeks } from 'date-fns';
 import FooterNavigation from '@/components/FooterNavigation';
+import ProfilePictureModal from '@/components/ProfilePictureModal';
 
 interface MeetupEvent {
   id: string;
@@ -15,11 +16,15 @@ interface MeetupEvent {
   date: string;
   time: string;
   profession: string;
+  location?: string;
+  notes?: string;
 }
 
 const MeetupCalendar = () => {
   const navigate = useNavigate();
   const [currentWeek, setCurrentWeek] = useState(new Date());
+  const [selectedMeetup, setSelectedMeetup] = useState<MeetupEvent | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Mock accepted meetup data - in a real app this would come from a backend
   const acceptedMeetups: MeetupEvent[] = [
@@ -29,7 +34,9 @@ const MeetupCalendar = () => {
       image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face',
       date: format(new Date(), 'yyyy-MM-dd'),
       time: '14:00',
-      profession: 'Software Developer'
+      profession: 'Software Developer',
+      location: 'Coffee Shop Downtown',
+      notes: 'Excited to discuss React development!'
     },
     {
       id: '2',
@@ -37,7 +44,9 @@ const MeetupCalendar = () => {
       image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
       date: format(addDays(new Date(), 2), 'yyyy-MM-dd'),
       time: '10:30',
-      profession: 'Marketing Manager'
+      profession: 'Marketing Manager',
+      location: 'Central Park',
+      notes: 'Looking forward to our networking chat!'
     }
   ];
 
@@ -55,13 +64,13 @@ const MeetupCalendar = () => {
 
   const timeSlots = generateTimeSlots();
 
-  // Get week days starting from Monday
-  const getWeekDays = () => {
-    const startOfCurrentWeek = startOfWeek(currentWeek, { weekStartsOn: 1 });
-    return Array.from({ length: 7 }, (_, index) => addDays(startOfCurrentWeek, index));
+  // Get 3 days starting from today
+  const get3Days = () => {
+    const startDate = startOfWeek(currentWeek, { weekStartsOn: 1 });
+    return Array.from({ length: 3 }, (_, index) => addDays(startDate, index));
   };
 
-  const weekDays = getWeekDays();
+  const threeDays = get3Days();
 
   const getMeetupForSlot = (date: Date, time: string) => {
     const dateString = format(date, 'yyyy-MM-dd');
@@ -76,8 +85,18 @@ const MeetupCalendar = () => {
     setCurrentWeek(addWeeks(currentWeek, 1));
   };
 
+  const handleProfileClick = (meetup: MeetupEvent) => {
+    setSelectedMeetup(meetup);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedMeetup(null);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white pb-20">
+    <div className="min-h-screen bg-black text-white pb-20">
       {/* Header */}
       <div className="p-4 sm:p-6 pb-4">
         <div className="flex items-center gap-3 sm:gap-4 mb-6">
@@ -90,14 +109,14 @@ const MeetupCalendar = () => {
         </div>
 
         {/* Week Navigation */}
-        <Card className="bg-secondary/10 border-border mb-6">
+        <Card className="bg-gray-900 border-gray-800 mb-6">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <Button variant="ghost" onClick={handlePreviousWeek} className="text-gray-400 hover:text-white">
                 <ChevronLeft size={20} />
               </Button>
               <CardTitle className="text-white text-lg">
-                {format(weekDays[0], 'MMM d')} - {format(weekDays[6], 'MMM d, yyyy')}
+                {format(threeDays[0], 'MMM d')} - {format(threeDays[2], 'MMM d, yyyy')}
               </CardTitle>
               <Button variant="ghost" onClick={handleNextWeek} className="text-gray-400 hover:text-white">
                 <ChevronRight size={20} />
@@ -109,17 +128,17 @@ const MeetupCalendar = () => {
 
       {/* Calendar Grid */}
       <div className="px-4 sm:px-6 pb-6">
-        <Card className="bg-secondary/10 border-border">
+        <Card className="bg-gray-900 border-gray-800">
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <div className="min-w-[800px]">
+              <div className="min-w-[600px]">
                 {/* Header Row - Days */}
-                <div className="grid grid-cols-8 border-b border-border">
-                  <div className="p-3 border-r border-border">
+                <div className="grid grid-cols-4 border-b border-gray-800">
+                  <div className="p-3 border-r border-gray-800">
                     <span className="text-sm font-medium text-gray-400">Time</span>
                   </div>
-                  {weekDays.map((day, index) => (
-                    <div key={index} className="p-3 text-center border-r border-border last:border-r-0">
+                  {threeDays.map((day, index) => (
+                    <div key={index} className="p-3 text-center border-r border-gray-800 last:border-r-0">
                       <div className="text-sm font-medium text-white">
                         {format(day, 'EEE')}
                       </div>
@@ -132,19 +151,22 @@ const MeetupCalendar = () => {
 
                 {/* Time Slots */}
                 {timeSlots.map((time) => (
-                  <div key={time} className="grid grid-cols-8 border-b border-border last:border-b-0">
-                    <div className="p-3 border-r border-border bg-secondary/5">
+                  <div key={time} className="grid grid-cols-4 border-b border-gray-800 last:border-b-0">
+                    <div className="p-3 border-r border-gray-800 bg-gray-800/50">
                       <span className="text-sm text-gray-400">{time}</span>
                     </div>
-                    {weekDays.map((day, dayIndex) => {
+                    {threeDays.map((day, dayIndex) => {
                       const meetup = getMeetupForSlot(day, time);
                       return (
-                        <div key={dayIndex} className="p-2 border-r border-border last:border-r-0 h-16 flex items-center justify-center">
+                        <div key={dayIndex} className="p-2 border-r border-gray-800 last:border-r-0 h-16 flex items-center justify-center">
                           {meetup && (
-                            <div className="flex flex-col items-center">
+                            <div 
+                              className="flex flex-col items-center cursor-pointer hover:opacity-80 transition-opacity"
+                              onClick={() => handleProfileClick(meetup)}
+                            >
                               <Avatar className="w-8 h-8 mb-1">
                                 <AvatarImage src={meetup.image} alt={meetup.name} />
-                                <AvatarFallback className="bg-muted text-muted-foreground">
+                                <AvatarFallback className="bg-gray-700 text-gray-300">
                                   <User size={12} />
                                 </AvatarFallback>
                               </Avatar>
@@ -164,7 +186,7 @@ const MeetupCalendar = () => {
         </Card>
 
         {/* Legend */}
-        <Card className="bg-secondary/10 border-border mt-4">
+        <Card className="bg-gray-900 border-gray-800 mt-4">
           <CardHeader>
             <CardTitle className="text-white text-sm">Upcoming Meetups</CardTitle>
           </CardHeader>
@@ -174,7 +196,7 @@ const MeetupCalendar = () => {
                 <div key={meetup.id} className="flex items-center gap-3">
                   <Avatar className="w-8 h-8">
                     <AvatarImage src={meetup.image} alt={meetup.name} />
-                    <AvatarFallback className="bg-muted text-muted-foreground">
+                    <AvatarFallback className="bg-gray-700 text-gray-300">
                       <User size={12} />
                     </AvatarFallback>
                   </Avatar>
@@ -195,11 +217,59 @@ const MeetupCalendar = () => {
         </Card>
       </div>
 
-      {/* Background Effects */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
-      </div>
+      {/* Meetup Details Modal */}
+      {selectedMeetup && (
+        <div 
+          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
+          onClick={handleCloseModal}
+        >
+          <Card className="bg-gray-900 border-gray-800 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+            <CardHeader>
+              <div className="flex items-center gap-4">
+                <Avatar className="w-16 h-16">
+                  <AvatarImage src={selectedMeetup.image} alt={selectedMeetup.name} />
+                  <AvatarFallback className="bg-gray-700 text-gray-300">
+                    <User size={24} />
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <CardTitle className="text-white text-lg">{selectedMeetup.name}</CardTitle>
+                  <p className="text-gray-400 text-sm">{selectedMeetup.profession}</p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-2 text-gray-300">
+                <Calendar size={16} />
+                <span className="text-sm">
+                  {format(new Date(selectedMeetup.date), 'EEEE, MMMM d, yyyy')}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-300">
+                <Clock size={16} />
+                <span className="text-sm">{selectedMeetup.time}</span>
+              </div>
+              {selectedMeetup.location && (
+                <div className="flex items-center gap-2 text-gray-300">
+                  <Briefcase size={16} />
+                  <span className="text-sm">{selectedMeetup.location}</span>
+                </div>
+              )}
+              {selectedMeetup.notes && (
+                <div className="bg-gray-800 p-3 rounded-lg">
+                  <p className="text-gray-300 text-sm">{selectedMeetup.notes}</p>
+                </div>
+              )}
+              <Button 
+                onClick={handleCloseModal}
+                className="w-full bg-purple-600 hover:bg-purple-700"
+              >
+                Close
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       <FooterNavigation />
     </div>
