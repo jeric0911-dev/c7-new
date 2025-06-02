@@ -1,16 +1,25 @@
 
 import { Newspaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
+
 interface EventHeaderProps {
   title: string;
   location: string;
   headerImage: string;
 }
+
 const EventHeader = ({
   title,
   location,
   headerImage
 }: EventHeaderProps) => {
+  const navigate = useNavigate();
+
+  const handleNewsClick = () => {
+    navigate('/news');
+  };
+
   return <>
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
@@ -28,6 +37,7 @@ const EventHeader = ({
           {/* News Button */}
           <Button 
             variant="outline" 
+            onClick={handleNewsClick}
             className="bg-transparent border-purple-400 text-purple-400 hover:bg-purple-950/20 rounded-full px-4 py-2 flex items-center gap-2"
           >
             <Newspaper size={16} />
@@ -37,4 +47,5 @@ const EventHeader = ({
       </div>
     </>;
 };
+
 export default EventHeader;
