@@ -4,13 +4,14 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, User, MessageSquare, Users, Heart } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { ArrowLeft, User, MessageSquare, Users, Heart, Newspaper } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 interface Notification {
   id: string;
-  type: 'meetup' | 'message' | 'ai-match';
+  type: 'meetup' | 'message' | 'ai-match' | 'event-news';
   name: string;
   profession: string;
   mission: string;
@@ -22,6 +23,7 @@ interface Notification {
 const Notifications = () => {
   const navigate = useNavigate();
   const [selectedNotifications, setSelectedNotifications] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState<string>('all');
 
   // Mock notification data
   const notifications: Notification[] = [
@@ -64,6 +66,26 @@ const Notifications = () => {
       image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
       timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
       isRead: true
+    },
+    {
+      id: '5',
+      type: 'event-news',
+      name: 'Tech Conference 2024',
+      profession: 'Event Organizer',
+      mission: 'Join us for the biggest tech conference of the year! Network with industry leaders, attend cutting-edge workshops, and discover the latest innovations in technology.',
+      image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=150&h=150&fit=crop&crop=face',
+      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
+      isRead: false
+    },
+    {
+      id: '6',
+      type: 'event-news',
+      name: 'Design Workshop',
+      profession: 'Workshop Host',
+      mission: 'Learn the fundamentals of modern UI/UX design in this hands-on workshop. Perfect for beginners and intermediate designers looking to enhance their skills.',
+      image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=150&h=150&fit=crop&crop=face',
+      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000), // 8 hours ago
+      isRead: true
     }
   ];
 
@@ -83,6 +105,8 @@ const Notifications = () => {
         return <MessageSquare size={16} className="text-blue-500" />;
       case 'ai-match':
         return <Heart size={16} className="text-pink-500" />;
+      case 'event-news':
+        return <Newspaper size={16} className="text-orange-500" />;
       default:
         return <User size={16} className="text-gray-500" />;
     }
@@ -96,6 +120,8 @@ const Notifications = () => {
         return 'Direct Message';
       case 'ai-match':
         return 'AI Match';
+      case 'event-news':
+        return 'Event News';
       default:
         return 'Notification';
     }
@@ -120,13 +146,65 @@ const Notifications = () => {
     return mission.substring(0, maxLength) + '...';
   };
 
-  const groupedNotifications = notifications.reduce((acc, notification) => {
-    if (!acc[notification.type]) {
-      acc[notification.type] = [];
-    }
-    acc[notification.type].push(notification);
-    return acc;
-  }, {} as Record<string, Notification[]>);
+  const getFilteredNotifications = () => {
+    if (activeTab === 'all') return notifications;
+    return notifications.filter(notification => notification.type === activeTab);
+  };
+
+  const getUnreadCount = (type: string) => {
+    if (type === 'all') return notifications.filter(n => !n.isRead).length;
+    return notifications.filter(n => n.type === type && !n.isRead).length;
+  };
+
+  const renderNotificationCard = (notification: Notification) => (
+    <div
+      key={notification.id}
+      onClick={() => handleNotificationTap(notification.id)}
+      className={cn(
+        "p-3 rounded-lg border cursor-pointer transition-colors",
+        selectedNotifications.includes(notification.id)
+          ? "bg-secondary/30 border-primary/50"
+          : "bg-secondary/10 border-border hover:bg-secondary/20",
+        !notification.isRead && "border-l-4",
+        notification.type === 'meetup' && !notification.isRead && "border-l-green-500",
+        notification.type === 'message' && !notification.isRead && "border-l-blue-500",
+        notification.type === 'ai-match' && !notification.isRead && "border-l-pink-500",
+        notification.type === 'event-news' && !notification.isRead && "border-l-orange-500"
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <Avatar className="w-10 h-10 flex-shrink-0">
+          <AvatarImage src={notification.image} alt={notification.name} />
+          <AvatarFallback className="bg-muted text-muted-foreground">
+            <User size={16} />
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between mb-1">
+            <h3 className="font-semibold text-foreground text-sm">{notification.name}</h3>
+            <span className="text-xs text-muted-foreground flex-shrink-0">
+              {formatTimestamp(notification.timestamp)}
+            </span>
+          </div>
+          <p className={cn(
+            "text-xs font-medium mb-1",
+            notification.type === 'meetup' && "text-green-400",
+            notification.type === 'message' && "text-blue-400",
+            notification.type === 'ai-match' && "text-pink-400",
+            notification.type === 'event-news' && "text-orange-400"
+          )}>
+            {notification.profession}
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {truncateMission(notification.mission)}
+            {notification.mission.length > 80 && (
+              <span className="text-primary cursor-pointer hover:underline ml-1">more...</span>
+            )}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark">
@@ -140,177 +218,65 @@ const Notifications = () => {
             Notifications
           </h1>
         </div>
+
+        {/* Filter Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-4 bg-secondary/20">
+            <TabsTrigger value="all" className="text-xs">
+              All
+              {getUnreadCount('all') > 0 && (
+                <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
+                  {getUnreadCount('all')}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="meetup" className="text-xs">
+              Meetup
+              {getUnreadCount('meetup') > 0 && (
+                <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
+                  {getUnreadCount('meetup')}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="message" className="text-xs">
+              Messages
+              {getUnreadCount('message') > 0 && (
+                <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
+                  {getUnreadCount('message')}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="ai-match" className="text-xs">
+              AI Match
+              {getUnreadCount('ai-match') > 0 && (
+                <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
+                  {getUnreadCount('ai-match')}
+                </Badge>
+              )}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       {/* Main Content */}
-      <div className="px-4 sm:px-6 pb-6 space-y-6">
-        {/* Meetup Requests */}
-        {groupedNotifications.meetup && (
-          <Card className="bg-card border-border backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-card-foreground text-lg flex items-center gap-2">
-                <Users size={20} className="text-green-500" />
-                Meetup Requests
-                {groupedNotifications.meetup.filter(n => !n.isRead).length > 0 && (
-                  <Badge variant="destructive" className="text-xs">
-                    {groupedNotifications.meetup.filter(n => !n.isRead).length}
-                  </Badge>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {groupedNotifications.meetup.map((notification) => (
-                <div
-                  key={notification.id}
-                  onClick={() => handleNotificationTap(notification.id)}
-                  className={cn(
-                    "p-3 rounded-lg border cursor-pointer transition-colors",
-                    selectedNotifications.includes(notification.id)
-                      ? "bg-secondary/30 border-primary/50"
-                      : "bg-secondary/10 border-border hover:bg-secondary/20",
-                    !notification.isRead && "border-l-4 border-l-green-500"
-                  )}
-                >
-                  <div className="flex items-start gap-3">
-                    <Avatar className="w-10 h-10 flex-shrink-0">
-                      <AvatarImage src={notification.image} alt={notification.name} />
-                      <AvatarFallback className="bg-muted text-muted-foreground">
-                        <User size={16} />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-semibold text-foreground text-sm">{notification.name}</h3>
-                        <span className="text-xs text-muted-foreground flex-shrink-0">
-                          {formatTimestamp(notification.timestamp)}
-                        </span>
-                      </div>
-                      <p className="text-xs font-medium text-green-400 mb-1">{notification.profession}</p>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {truncateMission(notification.mission)}
-                        {notification.mission.length > 80 && (
-                          <span className="text-primary cursor-pointer hover:underline ml-1">more...</span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Direct Messages */}
-        {groupedNotifications.message && (
-          <Card className="bg-card border-border backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-card-foreground text-lg flex items-center gap-2">
-                <MessageSquare size={20} className="text-blue-500" />
-                Direct Messages
-                {groupedNotifications.message.filter(n => !n.isRead).length > 0 && (
-                  <Badge variant="destructive" className="text-xs">
-                    {groupedNotifications.message.filter(n => !n.isRead).length}
-                  </Badge>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {groupedNotifications.message.map((notification) => (
-                <div
-                  key={notification.id}
-                  onClick={() => handleNotificationTap(notification.id)}
-                  className={cn(
-                    "p-3 rounded-lg border cursor-pointer transition-colors",
-                    selectedNotifications.includes(notification.id)
-                      ? "bg-secondary/30 border-primary/50"
-                      : "bg-secondary/10 border-border hover:bg-secondary/20",
-                    !notification.isRead && "border-l-4 border-l-blue-500"
-                  )}
-                >
-                  <div className="flex items-start gap-3">
-                    <Avatar className="w-10 h-10 flex-shrink-0">
-                      <AvatarImage src={notification.image} alt={notification.name} />
-                      <AvatarFallback className="bg-muted text-muted-foreground">
-                        <User size={16} />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-semibold text-foreground text-sm">{notification.name}</h3>
-                        <span className="text-xs text-muted-foreground flex-shrink-0">
-                          {formatTimestamp(notification.timestamp)}
-                        </span>
-                      </div>
-                      <p className="text-xs font-medium text-blue-400 mb-1">{notification.profession}</p>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {truncateMission(notification.mission)}
-                        {notification.mission.length > 80 && (
-                          <span className="text-primary cursor-pointer hover:underline ml-1">more...</span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* AI Matches */}
-        {groupedNotifications['ai-match'] && (
-          <Card className="bg-card border-border backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-card-foreground text-lg flex items-center gap-2">
-                <Heart size={20} className="text-pink-500" />
-                AI Matches
-                {groupedNotifications['ai-match'].filter(n => !n.isRead).length > 0 && (
-                  <Badge variant="destructive" className="text-xs">
-                    {groupedNotifications['ai-match'].filter(n => !n.isRead).length}
-                  </Badge>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {groupedNotifications['ai-match'].map((notification) => (
-                <div
-                  key={notification.id}
-                  onClick={() => handleNotificationTap(notification.id)}
-                  className={cn(
-                    "p-3 rounded-lg border cursor-pointer transition-colors",
-                    selectedNotifications.includes(notification.id)
-                      ? "bg-secondary/30 border-primary/50"
-                      : "bg-secondary/10 border-border hover:bg-secondary/20",
-                    !notification.isRead && "border-l-4 border-l-pink-500"
-                  )}
-                >
-                  <div className="flex items-start gap-3">
-                    <Avatar className="w-10 h-10 flex-shrink-0">
-                      <AvatarImage src={notification.image} alt={notification.name} />
-                      <AvatarFallback className="bg-muted text-muted-foreground">
-                        <User size={16} />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-semibold text-foreground text-sm">{notification.name}</h3>
-                        <span className="text-xs text-muted-foreground flex-shrink-0">
-                          {formatTimestamp(notification.timestamp)}
-                        </span>
-                      </div>
-                      <p className="text-xs font-medium text-pink-400 mb-1">{notification.profession}</p>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {truncateMission(notification.mission)}
-                        {notification.mission.length > 80 && (
-                          <span className="text-primary cursor-pointer hover:underline ml-1">more...</span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
+      <div className="px-4 sm:px-6 pb-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsContent value="all" className="space-y-3">
+            {getFilteredNotifications().map(renderNotificationCard)}
+          </TabsContent>
+          <TabsContent value="meetup" className="space-y-3">
+            {getFilteredNotifications().map(renderNotificationCard)}
+          </TabsContent>
+          <TabsContent value="message" className="space-y-3">
+            {getFilteredNotifications().map(renderNotificationCard)}
+          </TabsContent>
+          <TabsContent value="ai-match" className="space-y-3">
+            {getFilteredNotifications().map(renderNotificationCard)}
+          </TabsContent>
+          <TabsContent value="event-news" className="space-y-3">
+            {getFilteredNotifications().map(renderNotificationCard)}
+          </TabsContent>
+        </Tabs>
       </div>
 
       {/* Background Effects */}
