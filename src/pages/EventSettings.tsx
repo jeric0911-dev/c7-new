@@ -1,9 +1,9 @@
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Upload, User, ArrowLeft, FileText, Plus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -16,10 +16,6 @@ const EventSettings = () => {
   const [eventDetails, setEventDetails] = useState<Array<{ description: string; images: string[] }>>([
     { description: '', images: [] }
   ]);
-  const [switches, setSwitches] = useState({
-    allowDirectMessaging: false,
-    publicEvent: true
-  });
 
   const handleDetailImageUpload = (event: React.ChangeEvent<HTMLInputElement>, detailIndex: number) => {
     const files = event.target.files;
@@ -60,17 +56,9 @@ const EventSettings = () => {
     }
   };
 
-  const handleSwitchChange = (field: string, value: boolean) => {
-    setSwitches(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
   const handleCreateEvent = (e: React.FormEvent) => {
     e.preventDefault();
     console.log('Event settings:', {
-      ...switches,
       eventDetails
     });
     
@@ -121,43 +109,6 @@ const EventSettings = () => {
                     </AvatarFallback>
                   </Avatar>
                   <span className="text-foreground font-medium">Admin</span>
-                </div>
-              </div>
-
-              {/* Event Settings */}
-              <div className="space-y-4">
-                <Label className="text-foreground">Event Settings</Label>
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="direct-messaging" className="text-foreground">
-                        Allow direct messaging to Admin
-                      </Label>
-                      <Switch
-                        id="direct-messaging"
-                        checked={switches.allowDirectMessaging}
-                        onCheckedChange={(checked) => handleSwitchChange('allowDirectMessaging', checked)}
-                      />
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-2">
-                      You may experience high messaging volumes if activated. We recommend you put all itinerary and common Q&A information in your news feed.
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="public-event" className="text-foreground">
-                        Make Event Public
-                      </Label>
-                      <Switch
-                        id="public-event"
-                        checked={switches.publicEvent}
-                        onCheckedChange={(checked) => handleSwitchChange('publicEvent', checked)}
-                      />
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Public Events are posted to our homepage. The Crowd must still scan the QR code onsite to join, but this lets folks know C7Link is available
-                    </p>
-                  </div>
                 </div>
               </div>
 
