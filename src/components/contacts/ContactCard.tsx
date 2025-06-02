@@ -57,7 +57,7 @@ const ContactCard = ({
             title="Remove from contacts"
           >
             <Heart 
-              size={20} 
+              size={25} 
               fill="currentColor"
             />
           </Button>
@@ -68,7 +68,7 @@ const ContactCard = ({
             className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 p-2"
             title="Send direct message"
           >
-            <MessageCircle size={20} />
+            <MessageCircle size={25} />
           </Button>
           <Button
             variant="ghost"
@@ -77,7 +77,7 @@ const ContactCard = ({
             className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 p-2"
             title="Request meetup"
           >
-            <Calendar size={20} />
+            <Calendar size={25} />
           </Button>
           <Button
             variant="ghost"
@@ -86,14 +86,14 @@ const ContactCard = ({
             className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 p-2"
             title="View profile"
           >
-            <Eye size={20} />
+            <Eye size={25} />
           </Button>
         </div>
       )}
       
       {showMissions && (
         <div className="mt-2 pt-2 border-t border-border/30">
-          <p className="text-muted-foreground text-xs leading-relaxed">
+          <p className="text-white text-sm leading-relaxed">
             {contact.mission || 'No mission statement provided.'}
           </p>
         </div>

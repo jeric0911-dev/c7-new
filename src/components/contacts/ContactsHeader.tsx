@@ -25,9 +25,6 @@ const ContactsHeader = ({
           <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
             Contacts ({contactsCount})
           </h1>
-          <p className="text-gray-400 text-sm">
-            Connect with professionals and talented individuals
-          </p>
         </div>
       </div>
 
@@ -39,7 +36,7 @@ const ContactsHeader = ({
           placeholder="Search by name or profession..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-10 bg-input border-border text-foreground placeholder-muted-foreground"
+          className="pl-10 bg-input border-purple-500 text-foreground placeholder-muted-foreground"
         />
       </div>
 
