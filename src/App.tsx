@@ -18,6 +18,7 @@ import HamburgerMenu from "./pages/HamburgerMenu";
 import UserAgreement from "./pages/UserAgreement";
 import Payment from "./pages/Payment";
 import AIMatches from "./pages/AIMatches";
+import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/profile" element={<ProfileUpload />} />
           <Route path="/event" element={<EventPage />} />
           <Route path="/event/create" element={<EventCreate />} />
