@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, Check, X, Play } from 'lucide-react';
+import { User, Check, X, Play, MoreHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -35,6 +35,7 @@ const NotificationCard = ({
   onAcceptMeetup,
   onDeclineMeetup
 }: NotificationCardProps) => {
+  const { toast } = useToast();
   const shouldShowMore = notification.mission.length > 80;
   const isPlayingThisAudio = playingAudio === notification.id;
 
@@ -57,19 +58,23 @@ const NotificationCard = ({
     return mission.substring(0, maxLength) + '...';
   };
 
+  const handleReport = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toast({
+      title: "Report submitted",
+      description: `Report for ${notification.name} has been submitted`,
+    });
+  };
+
   return (
     <div
       onClick={() => onTap(notification.id)}
       className={cn(
         "p-3 rounded-lg border cursor-pointer transition-colors",
         isSelected
-          ? "bg-secondary/30 border-primary/50"
-          : "bg-secondary/10 border-border hover:bg-secondary/20",
-        !notification.isRead && "border-l-4",
-        notification.type === 'meetup' && !notification.isRead && "border-l-green-500",
-        notification.type === 'message' && !notification.isRead && "border-l-blue-500",
-        notification.type === 'ai-match' && !notification.isRead && "border-l-pink-500",
-        notification.type === 'event-news' && !notification.isRead && "border-l-orange-500"
+          ? "bg-purple-900/30 border-purple-500/50"
+          : "bg-black/40 border-purple-800/30 hover:bg-purple-900/20",
+        !notification.isRead && "border-l-4 border-l-purple-400"
       )}
     >
       <div className="flex items-start gap-3">
@@ -81,7 +86,7 @@ const NotificationCard = ({
           }}
         >
           <AvatarImage src={notification.image} alt={notification.name} />
-          <AvatarFallback className="bg-muted text-muted-foreground">
+          <AvatarFallback className="bg-purple-800 text-purple-200">
             <User size={16} />
           </AvatarFallback>
         </Avatar>
@@ -109,11 +114,21 @@ const NotificationCard = ({
                 </Button>
               )}
             </div>
-            <span className="text-xs text-muted-foreground flex-shrink-0">
-              {formatTimestamp(notification.timestamp)}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-purple-300 flex-shrink-0">
+                {formatTimestamp(notification.timestamp)}
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleReport}
+                className="h-6 w-6 p-0 text-purple-400 hover:text-purple-200 hover:bg-purple-800/50"
+              >
+                <MoreHorizontal size={14} />
+              </Button>
+            </div>
           </div>
-          <p className="font-medium mb-1 text-white text-sm">
+          <p className="font-medium mb-1 text-purple-200 text-sm">
             {notification.profession}
           </p>
           <div 
@@ -131,7 +146,7 @@ const NotificationCard = ({
               <span>
                 {truncateMission(notification.mission)}
                 {shouldShowMore && (
-                  <span className="text-primary hover:underline ml-1">more...</span>
+                  <span className="text-purple-400 hover:underline ml-1">more...</span>
                 )}
               </span>
             )}
@@ -150,7 +165,7 @@ const NotificationCard = ({
                 className={cn(
                   "flex-1",
                   isDeclined 
-                    ? "bg-gray-500 hover:bg-gray-500 text-gray-300 cursor-not-allowed" 
+                    ? "bg-black/50 hover:bg-black/50 text-purple-500/50 cursor-not-allowed" 
                     : "bg-purple-700 hover:bg-purple-800 text-white"
                 )}
               >
@@ -167,7 +182,7 @@ const NotificationCard = ({
                 className={cn(
                   "flex-1",
                   isDeclined 
-                    ? "bg-gray-500 hover:bg-gray-500 text-gray-300 cursor-not-allowed"
+                    ? "bg-black/50 hover:bg-black/50 text-purple-500/50 cursor-not-allowed"
                     : "bg-purple-900 hover:bg-purple-950 text-white"
                 )}
               >
