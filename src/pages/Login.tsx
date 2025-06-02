@@ -7,6 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
@@ -51,18 +52,28 @@ const Login = () => {
       description: "Google sign in feature coming soon!"
     });
   };
+
+  const handleXLogin = () => {
+    toast({
+      title: "X Sign In",
+      description: "X sign in feature coming soon!"
+    });
+  };
+
   const handleTruthSocialLogin = () => {
     toast({
       title: "Truth Social Sign In",
       description: "Truth Social sign in feature coming soon!"
     });
   };
+
   const handleForgotPassword = () => {
     toast({
       title: "Password Reset",
       description: "Password reset link will be sent to your email."
     });
   };
+
   return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
@@ -94,6 +105,13 @@ const Login = () => {
                   <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
                 Continue with Gmail
+              </Button>
+
+              <Button variant="outline" onClick={handleXLogin} className="w-full bg-secondary border-purple-400 hover:bg-accent font-bold text-zinc-50">
+                <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                Continue with X
               </Button>
               
               <Button variant="outline" onClick={handleTruthSocialLogin} className="w-full bg-secondary border-purple-400 hover:bg-accent font-bold text-zinc-50">
@@ -166,4 +184,5 @@ const Login = () => {
       </div>
     </div>;
 };
+
 export default Login;
