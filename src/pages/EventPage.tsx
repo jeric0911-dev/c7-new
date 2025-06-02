@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
@@ -13,6 +13,27 @@ const EventPage = () => {
   const navigate = useNavigate();
   const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
   const [activeButton, setActiveButton] = useState<'crowd' | 'ai-match'>('crowd');
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+  
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      // Show header when scrolling up or at the top
+      if (currentScrollY < lastScrollY || currentScrollY < 100) {
+        setIsHeaderVisible(true);
+      } else if (currentScrollY > 200 && currentScrollY > lastScrollY) {
+        // Hide header when scrolling down past 200px
+        setIsHeaderVisible(false);
+      }
+      
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [lastScrollY]);
   
   const handleToggleFavorite = (profileId: string, profileName: string) => {
     const newFavorites = new Set(favoriteProfiles);
@@ -72,19 +93,24 @@ const EventPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
-      <EventHeader
-        title="Surge 2025"
-        location="Portland, OR"
-        headerImage="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=300&fit=crop"
-      />
+      {/* Header - slides up/down based on scroll */}
+      <div className={`transition-transform duration-300 ${isHeaderVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+        <EventHeader
+          title="Surge 2025"
+          location="Portland, OR"
+          headerImage="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=300&fit=crop"
+        />
+        <EventAdminContact />
+      </div>
 
-      <EventAdminContact />
-
-      <EventActionButtons
-        activeButton={activeButton}
-        onCrowdClick={handleCrowdClick}
-        onAiMatchClick={handleAiMatchClick}
-      />
+      {/* Sticky Action Buttons */}
+      <div className={`sticky top-0 z-50 bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 transition-all duration-300 ${!isHeaderVisible ? 'shadow-lg' : ''}`}>
+        <EventActionButtons
+          activeButton={activeButton}
+          onCrowdClick={handleCrowdClick}
+          onAiMatchClick={handleAiMatchClick}
+        />
+      </div>
 
       {/* Profile Cards */}
       <div className="space-y-4 px-6">
