@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare, X, Smile, MapPin, XCircle } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, User, Calendar, Clock, Briefcase, MessageSquare, X, Smile, MapPin, XCircle, Circle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { format, addDays, startOfWeek, addWeeks, subWeeks } from 'date-fns';
+import { format, addDays, startOfWeek, addWeeks, subWeeks, isSameDay } from 'date-fns';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
 
@@ -23,6 +23,7 @@ interface MeetupEvent {
 const MeetupCalendar = () => {
   const navigate = useNavigate();
   const [currentWeek, setCurrentWeek] = useState(new Date());
+  const [selectedDay, setSelectedDay] = useState<Date>(new Date());
   const [selectedMeetup, setSelectedMeetup] = useState<MeetupEvent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showCancelBox, setShowCancelBox] = useState(false);
@@ -97,10 +98,16 @@ const MeetupCalendar = () => {
 
   const handlePreviousWeek = () => {
     setCurrentWeek(subWeeks(currentWeek, 1));
+    setSelectedDay(subWeeks(selectedDay, 1));
   };
 
   const handleNextWeek = () => {
     setCurrentWeek(addWeeks(currentWeek, 1));
+    setSelectedDay(addWeeks(selectedDay, 1));
+  };
+
+  const handleDaySelect = (day: Date) => {
+    setSelectedDay(day);
   };
 
   const handleProfileClick = (meetup: MeetupEvent) => {
@@ -145,10 +152,10 @@ const MeetupCalendar = () => {
           </h1>
         </div>
 
-        {/* Week Navigation */}
+        {/* Week Navigation and Day Selection */}
         <Card className="bg-gray-900 border-gray-800 mb-6">
           <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-4">
               <Button variant="ghost" onClick={handlePreviousWeek} className="text-gray-400 hover:text-white">
                 <ChevronLeft size={20} />
               </Button>
@@ -159,6 +166,33 @@ const MeetupCalendar = () => {
                 <ChevronRight size={20} />
               </Button>
             </div>
+            
+            {/* Circular Day Buttons */}
+            <div className="flex justify-center gap-6">
+              {threeDays.map((day, index) => (
+                <div key={index} className="flex flex-col items-center">
+                  <Button
+                    onClick={() => handleDaySelect(day)}
+                    variant="ghost"
+                    className={`w-16 h-16 rounded-full flex flex-col items-center justify-center p-2 ${
+                      isSameDay(day, selectedDay) 
+                        ? 'bg-purple-600 hover:bg-purple-700 text-white' 
+                        : 'bg-gray-800 hover:bg-gray-700 text-gray-300'
+                    }`}
+                  >
+                    <Circle size={40} className="absolute" />
+                    <div className="flex flex-col items-center relative z-10">
+                      <span className="text-xs font-medium">
+                        {format(day, 'EEE')}
+                      </span>
+                      <span className="text-lg font-bold">
+                        {format(day, 'd')}
+                      </span>
+                    </div>
+                  </Button>
+                </div>
+              ))}
+            </div>
           </CardHeader>
         </Card>
       </div>
@@ -168,55 +202,51 @@ const MeetupCalendar = () => {
         <Card className="bg-gray-900 border-gray-800">
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <div className="min-w-[600px]">
-                {/* Header Row - Days */}
-                <div className="grid grid-cols-4 border-b border-gray-800">
+              <div className="min-w-[400px]">
+                {/* Header Row */}
+                <div className="grid grid-cols-2 border-b border-gray-800">
                   <div className="p-3 border-r border-gray-800">
                     <span className="text-sm font-medium text-gray-400">Time</span>
                   </div>
-                  {threeDays.map((day, index) => (
-                    <div key={index} className="p-3 text-center border-r border-gray-800 last:border-r-0">
-                      <div className="text-sm font-medium text-white">
-                        {format(day, 'EEE')}
-                      </div>
-                      <div className="text-lg font-bold text-purple-400">
-                        {format(day, 'd')}
-                      </div>
+                  <div className="p-3 text-center">
+                    <div className="text-sm font-medium text-white">
+                      {format(selectedDay, 'EEEE')}
                     </div>
-                  ))}
+                    <div className="text-lg font-bold text-purple-400">
+                      {format(selectedDay, 'MMM d')}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Time Slots */}
-                {timeSlots.map((time) => (
-                  <div key={time} className="grid grid-cols-4 border-b border-gray-800 last:border-b-0">
-                    <div className="p-3 border-r border-gray-800 bg-gray-800/50">
-                      <span className="text-sm text-gray-400">{formatTimeAmPm(time)}</span>
+                {timeSlots.map((time) => {
+                  const meetup = getMeetupForSlot(selectedDay, time);
+                  return (
+                    <div key={time} className="grid grid-cols-2 border-b border-gray-800 last:border-b-0">
+                      <div className="p-3 border-r border-gray-800 bg-gray-800/50">
+                        <span className="text-sm text-gray-400">{formatTimeAmPm(time)}</span>
+                      </div>
+                      <div className="p-2 h-16 flex items-center justify-center">
+                        {meetup && (
+                          <div 
+                            className="flex flex-col items-center cursor-pointer hover:opacity-80 transition-opacity"
+                            onClick={() => handleProfileClick(meetup)}
+                          >
+                            <Avatar className="w-8 h-8 mb-1">
+                              <AvatarImage src={meetup.image} alt={meetup.name} />
+                              <AvatarFallback className="bg-gray-700 text-gray-300">
+                                <User size={12} />
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="text-xs text-white truncate max-w-full">
+                              {meetup.name}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    {threeDays.map((day, dayIndex) => {
-                      const meetup = getMeetupForSlot(day, time);
-                      return (
-                        <div key={dayIndex} className="p-2 border-r border-gray-800 last:border-r-0 h-16 flex items-center justify-center">
-                          {meetup && (
-                            <div 
-                              className="flex flex-col items-center cursor-pointer hover:opacity-80 transition-opacity"
-                              onClick={() => handleProfileClick(meetup)}
-                            >
-                              <Avatar className="w-8 h-8 mb-1">
-                                <AvatarImage src={meetup.image} alt={meetup.name} />
-                                <AvatarFallback className="bg-gray-700 text-gray-300">
-                                  <User size={12} />
-                                </AvatarFallback>
-                              </Avatar>
-                              <span className="text-xs text-white truncate max-w-full">
-                                {meetup.name}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </CardContent>
