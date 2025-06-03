@@ -1,7 +1,6 @@
 
 import { RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
 
 interface EventActionButtonsProps {
   activeButton: 'crowd' | 'ai-match';
@@ -10,22 +9,8 @@ interface EventActionButtonsProps {
 }
 
 const EventActionButtons = ({ activeButton, onCrowdClick, onAiMatchClick }: EventActionButtonsProps) => {
-  const navigate = useNavigate();
-
-  const handleNewsClick = () => {
-    navigate('/livenewsstream');
-  };
-
   return (
     <div className="space-y-4 mb-8 px-6">
-      {/* News and Event Info Button */}
-      <Button 
-        onClick={handleNewsClick}
-        className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg font-semibold transition-colors"
-      >
-        News and Event Info
-      </Button>
-
       {/* Crowd and AI Match Buttons */}
       <div className="flex gap-3">
         <Button 
