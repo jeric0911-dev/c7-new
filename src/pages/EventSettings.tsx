@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Upload, User, ArrowLeft, Camera, X, Heart, MessageCircle, Share2 } from 'lucide-react';
+import { Upload, User, ArrowLeft, Camera, X, FileVideo, FilePdf, Mic, MicOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
@@ -14,63 +14,57 @@ const EventSettings = () => {
   const { toast } = useToast();
   
   const [postContent, setPostContent] = useState('');
-  const [postImages, setPostImages] = useState<string[]>([]);
+  const [postFiles, setPostFiles] = useState<Array<{url: string, type: 'image' | 'video' | 'pdf', name: string}>>([]);
+  const [isRecording, setIsRecording] = useState(false);
 
-  // Sample news feed posts
-  const [newsFeedPosts] = useState([
-    {
-      id: 1,
-      content: "Welcome to Surge 2025! We're excited to have you join us for this year's event. Check out the schedule and don't miss our keynote speakers.",
-      timestamp: "2 hours ago",
-      likes: 24,
-      comments: 8,
-      shares: 3,
-      image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=200&fit=crop"
-    },
-    {
-      id: 2,
-      content: "Event Schedule Update: Please note that the networking session has been moved to the main hall. Coffee will be served starting at 9 AM.",
-      timestamp: "5 hours ago",
-      likes: 15,
-      comments: 3,
-      shares: 1
-    },
-    {
-      id: 3,
-      content: "Parking Information: Free parking is available in the west lot. Please display your event badge on your dashboard.",
-      timestamp: "1 day ago",
-      likes: 8,
-      comments: 2,
-      shares: 0
-    }
-  ]);
-
-  const handlePostImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>, fileType: 'image' | 'video' | 'pdf') => {
     const files = event.target.files;
     if (files) {
       Array.from(files).forEach(file => {
         const reader = new FileReader();
         reader.onload = e => {
-          setPostImages(prev => [...prev, e.target?.result as string]);
+          setPostFiles(prev => [...prev, {
+            url: e.target?.result as string,
+            type: fileType,
+            name: file.name
+          }]);
         };
         reader.readAsDataURL(file);
       });
     }
   };
 
-  const removePostImage = (index: number) => {
-    setPostImages(prev => prev.filter((_, i) => i !== index));
+  const removeFile = (index: number) => {
+    setPostFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleVoiceRecording = () => {
+    if (isRecording) {
+      // Stop recording logic would go here
+      setIsRecording(false);
+      toast({
+        title: "Recording Stopped",
+        description: "Voice recording has been processed.",
+      });
+    } else {
+      // Start recording logic would go here
+      setIsRecording(true);
+      toast({
+        title: "Recording Started",
+        description: "Speak now to convert to text.",
+      });
+    }
   };
 
   const handleCreatePost = () => {
-    if (postContent.trim() || postImages.length > 0) {
-      console.log('Creating post:', { content: postContent, images: postImages });
+    if (postContent.trim() || postFiles.length > 0) {
+      console.log('Creating post:', { content: postContent, files: postFiles });
       toast({
         title: "Post Created",
         description: "Your post has been added to the news feed!",
       });
       setPostContent('');
-      setPostImages([]);
+      setPostFiles([]);
     }
   };
 
@@ -78,7 +72,7 @@ const EventSettings = () => {
     e.preventDefault();
     console.log('Event settings:', {
       postContent,
-      postImages
+      postFiles
     });
     
     toast({
@@ -149,25 +143,39 @@ const EventSettings = () => {
                       <Textarea
                         value={postContent}
                         onChange={e => setPostContent(e.target.value)}
-                        placeholder="What's on your mind?"
+                        placeholder="Post news, updates, event details or even literary PDF's."
                         className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[60px] resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0"
                       />
                     </div>
                   </div>
 
-                  {/* Post Images Preview */}
-                  {postImages.length > 0 && (
+                  {/* Files Preview */}
+                  {postFiles.length > 0 && (
                     <div className="grid grid-cols-2 gap-2 mb-4">
-                      {postImages.map((image, index) => (
+                      {postFiles.map((file, index) => (
                         <div key={index} className="relative">
-                          <img
-                            src={image}
-                            alt={`Post image ${index + 1}`}
-                            className="w-full h-32 object-cover rounded-lg"
-                          />
+                          {file.type === 'image' && (
+                            <img
+                              src={file.url}
+                              alt={`Post image ${index + 1}`}
+                              className="w-full h-32 object-cover rounded-lg"
+                            />
+                          )}
+                          {file.type === 'video' && (
+                            <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center">
+                              <FileVideo size={32} className="text-gray-400" />
+                              <span className="text-xs text-gray-400 ml-2">{file.name}</span>
+                            </div>
+                          )}
+                          {file.type === 'pdf' && (
+                            <div className="w-full h-32 bg-red-900/20 rounded-lg flex items-center justify-center">
+                              <FilePdf size={32} className="text-red-400" />
+                              <span className="text-xs text-gray-400 ml-2">{file.name}</span>
+                            </div>
+                          )}
                           <button
                             type="button"
-                            onClick={() => removePostImage(index)}
+                            onClick={() => removeFile(index)}
                             className="absolute top-2 right-2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
                           >
                             <X size={16} />
@@ -180,11 +188,12 @@ const EventSettings = () => {
                   {/* Post Actions */}
                   <div className="flex items-center justify-between pt-3 border-t border-border">
                     <div className="flex items-center gap-4">
+                      {/* Photo Upload */}
                       <input
                         type="file"
                         accept="image/*"
                         multiple
-                        onChange={handlePostImageUpload}
+                        onChange={(e) => handleFileUpload(e, 'image')}
                         className="hidden"
                         id="post-images"
                       />
@@ -194,76 +203,61 @@ const EventSettings = () => {
                           <span className="text-sm font-medium">Photo</span>
                         </div>
                       </Label>
+
+                      {/* Video Upload */}
+                      <input
+                        type="file"
+                        accept="video/*"
+                        multiple
+                        onChange={(e) => handleFileUpload(e, 'video')}
+                        className="hidden"
+                        id="post-videos"
+                      />
+                      <Label htmlFor="post-videos" className="cursor-pointer">
+                        <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+                          <FileVideo size={20} />
+                          <span className="text-sm font-medium">Video</span>
+                        </div>
+                      </Label>
+
+                      {/* PDF Upload */}
+                      <input
+                        type="file"
+                        accept=".pdf"
+                        multiple
+                        onChange={(e) => handleFileUpload(e, 'pdf')}
+                        className="hidden"
+                        id="post-pdfs"
+                      />
+                      <Label htmlFor="post-pdfs" className="cursor-pointer">
+                        <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+                          <FilePdf size={20} />
+                          <span className="text-sm font-medium">PDF</span>
+                        </div>
+                      </Label>
+
+                      {/* Voice to Text */}
+                      <button
+                        type="button"
+                        onClick={handleVoiceRecording}
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
+                        <span className="text-sm font-medium">
+                          {isRecording ? 'Stop' : 'Voice'}
+                        </span>
+                      </button>
                     </div>
                     
                     <Button
                       type="button"
                       onClick={handleCreatePost}
-                      disabled={!postContent.trim() && postImages.length === 0}
+                      disabled={!postContent.trim() && postFiles.length === 0}
                       className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
                     >
                       Post
                     </Button>
                   </div>
-                </div>
-              </div>
-
-              {/* Live News Feed */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-foreground text-lg font-semibold">Live News Feed</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Your posted news and updates will appear here in real-time for all attendees to see.
-                  </p>
-                </div>
-
-                {/* News Feed Posts */}
-                <div className="space-y-4 max-h-96 overflow-y-auto">
-                  {newsFeedPosts.map((post) => (
-                    <div key={post.id} className="bg-secondary/10 border border-border rounded-lg p-4">
-                      {/* Post Header */}
-                      <div className="flex items-center gap-3 mb-3">
-                        <Avatar className="w-8 h-8">
-                          <AvatarImage src="" />
-                          <AvatarFallback className="bg-muted text-muted-foreground">
-                            <User size={12} />
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-foreground">Admin</p>
-                          <p className="text-xs text-muted-foreground">{post.timestamp}</p>
-                        </div>
-                      </div>
-
-                      {/* Post Content */}
-                      <p className="text-sm text-foreground mb-3">{post.content}</p>
-
-                      {/* Post Image */}
-                      {post.image && (
-                        <img 
-                          src={post.image} 
-                          alt="Post content"
-                          className="w-full h-32 object-cover rounded-lg mb-3"
-                        />
-                      )}
-
-                      {/* Post Actions */}
-                      <div className="flex items-center gap-4 pt-3 border-t border-border">
-                        <button className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs">
-                          <Heart size={14} />
-                          <span>{post.likes}</span>
-                        </button>
-                        <button className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs">
-                          <MessageCircle size={14} />
-                          <span>{post.comments}</span>
-                        </button>
-                        <button className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs">
-                          <Share2 size={14} />
-                          <span>{post.shares}</span>
-                        </button>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
 
