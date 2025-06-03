@@ -1,5 +1,7 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Camera } from 'lucide-react';
 import ContactCard from './ContactCard';
 
 interface Contact {
@@ -30,6 +32,10 @@ const ContactsGrid = ({
 }: ContactsGridProps) => {
   const hasContacts = Object.keys(groupedContacts).length > 0;
 
+  const handleCameraClick = (profession: string) => {
+    console.log('Camera clicked for profession:', profession);
+  };
+
   if (!hasContacts) {
     return (
       <Card className="bg-card border-border backdrop-blur-sm">
@@ -45,7 +51,18 @@ const ContactsGrid = ({
       {Object.entries(groupedContacts).map(([profession, contacts]) => (
         <Card key={profession} className="bg-card border-border backdrop-blur-sm mb-6">
           <CardHeader>
-            <CardTitle className="text-card-foreground text-lg">{profession}</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-card-foreground text-lg">{profession}</CardTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleCameraClick(profession)}
+                className="p-2 h-8 w-8 text-purple-400 hover:text-purple-300 hover:bg-purple-800/30"
+                title="Camera"
+              >
+                <Camera size={16} />
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
