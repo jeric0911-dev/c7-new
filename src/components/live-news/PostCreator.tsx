@@ -51,11 +51,11 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   };
 
   return (
-    <div className="bg-gradient-to-br from-purple-900/30 via-indigo-900/30 to-slate-900/30 backdrop-blur-sm rounded-lg border border-purple-500/20 shadow-xl mb-6 p-4">
+    <div className="bg-black border border-gray-600 rounded-lg shadow-xl mb-6 p-4">
       <div className="flex items-center gap-3 mb-4">
-        <Avatar className="w-10 h-10 border-2 border-purple-400/30">
+        <Avatar className="w-10 h-10 border-2 border-gray-500">
           <AvatarImage src="" />
-          <AvatarFallback className="bg-gradient-to-br from-purple-600 to-indigo-600 text-white">
+          <AvatarFallback className="bg-gray-700 text-white">
             <User size={16} />
           </AvatarFallback>
         </Avatar>
@@ -63,13 +63,13 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
           <Textarea
             value={postContent}
             onChange={e => setPostContent(e.target.value)}
-            placeholder="What's on your mind?"
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 pr-10 resize-none bg-purple-800/20 border border-purple-500/30 rounded-full px-4 py-3 text-white placeholder:text-purple-300"
+            placeholder="Post news, updates and even downloadable PDF's for our audience."
+            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 pr-10 resize-none bg-gray-800 border border-gray-600 rounded-full px-4 py-3 text-white placeholder:text-gray-400"
           />
           <button
             type="button"
             onClick={handleVoiceRecording}
-            className="absolute right-3 top-3 text-purple-300 hover:text-white transition-colors"
+            className="absolute right-3 top-3 text-gray-400 hover:text-white transition-colors"
           >
             {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
           </button>
@@ -85,23 +85,23 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
                 <img
                   src={file.url}
                   alt={`Post image ${index + 1}`}
-                  className="w-full h-32 object-cover rounded-lg border border-purple-500/30"
+                  className="w-full h-32 object-cover rounded-lg border border-gray-600"
                 />
               )}
               {file.type === 'video' && (
-                <div className="w-full h-32 bg-gradient-to-br from-purple-900/50 to-indigo-900/50 rounded-lg flex items-center justify-center border border-purple-500/30">
+                <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center border border-gray-600">
                   <div className="text-center">
-                    <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-1">
+                    <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center mx-auto mb-1">
                       <span className="text-white text-xs">▶</span>
                     </div>
-                    <span className="text-xs text-purple-200">{file.name}</span>
+                    <span className="text-xs text-gray-300">{file.name}</span>
                   </div>
                 </div>
               )}
               {file.type === 'pdf' && (
-                <div className="w-full h-32 bg-gradient-to-br from-red-900/30 to-purple-900/30 rounded-lg flex items-center justify-center border border-purple-500/30">
+                <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center border border-gray-600">
                   <FileText size={32} className="text-red-400" />
-                  <span className="text-xs text-purple-200 ml-2">{file.name}</span>
+                  <span className="text-xs text-gray-300 ml-2">{file.name}</span>
                 </div>
               )}
               <button
@@ -117,7 +117,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
       )}
 
       {/* Post Actions */}
-      <div className="flex items-center justify-between pt-3 border-t border-purple-500/20">
+      <div className="flex items-center justify-between pt-3 border-t border-gray-600">
         <div className="flex items-center gap-4">
           {/* Combined Photo/Video Upload */}
           <input
@@ -145,7 +145,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             id="post-media"
           />
           <label htmlFor="post-media" className="cursor-pointer">
-            <div className="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors px-3 py-2 rounded-lg hover:bg-purple-800/30">
+            <div className="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
               <Camera size={20} />
               <span className="text-sm font-medium">Photo/Video</span>
             </div>
@@ -176,7 +176,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             id="post-pdfs"
           />
           <label htmlFor="post-pdfs" className="cursor-pointer">
-            <div className="flex items-center gap-2 text-red-400 hover:text-red-300 transition-colors px-3 py-2 rounded-lg hover:bg-purple-800/30">
+            <div className="flex items-center gap-2 text-red-400 hover:text-red-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
               <FileText size={20} />
               <span className="text-sm font-medium">PDF</span>
             </div>
