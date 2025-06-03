@@ -5,6 +5,7 @@ import { Video, Plus } from 'lucide-react';
 import FooterNavigation from '@/components/FooterNavigation';
 import VideoPlayer from '@/components/life-updates/VideoPlayer';
 import VideoGrid from '@/components/life-updates/VideoGrid';
+import C7Bot from '@/components/life-updates/C7Bot';
 
 interface LifeUpdate {
   id: string;
@@ -107,6 +108,9 @@ const LifeUpdates = () => {
           onIndexChange={setCurrentVideoIndex}
         />
       )}
+
+      {/* C7 AI Bot */}
+      <C7Bot />
 
       <FooterNavigation />
 
