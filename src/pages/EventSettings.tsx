@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Upload, User, ArrowLeft, Camera, X, FileVideo, FilePdf, Mic, MicOff } from 'lucide-react';
+import { Upload, User, ArrowLeft, Camera, X, FileVideo, FileText, Mic, MicOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
@@ -169,7 +169,7 @@ const EventSettings = () => {
                           )}
                           {file.type === 'pdf' && (
                             <div className="w-full h-32 bg-red-900/20 rounded-lg flex items-center justify-center">
-                              <FilePdf size={32} className="text-red-400" />
+                              <FileText size={32} className="text-red-400" />
                               <span className="text-xs text-gray-400 ml-2">{file.name}</span>
                             </div>
                           )}
@@ -231,7 +231,7 @@ const EventSettings = () => {
                       />
                       <Label htmlFor="post-pdfs" className="cursor-pointer">
                         <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-                          <FilePdf size={20} />
+                          <FileText size={20} />
                           <span className="text-sm font-medium">PDF</span>
                         </div>
                       </Label>
