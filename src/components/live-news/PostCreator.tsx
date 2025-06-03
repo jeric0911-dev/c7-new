@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -117,7 +116,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
       )}
 
       {/* Post Actions */}
-      <div className="flex items-center justify-between pt-3 border-t border-gray-600">
+      <div className="flex items-center justify-between pt-3 border-t border-gray-600 bg-black rounded-b-lg -m-4 p-4">
         <div className="flex items-center gap-4">
           {/* Combined Photo/Video Upload */}
           <input
@@ -147,7 +146,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
           <label htmlFor="post-media" className="cursor-pointer">
             <div className="flex items-center gap-2 text-white hover:text-gray-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
               <Camera size={20} />
-              <span className="text-sm font-medium">Photo/Video</span>
+              <span className="text-sm font-medium text-white">Photo/Video</span>
             </div>
           </label>
 
@@ -178,7 +177,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
           <label htmlFor="post-pdfs" className="cursor-pointer">
             <div className="flex items-center gap-2 text-white hover:text-gray-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
               <FileText size={20} />
-              <span className="text-sm font-medium">PDF</span>
+              <span className="text-sm font-medium text-white">PDF</span>
             </div>
           </label>
         </div>
@@ -187,7 +186,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
           type="button"
           onClick={handleSubmit}
           disabled={!postContent.trim() && postFiles.length === 0}
-          className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-6 border-0"
+          className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white px-6 border-0 font-medium"
         >
           Post
         </Button>
