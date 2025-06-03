@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +8,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import C7LinkLogo from '@/components/C7LinkLogo';
-
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
@@ -54,28 +52,24 @@ const Login = () => {
       description: "Google sign in feature coming soon!"
     });
   };
-
   const handleXLogin = () => {
     toast({
       title: "X Sign In",
       description: "X sign in feature coming soon!"
     });
   };
-
   const handleTruthSocialLogin = () => {
     toast({
       title: "Truth Social Sign In",
       description: "Truth Social sign in feature coming soon!"
     });
   };
-
   const handleForgotPassword = () => {
     toast({
       title: "Password Reset",
       description: "Password reset link will be sent to your email."
     });
   };
-
   return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
@@ -91,14 +85,14 @@ const Login = () => {
 
         <Card className="border-purple-400/30 backdrop-blur-sm bg-zinc-950">
           <CardHeader className="text-center bg-zinc-950">
-            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+            <CardTitle className="bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text font-normal text-xl text-zinc-50">
               {isSignUp ? 'Create an Account' : 'Sign In'}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6 bg-zinc-950">
             {/* Social Login Buttons */}
             <div className="space-y-3 bg-gray-950">
-              <Button variant="outline" onClick={handleGoogleLogin} className="w-full bg-secondary border-purple-400 hover:bg-accent font-bold text-stone-50">
+              <Button variant="outline" onClick={handleGoogleLogin} className="w-full border-purple-400 font-bold text-stone-50 bg-zinc-950 hover:bg-zinc-800">
                 <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
                   <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -110,7 +104,7 @@ const Login = () => {
 
               <Button variant="outline" onClick={handleXLogin} className="w-full bg-secondary border-purple-400 hover:bg-accent font-bold text-zinc-50">
                 <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
                 Continue with X
               </Button>
@@ -185,5 +179,4 @@ const Login = () => {
       </div>
     </div>;
 };
-
 export default Login;
