@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Upload, User, ArrowLeft, FileText, Plus, X } from 'lucide-react';
+import { Upload, User, ArrowLeft, FileText, Plus, X, Heart, MessageCircle, Share2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
@@ -15,6 +15,35 @@ const EventSettings = () => {
   
   const [eventDetails, setEventDetails] = useState<Array<{ description: string; images: string[] }>>([
     { description: '', images: [] }
+  ]);
+
+  // Sample news feed posts
+  const [newsFeedPosts] = useState([
+    {
+      id: 1,
+      content: "Welcome to Surge 2025! We're excited to have you join us for this year's event. Check out the schedule and don't miss our keynote speakers.",
+      timestamp: "2 hours ago",
+      likes: 24,
+      comments: 8,
+      shares: 3,
+      image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=200&fit=crop"
+    },
+    {
+      id: 2,
+      content: "Event Schedule Update: Please note that the networking session has been moved to the main hall. Coffee will be served starting at 9 AM.",
+      timestamp: "5 hours ago",
+      likes: 15,
+      comments: 3,
+      shares: 1
+    },
+    {
+      id: 3,
+      content: "Parking Information: Free parking is available in the west lot. Please display your event badge on your dashboard.",
+      timestamp: "1 day ago",
+      likes: 8,
+      comments: 2,
+      shares: 0
+    }
   ]);
 
   const handleDetailImageUpload = (event: React.ChangeEvent<HTMLInputElement>, detailIndex: number) => {
@@ -81,7 +110,7 @@ const EventSettings = () => {
           </Button>
           <div className="relative">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-              Event Settings
+              Live Event News Feed
             </h1>
             <p className="text-gray-400 text-sm">
               Configure your event settings and details
@@ -105,10 +134,69 @@ const EventSettings = () => {
                   <Avatar className="w-10 h-10">
                     <AvatarImage src="" />
                     <AvatarFallback className="bg-muted text-muted-foreground">
-                      <User size={20} />
+                      <User size={12} />
                     </AvatarFallback>
                   </Avatar>
                   <span className="text-foreground font-medium">Admin</span>
+                </div>
+              </div>
+
+              {/* Live News Feed */}
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-foreground text-lg font-semibold">Live News Feed</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Your posted news and updates will appear here in real-time for all attendees to see.
+                  </p>
+                </div>
+
+                {/* News Feed Posts */}
+                <div className="space-y-4 max-h-96 overflow-y-auto">
+                  {newsFeedPosts.map((post) => (
+                    <div key={post.id} className="bg-secondary/10 border border-border rounded-lg p-4">
+                      {/* Post Header */}
+                      <div className="flex items-center gap-3 mb-3">
+                        <Avatar className="w-8 h-8">
+                          <AvatarImage src="" />
+                          <AvatarFallback className="bg-muted text-muted-foreground">
+                            <User size={12} />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-foreground">Admin</p>
+                          <p className="text-xs text-muted-foreground">{post.timestamp}</p>
+                        </div>
+                      </div>
+
+                      {/* Post Content */}
+                      <p className="text-sm text-foreground mb-3">{post.content}</p>
+
+                      {/* Post Image */}
+                      {post.image && (
+                        <img 
+                          src={post.image} 
+                          alt="Post content"
+                          className="w-full h-32 object-cover rounded-lg mb-3"
+                        />
+                      )}
+
+                      {/* Post Actions */}
+                      <div className="flex items-center gap-4 pt-3 border-t border-border">
+                        <button className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs">
+                          <Heart size={14} />
+                          <span>{post.likes}</span>
+                        </button>
+                        <button className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs">
+                          <MessageCircle size={14} />
+                          <span>{post.comments}</span>
+                        </button>
+                        <button className="flex items-center gap-1 text-muted-foreground hover:text-foreground text-xs">
+                          <Share2 size={14} />
+                          <span>{post.shares}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -117,10 +205,10 @@ const EventSettings = () => {
                 <div className="space-y-2">
                   <Label className="text-foreground flex items-center gap-2">
                     <FileText size={16} />
-                    Event Details
+                    Post Live News
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Details and images uploaded will appear in the Event News feed for all attendees to see.
+                    No one else can post to your event news feed except Admin.
                   </p>
                 </div>
 
