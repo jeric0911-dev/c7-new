@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -106,13 +105,7 @@ const EventSettings = () => {
       {/* Main Content */}
       <div className="px-6 pb-6">
         <Card className="bg-card border-border backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="text-card-foreground text-center">Live News Feed</CardTitle>
-            <p className="text-sm text-muted-foreground text-center">
-              No one else can post to your event news feed except Admin.
-            </p>
-          </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <form onSubmit={handleCreateEvent} className="space-y-6">
               {/* Admin Profile Display */}
               <div className="space-y-2">
@@ -186,7 +179,7 @@ const EventSettings = () => {
                   )}
 
                   {/* Post Actions */}
-                  <div className="flex items-center justify-between pt-3 border-t border-border">
+                  <div className="space-y-3 pt-3 border-t border-border">
                     <div className="flex items-center gap-4">
                       {/* Photo Upload */}
                       <input
@@ -253,7 +246,7 @@ const EventSettings = () => {
                       type="button"
                       onClick={handleCreatePost}
                       disabled={!postContent.trim() && postFiles.length === 0}
-                      className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
                     >
                       Post
                     </Button>
