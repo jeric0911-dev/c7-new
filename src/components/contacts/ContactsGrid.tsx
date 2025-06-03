@@ -1,7 +1,7 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Camera } from 'lucide-react';
+import { Play } from 'lucide-react';
 import ContactCard from './ContactCard';
 
 interface Contact {
@@ -32,8 +32,8 @@ const ContactsGrid = ({
 }: ContactsGridProps) => {
   const hasContacts = Object.keys(groupedContacts).length > 0;
 
-  const handleCameraClick = (profession: string) => {
-    console.log('Camera clicked for profession:', profession);
+  const handleVideoClick = (profession: string) => {
+    console.log('Video player clicked for profession:', profession);
   };
 
   if (!hasContacts) {
@@ -56,11 +56,11 @@ const ContactsGrid = ({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => handleCameraClick(profession)}
-                className="p-2 h-8 w-8 text-purple-400 hover:text-purple-300 hover:bg-purple-800/30"
-                title="Camera"
+                onClick={() => handleVideoClick(profession)}
+                className="p-2 h-10 w-10 rounded-full text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400"
+                title="Play video"
               >
-                <Camera size={16} />
+                <Play size={16} fill="currentColor" />
               </Button>
             </div>
           </CardHeader>
