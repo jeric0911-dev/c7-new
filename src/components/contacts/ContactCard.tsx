@@ -1,4 +1,3 @@
-
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { User, Eye, MessageCircle, Calendar, Heart } from 'lucide-react';
@@ -53,11 +52,11 @@ const ContactCard = ({
             variant="ghost"
             size="sm"
             onClick={() => onRemoveFromContacts(contact)}
-            className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 p-2"
+            className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 p-3"
             title="Remove from contacts"
           >
             <Heart 
-              size={31} 
+              size={40} 
               fill="currentColor"
             />
           </Button>
@@ -65,28 +64,28 @@ const ContactCard = ({
             variant="ghost"
             size="sm"
             onClick={() => onDirectMessage(contact)}
-            className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 border border-purple-400 p-2 font-bold"
+            className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 border border-purple-400 p-3 font-bold"
             title="Send direct message"
           >
-            <MessageCircle size={31} />
+            <MessageCircle size={40} />
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onMeetupRequest(contact)}
-            className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 border border-purple-400 p-2 font-bold"
+            className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 border border-purple-400 p-3 font-bold"
             title="Request meetup"
           >
-            <Calendar size={31} />
+            <Calendar size={40} />
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onViewProfile(contact)}
-            className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 border border-purple-400 p-2"
+            className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 border border-purple-400 p-3"
             title="View profile"
           >
-            <Eye size={31} />
+            <Eye size={40} />
           </Button>
         </div>
       )}
