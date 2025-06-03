@@ -1,6 +1,7 @@
+
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, Eye, MessageCircle, Calendar, Heart } from 'lucide-react';
+import { User, Eye, MessageCircle, Calendar, Heart, Play } from 'lucide-react';
 
 interface Contact {
   id: string;
@@ -29,7 +30,7 @@ const ContactCard = ({
   onRemoveFromContacts
 }: ContactCardProps) => {
   return (
-    <div className="flex flex-col gap-3 p-3 bg-secondary/20 rounded-lg border border-border hover:bg-secondary/30 transition-colors">
+    <div className="flex flex-col gap-3 p-3 bg-secondary/20 rounded-lg border border-purple-500/30 hover:bg-secondary/30 transition-colors">
       <div className="flex items-center gap-3">
         <Avatar className="w-12 h-12">
           <AvatarImage src={contact.image} alt={contact.name} />
@@ -39,7 +40,17 @@ const ContactCard = ({
         </Avatar>
         <div className="flex-1 min-w-0">
           <h3 className="text-foreground font-medium truncate">{contact.name}</h3>
-          <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
+          <div className="flex items-center gap-2">
+            <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="p-1 h-6 w-6 text-purple-400 hover:text-purple-300 hover:bg-purple-800/30"
+              title="Play video"
+            >
+              <Play size={12} fill="currentColor" />
+            </Button>
+          </div>
           {contact.eventTitle && (
             <p className="text-purple-400 text-xs truncate">{contact.eventTitle}</p>
           )}

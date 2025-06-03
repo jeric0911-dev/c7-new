@@ -1,4 +1,5 @@
 
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Users } from 'lucide-react';
@@ -32,10 +33,19 @@ const ContactsHeader = ({
       </div>
 
       {/* Master Mission Button */}
-      <Button onClick={onToggleMissions} variant={showMissions ? "default" : "outline"} className="mb-6 w-full sm:w-auto text-lg">
+      <Button 
+        onClick={onToggleMissions} 
+        variant={showMissions ? "default" : "outline"} 
+        className={`mb-6 w-full sm:w-auto text-lg transition-all duration-200 hover:scale-105 ${
+          showMissions 
+            ? 'bg-purple-600 hover:bg-purple-700 text-white' 
+            : 'border-purple-500 text-purple-400 hover:bg-purple-600 hover:text-white'
+        }`}
+      >
         <Users size={16} className="mr-2" />
         {showMissions ? 'Hide Mission Statements' : 'Show Mission Statements'}
       </Button>
     </div>;
 };
 export default ContactsHeader;
+
