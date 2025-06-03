@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,9 +21,42 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   const [postContent, setPostContent] = useState('');
   const [postFiles, setPostFiles] = useState<PostFile[]>([]);
   const [isRecording, setIsRecording] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const removeFile = (index: number) => {
     setPostFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setPostContent(e.target.value);
+    if (!hasInteracted) {
+      setHasInteracted(true);
+    }
+  };
+
+  const handleTextFocus = () => {
+    if (!hasInteracted) {
+      setHasInteracted(true);
+    }
+  };
+
+  const handleFileUpload = (files: FileList | null, fileType: 'image' | 'video' | 'pdf') => {
+    if (files) {
+      if (!hasInteracted) {
+        setHasInteracted(true);
+      }
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = event => {
+          setPostFiles(prev => [...prev, {
+            url: event.target?.result as string,
+            type: fileType,
+            name: file.name
+          }]);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
   };
 
   const handleVoiceRecording = () => {
@@ -46,8 +80,11 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
       onCreatePost(postContent, postFiles);
       setPostContent('');
       setPostFiles([]);
+      setHasInteracted(false);
     }
   };
+
+  const isButtonActive = hasInteracted && (postContent.trim() || postFiles.length > 0);
 
   return (
     <div className="bg-black border border-gray-600 rounded-lg shadow-xl mb-6 p-4">
@@ -61,7 +98,8 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
         <div className="flex-1">
           <Textarea
             value={postContent}
-            onChange={e => setPostContent(e.target.value)}
+            onChange={handleTextChange}
+            onFocus={handleTextFocus}
             placeholder="Create an event post"
             className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-gray-900 border border-gray-600 rounded-full px-4 py-3 text-white placeholder:text-white text-center text-lg placeholder:text-center"
           />
@@ -123,23 +161,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             type="file"
             accept="image/*,video/*"
             multiple
-            onChange={(e) => {
-              const files = e.target.files;
-              if (files) {
-                Array.from(files).forEach(file => {
-                  const fileType = file.type.startsWith('image/') ? 'image' : 'video';
-                  const reader = new FileReader();
-                  reader.onload = event => {
-                    setPostFiles(prev => [...prev, {
-                      url: event.target?.result as string,
-                      type: fileType,
-                      name: file.name
-                    }]);
-                  };
-                  reader.readAsDataURL(file);
-                });
-              }
-            }}
+            onChange={(e) => handleFileUpload(e.target.files, e.target.files?.[0]?.type.startsWith('image/') ? 'image' : 'video')}
             className="hidden"
             id="post-media"
           />
@@ -155,22 +177,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             type="file"
             accept=".pdf"
             multiple
-            onChange={(e) => {
-              const files = e.target.files;
-              if (files) {
-                Array.from(files).forEach(file => {
-                  const reader = new FileReader();
-                  reader.onload = event => {
-                    setPostFiles(prev => [...prev, {
-                      url: event.target?.result as string,
-                      type: 'pdf',
-                      name: file.name
-                    }]);
-                  };
-                  reader.readAsDataURL(file);
-                });
-              }
-            }}
+            onChange={(e) => handleFileUpload(e.target.files, 'pdf')}
             className="hidden"
             id="post-pdfs"
           />
@@ -185,8 +192,12 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
         <Button
           type="button"
           onClick={handleSubmit}
-          disabled={!postContent.trim() && postFiles.length === 0}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg border border-blue-500 shadow-lg hover:shadow-xl transition-all duration-200 font-medium disabled:bg-gray-600 disabled:border-gray-500 disabled:shadow-none"
+          disabled={!isButtonActive}
+          className={`px-6 py-2 rounded-lg font-medium transition-all duration-300 ${
+            isButtonActive 
+              ? 'bg-blue-600 hover:bg-blue-700 text-white border border-blue-500 shadow-lg hover:shadow-xl transform hover:scale-105' 
+              : 'bg-gray-700 text-gray-400 border border-gray-600 shadow-none cursor-not-allowed'
+          }`}
         >
           Post
         </Button>
