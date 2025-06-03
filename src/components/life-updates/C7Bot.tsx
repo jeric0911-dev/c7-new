@@ -1,208 +1,33 @@
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff } from 'lucide-react';
+import { Mic } from 'lucide-react';
+import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
+import { useSpeechSynthesis } from '@/hooks/useSpeechSynthesis';
+import { useC7Commands } from '@/hooks/useC7Commands';
 
 interface C7BotProps {
   onVideoAction?: (action: string, data?: any) => void;
 }
 
 const C7Bot = ({ onVideoAction }: C7BotProps) => {
-  const [isListening, setIsListening] = useState(false);
   const [isAwake, setIsAwake] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [lastCommand, setLastCommand] = useState<string>('');
-  const recognitionRef = useRef<any>(null);
 
-  useEffect(() => {
-    startListeningForTrigger();
-    
-    return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
-    };
-  }, []);
-
-  const startListeningForTrigger = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    
-    if (!SpeechRecognition) {
-      console.warn('Speech recognition is not supported in your browser');
-      return;
-    }
-
-    const recognition = new SpeechRecognition();
-    
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'en-US';
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      console.log('C7 is listening for trigger phrase...');
-    };
-
-    recognition.onresult = (event: any) => {
-      let transcript = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript.toLowerCase();
-      }
-      
-      console.log('Heard:', transcript);
-      
-      if (transcript.includes('c7') || transcript.includes('c 7') || transcript.includes('see seven')) {
-        activateC7();
-      }
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error('Speech recognition error:', event.error);
-      setIsListening(false);
-      setTimeout(() => {
-        startListeningForTrigger();
-      }, 1000);
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-      if (!isActive) {
-        setTimeout(() => {
-          startListeningForTrigger();
-        }, 500);
-      }
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-  };
+  const { speakText } = useSpeechSynthesis();
 
   const activateC7 = () => {
     console.log('C7 activated!');
     setIsAwake(true);
     setIsActive(true);
     
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-    }
-    
+    stopListening();
     speakText("Hello, this is C7. How can I help you today?");
     
     setTimeout(() => {
       startCommandListening();
     }, 3000);
-  };
-
-  const speakText = (text: string) => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.9;
-      utterance.pitch = 1.1;
-      utterance.volume = 0.8;
-      
-      const voices = speechSynthesis.getVoices();
-      const roboticVoice = voices.find(voice => 
-        voice.name.includes('Google') || 
-        voice.name.includes('Microsoft') ||
-        voice.name.includes('Daniel') ||
-        voice.name.includes('Alex')
-      );
-      
-      if (roboticVoice) {
-        utterance.voice = roboticVoice;
-      }
-      
-      speechSynthesis.speak(utterance);
-    }
-  };
-
-  const processVideoCommand = (command: string) => {
-    setLastCommand(command);
-    
-    if (command.includes('play all')) {
-      speakText("Playing all life updates");
-      onVideoAction?.('playAll');
-    } else if (command.includes('play my life updates') || command.includes('play my videos') || command.includes('play my updates')) {
-      speakText("Playing your life updates");
-      onVideoAction?.('playMyUpdates');
-    } else if (command.includes('play') && !command.includes('all')) {
-      speakText("Playing video");
-      onVideoAction?.('play');
-    } else if (command.includes('pause')) {
-      speakText("Pausing video");
-      onVideoAction?.('pause');
-    } else if (command.includes('stop')) {
-      speakText("Stopping video");
-      onVideoAction?.('stop');
-    } else if (command.includes('delete')) {
-      speakText("Deleting video");
-      onVideoAction?.('delete');
-    } else if (command.includes('report')) {
-      speakText("Reporting content");
-      onVideoAction?.('report');
-    } else if (command.includes('comment')) {
-      speakText("Opening comments");
-      onVideoAction?.('comment');
-    } else if (command.includes('send emoji')) {
-      speakText("Sending emoji");
-      onVideoAction?.('sendEmoji');
-    } else if (command.includes('send a gift') || command.includes('send gift')) {
-      speakText("Sending a gift");
-      onVideoAction?.('sendGift');
-    } else if (command.includes('request a meet up') || command.includes('request meetup')) {
-      speakText("Requesting a meetup");
-      onVideoAction?.('requestMeetup');
-    } else if (command.includes('add to family contacts') || command.includes('add to family')) {
-      speakText("Adding to family contacts");
-      onVideoAction?.('addToFamily');
-    }
-  };
-
-  const startCommandListening = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    
-    if (!SpeechRecognition) return;
-
-    const recognition = new SpeechRecognition();
-    
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'en-US';
-
-    recognition.onresult = (event: any) => {
-      let transcript = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript.toLowerCase();
-      }
-      
-      console.log('Command heard:', transcript);
-      
-      if (transcript.includes('sleep') || transcript.includes('goodbye') || transcript.includes('stop listening')) {
-        deactivateC7();
-      } else if (transcript.includes('hello') || transcript.includes('hi')) {
-        speakText("Hello! I'm here to help you with your life updates.");
-      } else if (transcript.includes('help')) {
-        speakText("I can help you play videos, pause, stop, comment, send gifts, request meetups, and more. Just tell me what you'd like to do.");
-      } else {
-        // Process video commands
-        processVideoCommand(transcript);
-      }
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error('Command recognition error:', event.error);
-    };
-
-    recognition.onend = () => {
-      if (isActive) {
-        setTimeout(() => {
-          startCommandListening();
-        }, 500);
-      }
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
   };
 
   const deactivateC7 = () => {
@@ -212,15 +37,38 @@ const C7Bot = ({ onVideoAction }: C7BotProps) => {
     setLastCommand('');
     
     speakText("Goodbye! Say C7 to wake me up again.");
-    
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-    }
+    stopListening();
     
     setTimeout(() => {
       startListeningForTrigger();
     }, 2000);
   };
+
+  const { handleCommand } = useC7Commands({ onVideoAction, onDeactivate: deactivateC7 });
+
+  const handleCommandWithHistory = (command: string) => {
+    setLastCommand(command);
+    handleCommand(command);
+  };
+
+  const {
+    isListening,
+    startListeningForTrigger,
+    startCommandListening,
+    stopListening
+  } = useSpeechRecognition({
+    onTriggerDetected: activateC7,
+    onCommandDetected: handleCommandWithHistory,
+    isActive
+  });
+
+  useEffect(() => {
+    startListeningForTrigger();
+    
+    return () => {
+      stopListening();
+    };
+  }, [startListeningForTrigger, stopListening]);
 
   const handleManualActivation = () => {
     if (!isActive) {
