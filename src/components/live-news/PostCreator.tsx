@@ -91,13 +91,13 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             <User size={16} />
           </AvatarFallback>
         </Avatar>
-        <div className="flex-1">
+        <div className="flex-1 max-w-md mx-auto">
           <Textarea
             value={postContent}
             onChange={handleTextChange}
             onFocus={handleTextFocus}
             placeholder="Create an event post"
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-gray-900 border border-gray-600 rounded-full px-4 py-3 text-white placeholder:text-white text-center text-lg placeholder:text-center"
+            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-gray-900 border border-gray-600 rounded-full px-4 py-2 text-white placeholder:text-white text-center text-sm placeholder:text-center min-h-[40px] max-h-[40px]"
           />
         </div>
         <button
