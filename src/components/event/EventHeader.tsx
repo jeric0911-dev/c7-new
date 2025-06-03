@@ -80,22 +80,6 @@ const EventHeader = ({
             <p>{location}</p>
             <p>Starts: June 10th at 5pm</p>
           </div>
-          
-          {/* Admin Contact Section - moved under title */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Avatar className="w-12 h-12">
-                <AvatarImage src="" />
-                <AvatarFallback className="bg-muted text-muted-foreground">
-                  A
-                </AvatarFallback>
-              </Avatar>
-              <span className="text-white font-medium">Admin</span>
-            </div>
-            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
-              <MessageSquare size={20} />
-            </Button>
-          </div>
         </div>
         
         {/* News Button - Centered */}
