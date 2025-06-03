@@ -59,21 +59,21 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             <User size={16} />
           </AvatarFallback>
         </Avatar>
-        <div className="flex-1 relative">
+        <div className="flex-1">
           <Textarea
             value={postContent}
             onChange={e => setPostContent(e.target.value)}
-            placeholder="Post news, updates and even downloadable PDF's for our audience."
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 pr-10 resize-none bg-gray-800 border border-gray-600 rounded-full px-4 py-3 text-white placeholder:text-gray-400"
+            placeholder="Create an event post"
+            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-gray-800 border border-gray-600 rounded-full px-4 py-3 text-white placeholder:text-gray-400"
           />
-          <button
-            type="button"
-            onClick={handleVoiceRecording}
-            className="absolute right-3 top-3 text-gray-400 hover:text-white transition-colors"
-          >
-            {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={handleVoiceRecording}
+          className="text-gray-400 hover:text-white transition-colors p-2"
+        >
+          {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
+        </button>
       </div>
 
       {/* Files Preview */}
@@ -145,7 +145,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             id="post-media"
           />
           <label htmlFor="post-media" className="cursor-pointer">
-            <div className="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
+            <div className="flex items-center gap-2 text-white hover:text-gray-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
               <Camera size={20} />
               <span className="text-sm font-medium">Photo/Video</span>
             </div>
@@ -176,7 +176,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             id="post-pdfs"
           />
           <label htmlFor="post-pdfs" className="cursor-pointer">
-            <div className="flex items-center gap-2 text-red-400 hover:text-red-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
+            <div className="flex items-center gap-2 text-white hover:text-gray-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
               <FileText size={20} />
               <span className="text-sm font-medium">PDF</span>
             </div>
