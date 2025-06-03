@@ -1,5 +1,5 @@
 
-import { Newspaper, MessageSquare } from 'lucide-react';
+import { Newspaper, MessageSquare, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useNavigate } from 'react-router-dom';
@@ -30,29 +30,34 @@ const EventHeader = ({
 
       {/* Content */}
       <div className="px-6 py-6 bg-zinc-950">
-        {/* Event Title */}
+        {/* Event Title with 3 dots */}
         <div className="mb-6">
-          <h1 className="text-xl font-medium mb-2 text-white">{title}</h1>
+          <div className="flex items-center justify-between mb-2">
+            <h1 className="text-xl font-medium text-white">{title}</h1>
+            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
+              <MoreHorizontal size={20} />
+            </Button>
+          </div>
           <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
             <p>{location}</p>
             <p>Starts: June 10th at 5pm</p>
           </div>
-        </div>
-
-        {/* Admin Contact Section */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <Avatar className="w-12 h-12">
-              <AvatarImage src="" />
-              <AvatarFallback className="bg-muted text-muted-foreground">
-                A
-              </AvatarFallback>
-            </Avatar>
-            <span className="text-white font-medium">Admin</span>
+          
+          {/* Admin Contact Section - moved under title */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Avatar className="w-12 h-12">
+                <AvatarImage src="" />
+                <AvatarFallback className="bg-muted text-muted-foreground">
+                  A
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-white font-medium">Admin</span>
+            </div>
+            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
+              <MessageSquare size={20} />
+            </Button>
           </div>
-          <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
-            <MessageSquare size={20} />
-          </Button>
         </div>
         
         {/* News Button - Centered */}
