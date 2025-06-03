@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { User, Camera, FileVideo, FileText, Mic, MicOff, X } from 'lucide-react';
+import { User, Camera, FileText, Mic, MicOff, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface PostFile {
@@ -79,13 +79,20 @@ const EventPostCreator = () => {
               <User size={16} />
             </AvatarFallback>
           </Avatar>
-          <div className="flex-1">
+          <div className="flex-1 relative">
             <Textarea
               value={postContent}
               onChange={e => setPostContent(e.target.value)}
               placeholder="Post news, updates, event details or even literary PDF's."
-              className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[60px] resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0"
+              className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[60px] resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 pr-10"
             />
+            <button
+              type="button"
+              onClick={handleVoiceRecording}
+              className="absolute right-2 top-2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
+            </button>
           </div>
         </div>
 
@@ -128,35 +135,34 @@ const EventPostCreator = () => {
         {/* Post Actions */}
         <div className="space-y-3 pt-3 border-t border-border">
           <div className="flex items-center gap-4">
-            {/* Photo Upload */}
+            {/* Combined Photo/Video Upload */}
             <input
               type="file"
-              accept="image/*"
+              accept="image/*,video/*"
               multiple
-              onChange={(e) => handleFileUpload(e, 'image')}
+              onChange={(e) => {
+                const files = e.target.files;
+                if (files) {
+                  Array.from(files).forEach(file => {
+                    const fileType = file.type.startsWith('image/') ? 'image' : 'video';
+                    const reader = new FileReader();
+                    reader.onload = event => {
+                      setPostFiles(prev => [...prev, {
+                        url: event.target?.result as string,
+                        type: fileType,
+                        name: file.name
+                      }]);
+                    };
+                    reader.readAsDataURL(file);
+                  });
+                }
+              }}
               className="hidden"
-              id="post-images"
+              id="post-media"
             />
-            <Label htmlFor="post-images" className="cursor-pointer">
+            <Label htmlFor="post-media" className="cursor-pointer">
               <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
                 <Camera size={20} />
-                <span className="text-sm font-medium">Photo</span>
-              </div>
-            </Label>
-
-            {/* Video Upload */}
-            <input
-              type="file"
-              accept="video/*"
-              multiple
-              onChange={(e) => handleFileUpload(e, 'video')}
-              className="hidden"
-              id="post-videos"
-            />
-            <Label htmlFor="post-videos" className="cursor-pointer">
-              <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-                <FileVideo size={20} />
-                <span className="text-sm font-medium">Video</span>
               </div>
             </Label>
 
@@ -175,18 +181,6 @@ const EventPostCreator = () => {
                 <span className="text-sm font-medium">PDF</span>
               </div>
             </Label>
-
-            {/* Voice to Text */}
-            <button
-              type="button"
-              onClick={handleVoiceRecording}
-              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
-              <span className="text-sm font-medium">
-                {isRecording ? 'Stop' : 'Voice'}
-              </span>
-            </button>
           </div>
           
           <Button
