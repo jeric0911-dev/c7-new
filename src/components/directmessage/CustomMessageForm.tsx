@@ -1,0 +1,89 @@
+
+import { useState } from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Send } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import VoiceRecording from './VoiceRecording';
+
+interface CustomMessageFormProps {
+  contactName: string;
+  savedMessage: string;
+  onSavedMessageUpdate: (message: string) => void;
+}
+
+const CustomMessageForm = ({ contactName, savedMessage, onSavedMessageUpdate }: CustomMessageFormProps) => {
+  const [customMessage, setCustomMessage] = useState('');
+  const [saveCustomMessage, setSaveCustomMessage] = useState(false);
+  const { toast } = useToast();
+
+  const handleCustomMessage = () => {
+    if (!customMessage.trim()) return;
+    
+    // Save the custom message if checkbox is checked
+    if (saveCustomMessage && customMessage.trim()) {
+      onSavedMessageUpdate(customMessage);
+      console.log('Saved custom message:', customMessage);
+      toast({
+        title: "Message Saved",
+        description: "Your custom message has been saved for quick access.",
+      });
+    }
+    
+    console.log('Sending custom message:', customMessage, 'to:', contactName);
+    setCustomMessage('');
+    setSaveCustomMessage(false);
+    // TODO: Implement message sending functionality
+  };
+
+  return (
+    <Card className="bg-card border-border backdrop-blur-sm">
+      <CardHeader>
+        <CardTitle className="text-card-foreground text-lg">Custom Message</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="relative">
+          <Textarea
+            placeholder="Write your message here or use voice..."
+            value={customMessage}
+            onChange={(e) => setCustomMessage(e.target.value)}
+            className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none pr-20"
+            rows={4}
+          />
+          <VoiceRecording onTranscriptUpdate={setCustomMessage} />
+        </div>
+        
+        {/* Save Custom Message Checkbox */}
+        <div className="flex items-center space-x-2">
+          <Checkbox
+            id="save-message"
+            checked={saveCustomMessage}
+            onCheckedChange={(checked) => setSaveCustomMessage(checked as boolean)}
+            className="data-[state=checked]:bg-purple-600 data-[state=checked]:border-purple-600"
+          />
+          <label
+            htmlFor="save-message"
+            className="text-sm font-medium text-foreground cursor-pointer"
+          >
+            Save this custom message for quick access
+          </label>
+        </div>
+        
+        <div className="flex justify-end">
+          <Button
+            onClick={handleCustomMessage}
+            disabled={!customMessage.trim()}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 w-full sm:w-auto"
+          >
+            <Send size={16} className="mr-2" />
+            Send Message
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default CustomMessageForm;
