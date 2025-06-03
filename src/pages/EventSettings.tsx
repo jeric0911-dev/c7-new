@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Upload, User, ArrowLeft, FileText, Plus, X, Heart, MessageCircle, Share2 } from 'lucide-react';
+import { Upload, User, ArrowLeft, Camera, X, Heart, MessageCircle, Share2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
@@ -13,9 +13,8 @@ const EventSettings = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   
-  const [eventDetails, setEventDetails] = useState<Array<{ description: string; images: string[] }>>([
-    { description: '', images: [] }
-  ]);
+  const [postContent, setPostContent] = useState('');
+  const [postImages, setPostImages] = useState<string[]>([]);
 
   // Sample news feed posts
   const [newsFeedPosts] = useState([
@@ -46,49 +45,40 @@ const EventSettings = () => {
     }
   ]);
 
-  const handleDetailImageUpload = (event: React.ChangeEvent<HTMLInputElement>, detailIndex: number) => {
+  const handlePostImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (files) {
       Array.from(files).forEach(file => {
         const reader = new FileReader();
         reader.onload = e => {
-          setEventDetails(prev => 
-            prev.map((detail, index) => 
-              index === detailIndex 
-                ? { ...detail, images: [...detail.images, e.target?.result as string] }
-                : detail
-            )
-          );
+          setPostImages(prev => [...prev, e.target?.result as string]);
         };
         reader.readAsDataURL(file);
       });
     }
   };
 
-  const handleDetailChange = (index: number, value: string) => {
-    setEventDetails(prev => 
-      prev.map((detail, i) => 
-        i === index ? { ...detail, description: value } : detail
-      )
-    );
+  const removePostImage = (index: number) => {
+    setPostImages(prev => prev.filter((_, i) => i !== index));
   };
 
-  const addEventDetail = () => {
-    if (eventDetails.length < 10) {
-      setEventDetails(prev => [...prev, { description: '', images: [] }]);
-    }
-  };
-
-  const removeEventDetail = (index: number) => {
-    if (eventDetails.length > 1) {
-      setEventDetails(prev => prev.filter((_, i) => i !== index));
+  const handleCreatePost = () => {
+    if (postContent.trim() || postImages.length > 0) {
+      console.log('Creating post:', { content: postContent, images: postImages });
+      toast({
+        title: "Post Created",
+        description: "Your post has been added to the news feed!",
+      });
+      setPostContent('');
+      setPostImages([]);
     }
   };
 
   const handleCreateEvent = (e: React.FormEvent) => {
     e.preventDefault();
     console.log('Event settings:', {
-      eventDetails
+      postContent,
+      postImages
     });
     
     toast({
@@ -123,7 +113,10 @@ const EventSettings = () => {
       <div className="px-6 pb-6">
         <Card className="bg-card border-border backdrop-blur-sm">
           <CardHeader>
-            <CardTitle className="text-card-foreground text-center">Event Configuration</CardTitle>
+            <CardTitle className="text-card-foreground text-center">Live News Feed</CardTitle>
+            <p className="text-sm text-muted-foreground text-center">
+              No one else can post to your event news feed except Admin.
+            </p>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreateEvent} className="space-y-6">
@@ -138,6 +131,80 @@ const EventSettings = () => {
                     </AvatarFallback>
                   </Avatar>
                   <span className="text-foreground font-medium">Admin</span>
+                </div>
+              </div>
+
+              {/* Facebook-style Post Creator */}
+              <div className="space-y-4">
+                <div className="bg-secondary/10 border border-border rounded-lg p-4">
+                  {/* Post Header */}
+                  <div className="flex items-center gap-3 mb-4">
+                    <Avatar className="w-10 h-10">
+                      <AvatarImage src="" />
+                      <AvatarFallback className="bg-muted text-muted-foreground">
+                        <User size={16} />
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <Textarea
+                        value={postContent}
+                        onChange={e => setPostContent(e.target.value)}
+                        placeholder="What's on your mind?"
+                        className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[60px] resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Post Images Preview */}
+                  {postImages.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2 mb-4">
+                      {postImages.map((image, index) => (
+                        <div key={index} className="relative">
+                          <img
+                            src={image}
+                            alt={`Post image ${index + 1}`}
+                            className="w-full h-32 object-cover rounded-lg"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removePostImage(index)}
+                            className="absolute top-2 right-2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
+                          >
+                            <X size={16} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Post Actions */}
+                  <div className="flex items-center justify-between pt-3 border-t border-border">
+                    <div className="flex items-center gap-4">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handlePostImageUpload}
+                        className="hidden"
+                        id="post-images"
+                      />
+                      <Label htmlFor="post-images" className="cursor-pointer">
+                        <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+                          <Camera size={20} />
+                          <span className="text-sm font-medium">Photo</span>
+                        </div>
+                      </Label>
+                    </div>
+                    
+                    <Button
+                      type="button"
+                      onClick={handleCreatePost}
+                      disabled={!postContent.trim() && postImages.length === 0}
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground px-6"
+                    >
+                      Post
+                    </Button>
+                  </div>
                 </div>
               </div>
 
@@ -197,94 +264,6 @@ const EventSettings = () => {
                       </div>
                     </div>
                   ))}
-                </div>
-              </div>
-
-              {/* Event Details (unified News and Info) */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-foreground flex items-center gap-2">
-                    <FileText size={16} />
-                    Post Live News
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    No one else can post to your event news feed except Admin.
-                  </p>
-                </div>
-
-                {/* Event Details Entries */}
-                <div className="space-y-4">
-                  {eventDetails.map((detail, index) => (
-                    <div key={index} className="space-y-3 p-4 border border-border rounded-lg">
-                      <div className="flex items-center justify-between">
-                        <Label className="text-foreground">Detail {index + 1}</Label>
-                        {eventDetails.length > 1 && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => removeEventDetail(index)}
-                            className="text-muted-foreground hover:text-foreground"
-                          >
-                            <X size={16} />
-                          </Button>
-                        )}
-                      </div>
-                      
-                      <Textarea
-                        value={detail.description}
-                        onChange={e => handleDetailChange(index, e.target.value)}
-                        placeholder="Add event detail, news, and information..."
-                        className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]"
-                      />
-
-                      {/* Images Upload for this detail */}
-                      <div className="space-y-2">
-                        <Label className="text-foreground text-sm">Upload Images</Label>
-                        <div className="border-2 border-dashed border-border rounded-lg p-3">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            multiple
-                            onChange={(e) => handleDetailImageUpload(e, index)}
-                            className="hidden"
-                            id={`detail-images-${index}`}
-                          />
-                          <Label htmlFor={`detail-images-${index}`} className="cursor-pointer">
-                            <div className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-                              <Upload size={16} />
-                              <span className="text-sm">Click to upload images</span>
-                            </div>
-                          </Label>
-                          {detail.images.length > 0 && (
-                            <div className="grid grid-cols-3 gap-2 mt-3">
-                              {detail.images.map((image, imgIndex) => (
-                                <img
-                                  key={imgIndex}
-                                  src={image}
-                                  alt={`Detail ${index + 1} image ${imgIndex + 1}`}
-                                  className="w-full h-16 object-cover rounded"
-                                />
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                  {/* Add Detail Button */}
-                  {eventDetails.length < 10 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={addEventDetail}
-                      className="w-full border-border text-foreground hover:bg-accent"
-                    >
-                      <Plus size={16} className="mr-2" />
-                      Add Event Detail ({eventDetails.length}/10)
-                    </Button>
-                  )}
                 </div>
               </div>
 
