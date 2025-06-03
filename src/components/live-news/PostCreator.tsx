@@ -1,4 +1,5 @@
-import { useState } from 'react';
+
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -21,6 +22,60 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   const [postFiles, setPostFiles] = useState<PostFile[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+
+  useEffect(() => {
+    // Check if browser supports speech recognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    if (SpeechRecognition) {
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = true;
+      recognitionRef.current.interimResults = true;
+      recognitionRef.current.lang = 'en-US';
+
+      recognitionRef.current.onresult = (event) => {
+        let finalTranscript = '';
+        let interimTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+
+        if (finalTranscript) {
+          setPostContent(prev => prev + finalTranscript);
+          if (!hasInteracted) {
+            setHasInteracted(true);
+          }
+        }
+      };
+
+      recognitionRef.current.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        setIsRecording(false);
+        toast({
+          title: "Voice Recognition Error",
+          description: "There was an issue with voice recognition. Please try again.",
+          variant: "destructive"
+        });
+      };
+
+      recognitionRef.current.onend = () => {
+        setIsRecording(false);
+      };
+    }
+
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
+  }, [hasInteracted, toast]);
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setPostContent(e.target.value);
@@ -55,18 +110,41 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   };
 
   const handleVoiceRecording = () => {
+    if (!recognitionRef.current) {
+      toast({
+        title: "Voice Recognition Not Supported",
+        description: "Your browser doesn't support voice recognition.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (isRecording) {
+      recognitionRef.current.stop();
       setIsRecording(false);
       toast({
         title: "Recording Stopped",
         description: "Voice recording has been processed.",
       });
     } else {
-      setIsRecording(true);
-      toast({
-        title: "Recording Started",
-        description: "Speak now to convert to text.",
-      });
+      try {
+        recognitionRef.current.start();
+        setIsRecording(true);
+        if (!hasInteracted) {
+          setHasInteracted(true);
+        }
+        toast({
+          title: "Recording Started",
+          description: "Speak now to convert to text.",
+        });
+      } catch (error) {
+        console.error('Error starting speech recognition:', error);
+        toast({
+          title: "Recording Error",
+          description: "Could not start voice recording. Please try again.",
+          variant: "destructive"
+        });
+      }
     }
   };
 
@@ -102,7 +180,11 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
         <button
           type="button"
           onClick={handleVoiceRecording}
-          className="text-gray-400 hover:text-white transition-colors p-2"
+          className={`transition-colors p-2 ${
+            isRecording 
+              ? 'text-red-500 hover:text-red-400' 
+              : 'text-gray-400 hover:text-white'
+          }`}
         >
           {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
         </button>
