@@ -33,7 +33,10 @@ const EventHeader = ({
         {/* Event Title */}
         <div className="mb-6">
           <h1 className="text-xl font-medium mb-2 text-white">{title}</h1>
-          <p className="text-gray-400 text-sm mb-4">{location}</p>
+          <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
+            <p>{location}</p>
+            <p>Starts: June 10th at 5pm</p>
+          </div>
         </div>
 
         {/* Admin Contact Section */}
