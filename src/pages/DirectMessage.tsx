@@ -1,3 +1,4 @@
+
 import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,14 +11,6 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
-
-// Extend the Window interface for speech recognition
-declare global {
-  interface Window {
-    webkitSpeechRecognition?: any;
-    SpeechRecognition?: any;
-  }
-}
 
 const DirectMessage = () => {
   const navigate = useNavigate();
@@ -90,12 +83,13 @@ const DirectMessage = () => {
   };
 
   const startVoiceToText = () => {
-    if (!(window as any).webkitSpeechRecognition && !(window as any).SpeechRecognition) {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    
+    if (!SpeechRecognition) {
       alert('Speech recognition is not supported in your browser');
       return;
     }
 
-    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
     const recognition = new SpeechRecognition();
     
     recognition.continuous = true;
