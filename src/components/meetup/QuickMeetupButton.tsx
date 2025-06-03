@@ -23,7 +23,7 @@ const QuickMeetupButton = ({ contactName }: QuickMeetupButtonProps) => {
     <div className="px-4 sm:px-6 mb-6">
       <Button
         onClick={handleIllComeYourWay}
-        className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 h-auto text-lg"
+        className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 h-auto text-lg border-2 border-purple-500"
       >
         <MapPin size={20} className="mr-2" />
         I'll come your way now

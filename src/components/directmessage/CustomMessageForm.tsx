@@ -49,7 +49,7 @@ const CustomMessageForm = ({ contactName, savedMessage, onSavedMessageUpdate }: 
             placeholder="Write your message here or use voice..."
             value={customMessage}
             onChange={(e) => setCustomMessage(e.target.value)}
-            className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none pr-20"
+            className="min-h-[100px] sm:min-h-[120px] bg-input border-2 border-purple-500 text-foreground placeholder-muted-foreground resize-none pr-20"
             rows={4}
           />
           <VoiceRecording onTranscriptUpdate={setCustomMessage} />
