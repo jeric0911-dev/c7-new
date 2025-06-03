@@ -186,7 +186,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
           type="button"
           onClick={handleSubmit}
           disabled={!postContent.trim() && postFiles.length === 0}
-          className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white px-6 border-0 font-medium"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg border border-blue-500 shadow-lg hover:shadow-xl transition-all duration-200 font-medium disabled:bg-gray-600 disabled:border-gray-500 disabled:shadow-none"
         >
           Post
         </Button>
