@@ -1,4 +1,3 @@
-
 import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -91,12 +90,12 @@ const DirectMessage = () => {
   };
 
   const startVoiceToText = () => {
-    if (!window.webkitSpeechRecognition && !window.SpeechRecognition) {
+    if (!(window as any).webkitSpeechRecognition && !(window as any).SpeechRecognition) {
       alert('Speech recognition is not supported in your browser');
       return;
     }
 
-    const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
     const recognition = new SpeechRecognition();
     
     recognition.continuous = true;

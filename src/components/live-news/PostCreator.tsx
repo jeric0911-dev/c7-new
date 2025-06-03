@@ -22,11 +22,11 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   const [postFiles, setPostFiles] = useState<PostFile[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
     // Check if browser supports speech recognition
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     
     if (SpeechRecognition) {
       recognitionRef.current = new SpeechRecognition();
@@ -34,7 +34,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = 'en-US';
 
-      recognitionRef.current.onresult = (event) => {
+      recognitionRef.current.onresult = (event: any) => {
         let finalTranscript = '';
         let interimTranscript = '';
 
@@ -55,7 +55,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
         }
       };
 
-      recognitionRef.current.onerror = (event) => {
+      recognitionRef.current.onerror = (event: any) => {
         console.error('Speech recognition error:', event.error);
         setIsRecording(false);
         toast({
