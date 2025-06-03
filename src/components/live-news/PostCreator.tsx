@@ -64,7 +64,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             value={postContent}
             onChange={e => setPostContent(e.target.value)}
             placeholder="Create an event post"
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-gray-800 border border-gray-600 rounded-full px-4 py-3 text-white placeholder:text-gray-400"
+            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-gray-900 border border-gray-600 rounded-full px-4 py-3 text-white placeholder:text-white text-center text-lg placeholder:text-center"
           />
         </div>
         <button
