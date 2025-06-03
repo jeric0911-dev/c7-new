@@ -53,7 +53,7 @@ const EventSettings = () => {
               {/* Admin Profile Display */}
               <EventAdminProfile />
 
-              {/* Facebook-style Post Creator */}
+              {/* Facebook-style Post Creator - Moved to top */}
               <EventPostCreator />
 
               {/* Instructions Text */}
