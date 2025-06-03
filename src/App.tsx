@@ -8,7 +8,6 @@ import Index from "./pages/Index";
 import ProfileUpload from "./pages/ProfileUpload";
 import EventPage from "./pages/EventPage";
 import EventCreate from "./pages/EventCreate";
-import EventSettings from "./pages/EventSettings";
 import QRCodePage from "./pages/QRCode";
 import Contacts from "./pages/Contacts";
 import DirectMessage from "./pages/DirectMessage";
@@ -42,7 +41,6 @@ const App = () => (
           <Route path="/profile" element={<ProfileUpload />} />
           <Route path="/event" element={<EventPage />} />
           <Route path="/event/create" element={<EventCreate />} />
-          <Route path="/event/settings" element={<EventSettings />} />
           <Route path="/event/qr-code" element={<QRCodePage />} />
           <Route path="/news" element={<News />} />
           <Route path="/livenewsstream" element={<LiveNewsStream />} />

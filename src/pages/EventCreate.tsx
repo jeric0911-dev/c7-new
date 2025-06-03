@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 import EventCreateHeader from '@/components/event/EventCreateHeader';
 import EventImageUpload from '@/components/event/EventImageUpload';
 import EventBasicInfo from '@/components/event/EventBasicInfo';
@@ -11,6 +12,7 @@ import EventSettingsSection from '@/components/event/EventSettingsSection';
 
 const EventCreate = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [headerImage, setHeaderImage] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     eventName: '',
@@ -50,8 +52,14 @@ const EventCreate = () => {
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Event basic info:', { ...formData, eventStartDate, ...switches });
-    navigate('/event/settings');
+    console.log('Event created:', { ...formData, eventStartDate, ...switches });
+    
+    toast({
+      title: "Event Created",
+      description: "Your event has been created successfully!",
+    });
+    
+    navigate('/livenewsstream');
   };
 
   return (
@@ -85,13 +93,13 @@ const EventCreate = () => {
                 onSwitchChange={handleSwitchChange}
               />
 
-              {/* Next Button */}
+              {/* Create Event Button */}
               <div className="pt-4">
                 <Button
                   type="submit"
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
                 >
-                  Next
+                  Create Event & Start Live Stream
                 </Button>
               </div>
             </form>
