@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
 import C7LinkLogo from '@/components/C7LinkLogo';
-
 const SignUp = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,8 +16,9 @@ const SignUp = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
-  const { toast } = useToast();
-
+  const {
+    toast
+  } = useToast();
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
@@ -48,9 +47,7 @@ const SignUp = () => {
     // Navigate to event page after successful signup
     navigate('/event');
   };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
+  return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
@@ -65,7 +62,7 @@ const SignUp = () => {
 
         <Card className="border-purple-400/30 backdrop-blur-sm bg-zinc-950">
           <CardHeader className="text-center bg-zinc-950">
-            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+            <CardTitle className="bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text font-light text-xl text-zinc-50">
               Create an Account
             </CardTitle>
           </CardHeader>
@@ -74,34 +71,14 @@ const SignUp = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="Enter your email" 
-                  value={email} 
-                  onChange={e => setEmail(e.target.value)} 
-                  className="bg-secondary border-purple-400 text-secondary-foreground" 
-                  required 
-                />
+                <Input id="email" type="email" placeholder="Enter your email" value={email} onChange={e => setEmail(e.target.value)} className="bg-secondary border-purple-400 text-secondary-foreground" required />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="password">Create Password</Label>
                 <div className="relative">
-                  <Input 
-                    id="password" 
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Create your password" 
-                    value={password} 
-                    onChange={e => setPassword(e.target.value)} 
-                    className="bg-secondary border-purple-400 text-secondary-foreground pr-10" 
-                    required 
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300"
-                  >
+                  <Input id="password" type={showPassword ? "text" : "password"} placeholder="Create your password" value={password} onChange={e => setPassword(e.target.value)} className="bg-secondary border-purple-400 text-secondary-foreground pr-10" required />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300">
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
@@ -110,32 +87,15 @@ const SignUp = () => {
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">Confirm Password</Label>
                 <div className="relative">
-                  <Input 
-                    id="confirmPassword" 
-                    type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm your password" 
-                    value={confirmPassword} 
-                    onChange={e => setConfirmPassword(e.target.value)} 
-                    className="bg-secondary border-purple-400 text-secondary-foreground pr-10" 
-                    required 
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300"
-                  >
+                  <Input id="confirmPassword" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm your password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="bg-secondary border-purple-400 text-secondary-foreground pr-10" required />
+                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300">
                     {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
               </div>
 
               <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="terms" 
-                  checked={agreedToTerms} 
-                  onCheckedChange={checked => setAgreedToTerms(checked as boolean)} 
-                  className="border-purple-400" 
-                />
+                <Checkbox id="terms" checked={agreedToTerms} onCheckedChange={checked => setAgreedToTerms(checked as boolean)} className="border-purple-400" />
                 <Label htmlFor="terms" className="text-sm">
                   I agree to the{' '}
                   <button type="button" onClick={() => navigate('/user-agreement')} className="text-purple-400 hover:text-purple-300 underline">
@@ -164,8 +124,6 @@ const SignUp = () => {
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default SignUp;
