@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -84,7 +83,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
 
   return (
     <div className="bg-black border border-gray-600 rounded-lg shadow-xl mb-6 p-4">
-      <div className="flex items-center gap-3 mb-4">
+      <div className="flex items-center gap-3 mb-6">
         <Avatar className="w-10 h-10 border-2 border-gray-500">
           <AvatarImage src="" />
           <AvatarFallback className="bg-gray-700 text-white">
@@ -110,7 +109,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
       </div>
 
       {/* Post Actions */}
-      <div className="flex items-center justify-between pt-3 border-t border-gray-600 bg-black rounded-b-lg -m-4 p-4">
+      <div className="flex items-center justify-between pt-4 border-t border-gray-600 bg-black rounded-b-lg -m-4 p-4 mt-6">
         <div className="flex items-center gap-4">
           {/* Combined Photo/Video Upload */}
           <input
