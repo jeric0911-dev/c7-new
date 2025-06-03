@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Users } from 'lucide-react';
@@ -27,11 +28,11 @@ const ContactsHeader = ({
       {/* Search Bar */}
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
-        <Input type="text" placeholder="Search by name or profession..." value={searchTerm} onChange={e => onSearchChange(e.target.value)} className="pl-10 border-purple-500 text-foreground placeholder-muted-foreground bg-gray-950" />
+        <Input type="text" placeholder="Search by name, skills, or profession" value={searchTerm} onChange={e => onSearchChange(e.target.value)} className="pl-10 border-purple-500 text-foreground placeholder-muted-foreground bg-gray-950" />
       </div>
 
       {/* Master Mission Button */}
-      <Button onClick={onToggleMissions} variant={showMissions ? "default" : "outline"} className="mb-6 w-full sm:w-auto">
+      <Button onClick={onToggleMissions} variant={showMissions ? "default" : "outline"} className="mb-6 w-full sm:w-auto text-lg">
         <Users size={16} className="mr-2" />
         {showMissions ? 'Hide Mission Statements' : 'Show Mission Statements'}
       </Button>
