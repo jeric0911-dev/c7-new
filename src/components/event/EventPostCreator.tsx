@@ -105,7 +105,7 @@ const EventPostCreator = () => {
 
   return (
     <div className="space-y-4">
-      {/* Display existing posts */}
+      {/* Display existing posts first - Facebook style */}
       {posts.map((post) => (
         <div key={post.id} className="bg-secondary/10 border border-border rounded-lg p-4">
           <div className="flex items-center gap-3 mb-3">
@@ -159,7 +159,7 @@ const EventPostCreator = () => {
         </div>
       ))}
 
-      {/* Post Creator */}
+      {/* Post Creator at the bottom - Facebook style */}
       <div className="bg-secondary/10 border border-border rounded-lg p-4">
         {/* Post Header */}
         <div className="flex items-center gap-3 mb-4">
