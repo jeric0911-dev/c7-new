@@ -24,6 +24,7 @@ import SignUp from "./pages/SignUp";
 import ReportAbuse from "./pages/ReportAbuse";
 import News from "./pages/News";
 import LiveNewsStream from "./pages/LiveNewsStream";
+import LifeUpdates from "./pages/LifeUpdates";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -44,6 +45,7 @@ const App = () => (
           <Route path="/event/qr-code" element={<QRCodePage />} />
           <Route path="/news" element={<News />} />
           <Route path="/livenewsstream" element={<LiveNewsStream />} />
+          <Route path="/life-updates" element={<LifeUpdates />} />
           <Route path="/contacts" element={<Contacts />} />
           <Route path="/direct-message" element={<DirectMessage />} />
           <Route path="/meetup-request" element={<MeetupRequest />} />
