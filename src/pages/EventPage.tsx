@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
@@ -97,7 +98,7 @@ const EventPage = () => {
         <EventHeader
           title="Startup Founders: Where are they... now?"
           location="Portland, OR"
-          headerImage="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=300&fit=crop"
+          headerImage="/lovable-uploads/85a194e8-78e1-4225-a7c4-53a08ba977c7.png"
         />
         <EventAdminContact />
       </div>

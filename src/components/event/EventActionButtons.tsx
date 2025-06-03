@@ -29,13 +29,13 @@ const EventActionButtons = ({ activeButton, onCrowdClick, onAiMatchClick }: Even
         <Button 
           variant="outline" 
           onClick={onAiMatchClick} 
-          className={`flex-1 py-4 text-lg font-semibold flex items-center gap-2 ${
+          className={`flex-1 py-4 text-lg font-light flex items-center gap-2 ${
             activeButton === 'ai-match' 
-              ? 'bg-transparent text-purple-400 hover:bg-purple-950/20 border-purple-500' 
-              : 'bg-transparent text-purple-400 hover:bg-purple-950/20 border-purple-500'
+              ? 'bg-transparent text-white hover:bg-purple-950/20 border-purple-500' 
+              : 'bg-transparent text-white hover:bg-purple-950/20 border-purple-500'
           }`}
         >
-          <RefreshCcw size={20} />
+          <RefreshCcw size={20} className="text-white" />
           A.I Match
         </Button>
       </div>
