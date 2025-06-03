@@ -22,6 +22,7 @@ import AIMatches from "./pages/AIMatches";
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 import ReportAbuse from "./pages/ReportAbuse";
+import News from "./pages/News";
 import LiveNewsStream from "./pages/LiveNewsStream";
 import NotFound from "./pages/NotFound";
 
@@ -41,6 +42,7 @@ const App = () => (
           <Route path="/event" element={<EventPage />} />
           <Route path="/event/create" element={<EventCreate />} />
           <Route path="/event/qr-code" element={<QRCodePage />} />
+          <Route path="/news" element={<News />} />
           <Route path="/livenewsstream" element={<LiveNewsStream />} />
           <Route path="/contacts" element={<Contacts />} />
           <Route path="/direct-message" element={<DirectMessage />} />
