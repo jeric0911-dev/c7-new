@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
@@ -96,7 +95,7 @@ const EventPage = () => {
       {/* Header - slides up/down based on scroll */}
       <div className={`transition-transform duration-300 ${isHeaderVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <EventHeader
-          title="Surge 2025"
+          title="Startup Founders: Where are they... now?"
           location="Portland, OR"
           headerImage="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=300&fit=crop"
         />
