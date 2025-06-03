@@ -1,15 +1,14 @@
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Switch } from '@/components/ui/switch';
-import { Upload, User, Video } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
+import ProfileImageUpload from '@/components/profile/ProfileImageUpload';
+import ProfileVideoUpload from '@/components/profile/ProfileVideoUpload';
+import ProfileFormFields from '@/components/profile/ProfileFormFields';
+import ProfileSettings from '@/components/profile/ProfileSettings';
 
 const ProfileUpload = () => {
   const navigate = useNavigate();
@@ -114,147 +113,29 @@ const ProfileUpload = () => {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Profile Image Upload */}
-              <div className="flex flex-col items-center space-y-4">
-                <div className="relative">
-                  <Avatar 
-                    className="w-48 h-48 cursor-pointer"
-                    onClick={() => profileImage && setIsProfileModalOpen(true)}
-                  >
-                    <AvatarImage src={profileImage || undefined} />
-                    <AvatarFallback className="bg-muted text-muted-foreground">
-                      <User size={64} />
-                    </AvatarFallback>
-                  </Avatar>
-                  <input type="file" accept="image/*" onChange={handleImageUpload} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" id="profile-image" />
-                </div>
-                <Label htmlFor="profile-image" className="text-center">
-                  <Button type="button" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent" asChild>
-                    <span className="flex items-center gap-2 cursor-pointer">
-                      <Upload size={16} />
-                      Upload Photo
-                    </span>
-                  </Button>
-                </Label>
-              </div>
+              <ProfileImageUpload
+                profileImage={profileImage}
+                onImageUpload={handleImageUpload}
+                onImageClick={() => setIsProfileModalOpen(true)}
+              />
 
-              {/* Name Field */}
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-foreground">
-                  Name
-                </Label>
-                <Input id="name" type="text" value={formData.name} onChange={e => handleInputChange('name', e.target.value)} placeholder="Enter your full name" className="bg-input border-border text-foreground placeholder-muted-foreground" />
-              </div>
-
-              {/* Profession or Skills Field */}
-              <div className="space-y-2">
-                <Label htmlFor="profession" className="text-foreground">
-                  Profession or Skills
-                </Label>
-                <Input id="profession" type="text" value={formData.profession} onChange={e => handleInputChange('profession', e.target.value)} placeholder="e.g., Software Developer, Artist, Musician" className="bg-input border-border text-foreground placeholder-muted-foreground" />
-              </div>
+              {/* Form Fields */}
+              <ProfileFormFields
+                formData={formData}
+                onInputChange={handleInputChange}
+              />
 
               {/* Video Upload Section */}
-              <div className="space-y-2">
-                <Label htmlFor="profile-video" className="text-foreground">
-                  1 Min Video Introduction (Optional)
-                </Label>
-                <div className="flex flex-col items-center space-y-4">
-                  {profileVideo ? (
-                    <div className="w-full max-w-md">
-                      <video 
-                        controls 
-                        className="w-full rounded-lg border border-purple-500/30"
-                        src={URL.createObjectURL(profileVideo)}
-                      />
-                      <p className="text-sm text-muted-foreground mt-2 text-center">
-                        {profileVideo.name}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="w-full max-w-md h-48 border-2 border-dashed border-purple-500/30 rounded-lg flex flex-col items-center justify-center bg-secondary/10">
-                      <Video size={48} className="text-purple-400 mb-2" />
-                      <p className="text-muted-foreground text-center mb-2">Upload a 1-minute video</p>
-                      <p className="text-xs text-muted-foreground text-center">MP4, MOV, AVI up to 1 minute</p>
-                    </div>
-                  )}
-                  
-                  <input 
-                    type="file" 
-                    accept="video/*" 
-                    onChange={handleVideoUpload} 
-                    className="hidden" 
-                    id="profile-video" 
-                  />
-                  
-                  <Label htmlFor="profile-video" className="text-center">
-                    <Button type="button" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent" asChild>
-                      <span className="flex items-center gap-2 cursor-pointer">
-                        <Video size={16} />
-                        {profileVideo ? 'Change Video' : 'Upload Video'}
-                      </span>
-                    </Button>
-                  </Label>
-                </div>
-              </div>
-
-              {/* Why are you here? Field */}
-              <div className="space-y-2">
-                <Label htmlFor="mission" className="text-foreground">
-                  Why are you here? Mission Statement
-                </Label>
-                <Textarea 
-                  id="mission" 
-                  value={formData.mission} 
-                  onChange={e => handleInputChange('mission', e.target.value)} 
-                  placeholder="Share your mission, purpose, or what drives you..." 
-                  className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]" 
-                  maxLength={200}
-                />
-                <p className="text-xs text-muted-foreground text-right">
-                  {formData.mission.length}/200 characters
-                </p>
-              </div>
-
-              {/* Who are you looking to meet? Field */}
-              <div className="space-y-2">
-                <Label htmlFor="intro" className="text-foreground">
-                  Who are you looking to meet?
-                </Label>
-                <Textarea id="intro" value={formData.intro} onChange={e => handleInputChange('intro', e.target.value)} placeholder="Name some people, skills or passions you're looking for at this event." className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[120px]" />
-              </div>
+              <ProfileVideoUpload
+                profileVideo={profileVideo}
+                onVideoUpload={handleVideoUpload}
+              />
 
               {/* Profile Settings Switches */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label className="text-foreground">Allow Direct Messages</Label>
-                  </div>
-                  <Switch
-                    checked={settings.allowDirectMessages}
-                    onCheckedChange={(checked) => handleSettingChange('allowDirectMessages', checked)}
-                  />
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label className="text-foreground">Allow Meetup Requests</Label>
-                  </div>
-                  <Switch
-                    checked={settings.allowMeetupRequests}
-                    onCheckedChange={(checked) => handleSettingChange('allowMeetupRequests', checked)}
-                  />
-                </div>
-                
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label className="text-foreground">Allow Add to Contacts</Label>
-                  </div>
-                  <Switch
-                    checked={settings.allowAddToContacts}
-                    onCheckedChange={(checked) => handleSettingChange('allowAddToContacts', checked)}
-                  />
-                </div>
-              </div>
+              <ProfileSettings
+                settings={settings}
+                onSettingChange={handleSettingChange}
+              />
 
               {/* Upload Button */}
               <div className="pt-4">

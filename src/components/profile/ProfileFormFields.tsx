@@ -1,0 +1,86 @@
+
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+
+interface FormData {
+  name: string;
+  profession: string;
+  mission: string;
+  intro: string;
+}
+
+interface ProfileFormFieldsProps {
+  formData: FormData;
+  onInputChange: (field: string, value: string) => void;
+}
+
+const ProfileFormFields = ({ formData, onInputChange }: ProfileFormFieldsProps) => {
+  return (
+    <>
+      {/* Name Field */}
+      <div className="space-y-2">
+        <Label htmlFor="name" className="text-foreground">
+          Name
+        </Label>
+        <Input 
+          id="name" 
+          type="text" 
+          value={formData.name} 
+          onChange={e => onInputChange('name', e.target.value)} 
+          placeholder="Enter your full name" 
+          className="bg-input border-border text-foreground placeholder-muted-foreground" 
+        />
+      </div>
+
+      {/* Profession or Skills Field */}
+      <div className="space-y-2">
+        <Label htmlFor="profession" className="text-foreground">
+          Profession or Skills
+        </Label>
+        <Input 
+          id="profession" 
+          type="text" 
+          value={formData.profession} 
+          onChange={e => onInputChange('profession', e.target.value)} 
+          placeholder="e.g., Software Developer, Artist, Musician" 
+          className="bg-input border-border text-foreground placeholder-muted-foreground" 
+        />
+      </div>
+
+      {/* Why are you here? Field */}
+      <div className="space-y-2">
+        <Label htmlFor="mission" className="text-foreground">
+          Why are you here? Mission Statement
+        </Label>
+        <Textarea 
+          id="mission" 
+          value={formData.mission} 
+          onChange={e => onInputChange('mission', e.target.value)} 
+          placeholder="Share your mission, purpose, or what drives you..." 
+          className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[100px]" 
+          maxLength={200}
+        />
+        <p className="text-xs text-muted-foreground text-right">
+          {formData.mission.length}/200 characters
+        </p>
+      </div>
+
+      {/* Who are you looking to meet? Field */}
+      <div className="space-y-2">
+        <Label htmlFor="intro" className="text-foreground">
+          Who are you looking to meet?
+        </Label>
+        <Textarea 
+          id="intro" 
+          value={formData.intro} 
+          onChange={e => onInputChange('intro', e.target.value)} 
+          placeholder="Name some people, skills or passions you're looking for at this event." 
+          className="bg-input border-border text-foreground placeholder-muted-foreground min-h-[120px]" 
+        />
+      </div>
+    </>
+  );
+};
+
+export default ProfileFormFields;
