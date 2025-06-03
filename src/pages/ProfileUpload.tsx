@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
-import { Upload, User } from 'lucide-react';
+import { Upload, User, Video } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
@@ -15,6 +14,7 @@ import ProfilePictureModal from '@/components/ProfilePictureModal';
 const ProfileUpload = () => {
   const navigate = useNavigate();
   const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [profileVideo, setProfileVideo] = useState<File | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -39,6 +39,29 @@ const ProfileUpload = () => {
     }
   };
 
+  const handleVideoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Check if file is a video
+      if (!file.type.startsWith('video/')) {
+        alert('Please select a video file');
+        return;
+      }
+      
+      // Check if video is under 1 minute (60 seconds)
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      video.onloadedmetadata = () => {
+        if (video.duration > 60) {
+          alert('Video must be 1 minute or less');
+          return;
+        }
+        setProfileVideo(file);
+      };
+      video.src = URL.createObjectURL(file);
+    }
+  };
+
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({
       ...prev,
@@ -58,6 +81,7 @@ const ProfileUpload = () => {
     console.log('Profile data:', {
       ...formData,
       profileImage,
+      profileVideo,
       settings
     });
     // Handle form submission here
@@ -127,6 +151,50 @@ const ProfileUpload = () => {
                   Profession or Skills
                 </Label>
                 <Input id="profession" type="text" value={formData.profession} onChange={e => handleInputChange('profession', e.target.value)} placeholder="e.g., Software Developer, Artist, Musician" className="bg-input border-border text-foreground placeholder-muted-foreground" />
+              </div>
+
+              {/* Video Upload Section */}
+              <div className="space-y-2">
+                <Label htmlFor="profile-video" className="text-foreground">
+                  1 Min Video Introduction (Optional)
+                </Label>
+                <div className="flex flex-col items-center space-y-4">
+                  {profileVideo ? (
+                    <div className="w-full max-w-md">
+                      <video 
+                        controls 
+                        className="w-full rounded-lg border border-purple-500/30"
+                        src={URL.createObjectURL(profileVideo)}
+                      />
+                      <p className="text-sm text-muted-foreground mt-2 text-center">
+                        {profileVideo.name}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="w-full max-w-md h-48 border-2 border-dashed border-purple-500/30 rounded-lg flex flex-col items-center justify-center bg-secondary/10">
+                      <Video size={48} className="text-purple-400 mb-2" />
+                      <p className="text-muted-foreground text-center mb-2">Upload a 1-minute video</p>
+                      <p className="text-xs text-muted-foreground text-center">MP4, MOV, AVI up to 1 minute</p>
+                    </div>
+                  )}
+                  
+                  <input 
+                    type="file" 
+                    accept="video/*" 
+                    onChange={handleVideoUpload} 
+                    className="hidden" 
+                    id="profile-video" 
+                  />
+                  
+                  <Label htmlFor="profile-video" className="text-center">
+                    <Button type="button" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent" asChild>
+                      <span className="flex items-center gap-2 cursor-pointer">
+                        <Video size={16} />
+                        {profileVideo ? 'Change Video' : 'Upload Video'}
+                      </span>
+                    </Button>
+                  </Label>
+                </div>
               </div>
 
               {/* Why are you here? Field */}
