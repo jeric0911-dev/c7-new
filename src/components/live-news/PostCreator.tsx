@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { User, Camera, FileText, Mic, MicOff, X } from 'lucide-react';
+import { User, Camera, FileText, Mic, MicOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface PostFile {
@@ -22,10 +22,6 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   const [postFiles, setPostFiles] = useState<PostFile[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
-
-  const removeFile = (index: number) => {
-    setPostFiles(prev => prev.filter((_, i) => i !== index));
-  };
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setPostContent(e.target.value);
@@ -112,46 +108,6 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
           {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
         </button>
       </div>
-
-      {/* Files Preview */}
-      {postFiles.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 mb-4">
-          {postFiles.map((file, index) => (
-            <div key={index} className="relative">
-              {file.type === 'image' && (
-                <img
-                  src={file.url}
-                  alt={`Post image ${index + 1}`}
-                  className="w-full h-32 object-cover rounded-lg border border-gray-600"
-                />
-              )}
-              {file.type === 'video' && (
-                <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center border border-gray-600">
-                  <div className="text-center">
-                    <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center mx-auto mb-1">
-                      <span className="text-white text-xs">▶</span>
-                    </div>
-                    <span className="text-xs text-gray-300">{file.name}</span>
-                  </div>
-                </div>
-              )}
-              {file.type === 'pdf' && (
-                <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center border border-gray-600">
-                  <FileText size={32} className="text-red-400" />
-                  <span className="text-xs text-gray-300 ml-2">{file.name}</span>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => removeFile(index)}
-                className="absolute top-2 right-2 bg-black/70 text-white rounded-full p-1 hover:bg-black/90"
-              >
-                <X size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* Post Actions */}
       <div className="flex items-center justify-between pt-3 border-t border-gray-600 bg-black rounded-b-lg -m-4 p-4">
