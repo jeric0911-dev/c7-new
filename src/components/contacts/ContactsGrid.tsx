@@ -1,6 +1,5 @@
 
-import { Button } from '@/components/ui/button';
-import { Play } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import ContactCard from './ContactCard';
 
 interface Contact {
@@ -29,40 +28,43 @@ const ContactsGrid = ({
   onMeetupRequest,
   onRemoveFromContacts
 }: ContactsGridProps) => {
+  const hasContacts = Object.keys(groupedContacts).length > 0;
+
+  if (!hasContacts) {
+    return (
+      <Card className="bg-card border-border backdrop-blur-sm">
+        <CardContent className="text-center py-12">
+          <p className="text-muted-foreground">No contacts found matching your search.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
-    <div className="space-y-8">
+    <>
       {Object.entries(groupedContacts).map(([profession, contacts]) => (
-        <div key={profession} className="space-y-4">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold text-purple-300">
-              {profession} ({contacts.length})
-            </h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="p-1 h-8 w-8 text-purple-400 hover:text-purple-300 hover:bg-purple-800/30"
-              title="Play video"
-            >
-              <Play size={16} fill="currentColor" />
-            </Button>
-          </div>
-          
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {contacts.map((contact) => (
-              <ContactCard
-                key={contact.id}
-                contact={contact}
-                showMissions={showMissions}
-                onViewProfile={onViewProfile}
-                onDirectMessage={onDirectMessage}
-                onMeetupRequest={onMeetupRequest}
-                onRemoveFromContacts={onRemoveFromContacts}
-              />
-            ))}
-          </div>
-        </div>
+        <Card key={profession} className="bg-card border-border backdrop-blur-sm mb-6">
+          <CardHeader>
+            <CardTitle className="text-card-foreground text-lg">{profession}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {contacts.map((contact) => (
+                <ContactCard
+                  key={contact.id}
+                  contact={contact}
+                  showMissions={showMissions}
+                  onViewProfile={onViewProfile}
+                  onDirectMessage={onDirectMessage}
+                  onMeetupRequest={onMeetupRequest}
+                  onRemoveFromContacts={onRemoveFromContacts}
+                />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       ))}
-    </div>
+    </>
   );
 };
 
