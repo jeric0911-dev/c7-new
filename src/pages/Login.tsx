@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import C7LinkLogo from '@/components/C7LinkLogo';
+
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
@@ -15,9 +16,8 @@ const Login = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const navigate = useNavigate();
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSignUp && password !== confirmPassword) {
@@ -46,31 +46,30 @@ const Login = () => {
     // Navigate to event page after successful login
     navigate('/event');
   };
+
   const handleGoogleLogin = () => {
     toast({
       title: "Google Sign In",
       description: "Google sign in feature coming soon!"
     });
   };
+
   const handleXLogin = () => {
     toast({
       title: "X Sign In",
       description: "X sign in feature coming soon!"
     });
   };
-  const handleTruthSocialLogin = () => {
-    toast({
-      title: "Truth Social Sign In",
-      description: "Truth Social sign in feature coming soon!"
-    });
-  };
+
   const handleForgotPassword = () => {
     toast({
       title: "Password Reset",
       description: "Password reset link will be sent to your email."
     });
   };
-  return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
@@ -107,13 +106,6 @@ const Login = () => {
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
                 Continue with X
-              </Button>
-              
-              <Button variant="outline" onClick={handleTruthSocialLogin} className="w-full border-purple-400 font-bold text-zinc-50 bg-gray-950 hover:bg-gray-800">
-                <div className="w-5 h-5 mr-2 bg-red-600 rounded flex items-center justify-center text-white text-xs font-bold">
-                  T
-                </div>
-                Continue with Truth Social
               </Button>
             </div>
 
@@ -177,6 +169,8 @@ const Login = () => {
           </CardContent>
         </Card>
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default Login;
