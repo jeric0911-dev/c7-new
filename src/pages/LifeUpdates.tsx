@@ -5,6 +5,7 @@ import { Video, Plus } from 'lucide-react';
 import FooterNavigation from '@/components/FooterNavigation';
 import VideoPlayer from '@/components/life-updates/VideoPlayer';
 import VideoGrid from '@/components/life-updates/VideoGrid';
+import LifeUpdatesSearch from '@/components/life-updates/LifeUpdatesSearch';
 import C7Bot from '@/components/life-updates/C7Bot';
 
 interface LifeUpdate {
@@ -17,6 +18,15 @@ interface LifeUpdate {
   timestamp: Date;
   likes: number;
   comments: number;
+  profession?: string;
+  skills?: string[];
+  relationship?: string;
+}
+
+interface SearchFilters {
+  category: string;
+  relationship: string;
+  popularity: string;
 }
 
 const mockLifeUpdates: LifeUpdate[] = [
@@ -29,7 +39,10 @@ const mockLifeUpdates: LifeUpdate[] = [
     caption: 'Just finished an amazing coding session! Working on a new React project 🚀',
     timestamp: new Date('2024-01-15T10:30:00'),
     likes: 24,
-    comments: 8
+    comments: 8,
+    profession: 'Software Developer',
+    skills: ['React', 'TypeScript', 'Node.js'],
+    relationship: 'Co-workers'
   },
   {
     id: '2',
@@ -40,7 +53,10 @@ const mockLifeUpdates: LifeUpdate[] = [
     caption: 'New design inspiration from my morning walk in the city ✨',
     timestamp: new Date('2024-01-14T16:45:00'),
     likes: 42,
-    comments: 12
+    comments: 12,
+    profession: 'UI/UX Designer',
+    skills: ['Figma', 'Photoshop', 'Design Systems'],
+    relationship: 'Friends'
   },
   {
     id: '3',
@@ -51,17 +67,26 @@ const mockLifeUpdates: LifeUpdate[] = [
     caption: 'Working on a new art piece today. The colors are coming together beautifully! 🎨',
     timestamp: new Date('2024-01-13T14:20:00'),
     likes: 67,
-    comments: 15
+    comments: 15,
+    profession: 'Artist',
+    skills: ['Painting', 'Digital Art', 'Color Theory'],
+    relationship: 'Family'
   }
 ];
 
 const LifeUpdates = () => {
   const [currentVideoIndex, setCurrentVideoIndex] = useState<number | null>(null);
   const [lifeUpdates] = useState<LifeUpdate[]>(mockLifeUpdates);
+  const [filteredUpdates, setFilteredUpdates] = useState<LifeUpdate[]>(mockLifeUpdates);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filters, setFilters] = useState<SearchFilters>({
+    category: 'All',
+    relationship: 'All Contacts',
+    popularity: 'All'
+  });
 
   const handleAddLifeUpdate = () => {
     console.log('Add Life Update clicked');
-    // Future: Navigate to video recording/upload page
   };
 
   const handleVideoClick = (index: number) => {
@@ -70,6 +95,81 @@ const LifeUpdates = () => {
 
   const handleClosePlayer = () => {
     setCurrentVideoIndex(null);
+  };
+
+  const handleVideoAction = (action: string, data?: any) => {
+    console.log('C7 Video Action:', action, data);
+    
+    switch (action) {
+      case 'playAll':
+        if (filteredUpdates.length > 0) {
+          setCurrentVideoIndex(0);
+        }
+        break;
+      case 'play':
+        // Resume current video or play first if none selected
+        if (currentVideoIndex === null && filteredUpdates.length > 0) {
+          setCurrentVideoIndex(0);
+        }
+        break;
+      case 'pause':
+        // Pause functionality would be handled by VideoPlayer
+        break;
+      case 'stop':
+        setCurrentVideoIndex(null);
+        break;
+      case 'playMyUpdates':
+        // Filter to show only user's updates (would need user ID)
+        console.log('Playing user\'s updates');
+        break;
+      default:
+        console.log('Unhandled action:', action);
+    }
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    filterUpdates(value, filters);
+  };
+
+  const handleFiltersChange = (newFilters: SearchFilters) => {
+    setFilters(newFilters);
+    filterUpdates(searchTerm, newFilters);
+  };
+
+  const filterUpdates = (search: string, currentFilters: SearchFilters) => {
+    let filtered = [...lifeUpdates];
+
+    // Apply search term
+    if (search.trim()) {
+      filtered = filtered.filter(update => {
+        const searchLower = search.toLowerCase();
+        const matchesName = update.userName.toLowerCase().includes(searchLower);
+        const matchesProfession = update.profession?.toLowerCase().includes(searchLower);
+        const matchesSkills = update.skills?.some(skill => skill.toLowerCase().includes(searchLower));
+        const matchesCaption = update.caption.toLowerCase().includes(searchLower);
+        
+        return matchesName || matchesProfession || matchesSkills || matchesCaption;
+      });
+    }
+
+    // Apply relationship filter
+    if (currentFilters.relationship !== 'All Contacts') {
+      filtered = filtered.filter(update => update.relationship === currentFilters.relationship);
+    }
+
+    // Apply popularity sorting
+    if (currentFilters.popularity === 'Most Popular') {
+      filtered.sort((a, b) => (b.likes + b.comments) - (a.likes + a.comments));
+    } else if (currentFilters.popularity === 'Most Recent') {
+      filtered.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+    } else if (currentFilters.popularity === 'Most Liked') {
+      filtered.sort((a, b) => b.likes - a.likes);
+    } else if (currentFilters.popularity === 'Most Commented') {
+      filtered.sort((a, b) => b.comments - a.comments);
+    }
+
+    setFilteredUpdates(filtered);
   };
 
   return (
@@ -89,28 +189,42 @@ const LifeUpdates = () => {
             Add Life Update
           </Button>
         </div>
+
+        {/* AI Search */}
+        <LifeUpdatesSearch
+          searchTerm={searchTerm}
+          onSearchChange={handleSearchChange}
+          filters={filters}
+          onFiltersChange={handleFiltersChange}
+        />
       </div>
 
       {/* Video Grid */}
       <div className="px-6">
         <VideoGrid 
-          lifeUpdates={lifeUpdates}
+          lifeUpdates={filteredUpdates}
           onVideoClick={handleVideoClick}
         />
+        
+        {filteredUpdates.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No life updates found matching your search criteria.</p>
+          </div>
+        )}
       </div>
 
       {/* Full Screen Video Player */}
       {currentVideoIndex !== null && (
         <VideoPlayer
-          lifeUpdates={lifeUpdates}
+          lifeUpdates={filteredUpdates}
           currentIndex={currentVideoIndex}
           onClose={handleClosePlayer}
           onIndexChange={setCurrentVideoIndex}
         />
       )}
 
-      {/* C7 AI Bot */}
-      <C7Bot />
+      {/* Enhanced C7 AI Bot */}
+      <C7Bot onVideoAction={handleVideoAction} />
 
       <FooterNavigation />
 

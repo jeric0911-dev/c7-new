@@ -3,14 +3,18 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff } from 'lucide-react';
 
-const C7Bot = () => {
+interface C7BotProps {
+  onVideoAction?: (action: string, data?: any) => void;
+}
+
+const C7Bot = ({ onVideoAction }: C7BotProps) => {
   const [isListening, setIsListening] = useState(false);
   const [isAwake, setIsAwake] = useState(false);
   const [isActive, setIsActive] = useState(false);
+  const [lastCommand, setLastCommand] = useState<string>('');
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
-    // Start listening for "C7" trigger phrase when component mounts
     startListeningForTrigger();
     
     return () => {
@@ -47,7 +51,6 @@ const C7Bot = () => {
       
       console.log('Heard:', transcript);
       
-      // Check if "c7" or "c 7" or "see seven" is mentioned
       if (transcript.includes('c7') || transcript.includes('c 7') || transcript.includes('see seven')) {
         activateC7();
       }
@@ -56,7 +59,6 @@ const C7Bot = () => {
     recognition.onerror = (event: any) => {
       console.error('Speech recognition error:', event.error);
       setIsListening(false);
-      // Restart listening after error
       setTimeout(() => {
         startListeningForTrigger();
       }, 1000);
@@ -64,7 +66,6 @@ const C7Bot = () => {
 
     recognition.onend = () => {
       setIsListening(false);
-      // Restart listening when it ends (unless C7 is active)
       if (!isActive) {
         setTimeout(() => {
           startListeningForTrigger();
@@ -81,15 +82,12 @@ const C7Bot = () => {
     setIsAwake(true);
     setIsActive(true);
     
-    // Stop the trigger listening
     if (recognitionRef.current) {
       recognitionRef.current.stop();
     }
     
-    // Speak the greeting
     speakText("Hello, this is C7. How can I help you today?");
     
-    // Start listening for commands after greeting
     setTimeout(() => {
       startCommandListening();
     }, 3000);
@@ -102,7 +100,6 @@ const C7Bot = () => {
       utterance.pitch = 1.1;
       utterance.volume = 0.8;
       
-      // Use a more robotic voice if available
       const voices = speechSynthesis.getVoices();
       const roboticVoice = voices.find(voice => 
         voice.name.includes('Google') || 
@@ -116,6 +113,48 @@ const C7Bot = () => {
       }
       
       speechSynthesis.speak(utterance);
+    }
+  };
+
+  const processVideoCommand = (command: string) => {
+    setLastCommand(command);
+    
+    if (command.includes('play all')) {
+      speakText("Playing all life updates");
+      onVideoAction?.('playAll');
+    } else if (command.includes('play my life updates') || command.includes('play my videos') || command.includes('play my updates')) {
+      speakText("Playing your life updates");
+      onVideoAction?.('playMyUpdates');
+    } else if (command.includes('play') && !command.includes('all')) {
+      speakText("Playing video");
+      onVideoAction?.('play');
+    } else if (command.includes('pause')) {
+      speakText("Pausing video");
+      onVideoAction?.('pause');
+    } else if (command.includes('stop')) {
+      speakText("Stopping video");
+      onVideoAction?.('stop');
+    } else if (command.includes('delete')) {
+      speakText("Deleting video");
+      onVideoAction?.('delete');
+    } else if (command.includes('report')) {
+      speakText("Reporting content");
+      onVideoAction?.('report');
+    } else if (command.includes('comment')) {
+      speakText("Opening comments");
+      onVideoAction?.('comment');
+    } else if (command.includes('send emoji')) {
+      speakText("Sending emoji");
+      onVideoAction?.('sendEmoji');
+    } else if (command.includes('send a gift') || command.includes('send gift')) {
+      speakText("Sending a gift");
+      onVideoAction?.('sendGift');
+    } else if (command.includes('request a meet up') || command.includes('request meetup')) {
+      speakText("Requesting a meetup");
+      onVideoAction?.('requestMeetup');
+    } else if (command.includes('add to family contacts') || command.includes('add to family')) {
+      speakText("Adding to family contacts");
+      onVideoAction?.('addToFamily');
     }
   };
 
@@ -138,13 +177,15 @@ const C7Bot = () => {
       
       console.log('Command heard:', transcript);
       
-      // Process voice commands
-      if (transcript.includes('sleep') || transcript.includes('goodbye') || transcript.includes('stop')) {
+      if (transcript.includes('sleep') || transcript.includes('goodbye') || transcript.includes('stop listening')) {
         deactivateC7();
       } else if (transcript.includes('hello') || transcript.includes('hi')) {
-        speakText("Hello! I'm here to help you.");
+        speakText("Hello! I'm here to help you with your life updates.");
       } else if (transcript.includes('help')) {
-        speakText("I can help you with various tasks. Just speak naturally and I'll do my best to assist you.");
+        speakText("I can help you play videos, pause, stop, comment, send gifts, request meetups, and more. Just tell me what you'd like to do.");
+      } else {
+        // Process video commands
+        processVideoCommand(transcript);
       }
     };
 
@@ -154,7 +195,6 @@ const C7Bot = () => {
 
     recognition.onend = () => {
       if (isActive) {
-        // Restart command listening if still active
         setTimeout(() => {
           startCommandListening();
         }, 500);
@@ -169,6 +209,7 @@ const C7Bot = () => {
     console.log('C7 deactivated');
     setIsAwake(false);
     setIsActive(false);
+    setLastCommand('');
     
     speakText("Goodbye! Say C7 to wake me up again.");
     
@@ -176,7 +217,6 @@ const C7Bot = () => {
       recognitionRef.current.stop();
     }
     
-    // Resume trigger listening after deactivation
     setTimeout(() => {
       startListeningForTrigger();
     }, 2000);
@@ -193,7 +233,6 @@ const C7Bot = () => {
   return (
     <div className="fixed bottom-24 right-6 z-40">
       <div className="relative">
-        {/* C7 Bot Button */}
         <Button
           onClick={handleManualActivation}
           className={`w-16 h-16 rounded-full p-0 transition-all duration-300 ${
@@ -203,15 +242,12 @@ const C7Bot = () => {
           }`}
           title={isActive ? "C7 is active - Click to deactivate" : "Click to activate C7 or say 'C7'"}
         >
-          {/* Space Helmet Icon */}
           <div className="relative w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
             <div className="w-6 h-6 bg-white/80 rounded-full"></div>
-            {/* Helmet visor reflection */}
             <div className="absolute top-1 left-2 w-2 h-2 bg-white/60 rounded-full"></div>
           </div>
         </Button>
 
-        {/* Status indicators */}
         {isListening && !isActive && (
           <div className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center animate-pulse">
             <Mic size={12} className="text-white" />
@@ -224,10 +260,15 @@ const C7Bot = () => {
           </div>
         )}
 
-        {/* Status text */}
         {isActive && (
           <div className="absolute bottom-full right-0 mb-2 bg-black/80 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
             C7 is listening...
+          </div>
+        )}
+
+        {lastCommand && (
+          <div className="absolute bottom-full right-0 mb-8 bg-green-900/80 text-green-200 text-xs px-2 py-1 rounded whitespace-nowrap max-w-48">
+            Last: {lastCommand}
           </div>
         )}
       </div>
