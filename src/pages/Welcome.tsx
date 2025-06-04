@@ -56,7 +56,7 @@ const Welcome = () => {
           </Button>
           <Button 
             variant="ghost" 
-            onClick={() => navigate('/event')}
+            onClick={() => navigate('/browse-events')}
             className="text-purple-300 hover:text-white hover:bg-purple-600/30"
           >
             Browse Events

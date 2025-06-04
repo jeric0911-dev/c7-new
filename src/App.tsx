@@ -33,6 +33,8 @@ import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import YourEvents from "./pages/YourEvents";
 import Welcome from "./pages/Welcome";
+import BrowseEvents from "./pages/BrowseEvents";
+import EventPreview from "./pages/EventPreview";
 
 const queryClient = new QueryClient();
 
@@ -45,7 +47,8 @@ const App = () => (
         <Routes>
           <Route path="/" element={<C7LinkPromo />} />
           <Route path="/welcome" element={<Welcome />} />
-          <Route path="/qr-scanner" element={<QRCodeScanner />} />
+          <Route path="/browse-events" element={<BrowseEvents />} />
+          <Route path="/event-preview/:eventId" element={<EventPreview />} />
           <Route path="/promo" element={<C7LinkPromo />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
