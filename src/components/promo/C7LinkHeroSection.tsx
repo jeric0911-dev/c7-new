@@ -13,7 +13,7 @@ const C7LinkHeroSection = () => {
           <Button variant="ghost" onClick={() => navigate('/login')} className="text-purple-300 hover:text-white hover:bg-purple-600/30">
             Forgot Password?
           </Button>
-          <Button variant="outline" onClick={() => navigate('/login')} className="border-purple-400 text-purple-400 hover:text-white bg-purple-900 hover:bg-purple-800">
+          <Button variant="outline" onClick={() => navigate('/login')} className="border-purple-400 text-purple-400 hover:text-white bg-purple-800 hover:bg-purple-700">
             Sign In
           </Button>
           <Button onClick={() => navigate('/signup')} className="bg-purple-600 hover:bg-purple-700 text-white">
@@ -26,7 +26,7 @@ const C7LinkHeroSection = () => {
         <div className="text-center">
           {/* QR Code Icon */}
           <div className="flex justify-center mb-6">
-            <Button onClick={() => navigate('/qr-scanner')} variant="ghost" size="lg" className="p-4 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-400/30 rounded-full transition-all duration-300">
+            <Button onClick={() => navigate('/qr-scanner')} variant="ghost" size="lg" className="p-4 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-400/30 rounded-full transition-all duration-300 py-[40px] px-[40px]">
               <QrCode size={32} className="text-purple-300" />
             </Button>
           </div>
