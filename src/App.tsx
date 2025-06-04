@@ -25,6 +25,7 @@ import ReportAbuse from "./pages/ReportAbuse";
 import News from "./pages/News";
 import LiveNewsStream from "./pages/LiveNewsStream";
 import LifeUpdates from "./pages/LifeUpdates";
+import C7LinkPromo from "./pages/C7LinkPromo";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -37,6 +38,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/promo" element={<C7LinkPromo />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/profile" element={<ProfileUpload />} />
