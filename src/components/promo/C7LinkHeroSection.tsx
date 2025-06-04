@@ -47,9 +47,7 @@ const C7LinkHeroSection = () => {
             <Button onClick={() => navigate('/signup')} className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 text-lg rounded-full flex items-center gap-2">
               Get Started <ArrowRight size={20} />
             </Button>
-            <Button onClick={() => setIsVideoOpen(true)} variant="outline" className="border-purple-400 text-purple-400 hover:bg-purple-400 hover:text-white px-8 py-4 text-lg rounded-full">
-              Try Demo
-            </Button>
+            <Button onClick={() => setIsVideoOpen(true)} variant="outline" className="border-purple-400 text-purple-400 hover:text-white px-8 py-4 text-lg rounded-full bg-violet-900 hover:bg-violet-800">View Demo</Button>
           </div>
         </div>
       </div>
