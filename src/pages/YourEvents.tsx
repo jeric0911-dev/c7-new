@@ -1,11 +1,9 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
-import { Calendar, MapPin, Users, Clock, Eye, Edit, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
+import EventsTab from '@/components/events/EventsTab';
 
 const YourEvents = () => {
   const navigate = useNavigate();
@@ -96,69 +94,13 @@ const YourEvents = () => {
     console.log('Delete event:', eventId);
   };
 
-  const EventCard = ({ event, showActions = false }: { event: any; showActions?: boolean }) => (
-    <Card className="mb-4 bg-black/60 border-white/20">
-      <CardHeader>
-        <div className="flex justify-between items-start">
-          <div>
-            <CardTitle className="text-white text-lg">{event.title}</CardTitle>
-            <Badge variant={event.status === 'upcoming' ? 'default' : 'secondary'} className="mt-2">
-              {event.status === 'upcoming' ? 'Upcoming' : 'Completed'}
-            </Badge>
-          </div>
-          {showActions && (
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleViewEvent(event.id)}
-                className="text-gray-400 hover:text-white"
-              >
-                <Eye size={16} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleEditEvent(event.id)}
-                className="text-gray-400 hover:text-white"
-              >
-                <Edit size={16} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleDeleteEvent(event.id)}
-                className="text-gray-400 hover:text-red-400"
-              >
-                <Trash2 size={16} />
-              </Button>
-            </div>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent>
-        <p className="text-gray-300 mb-4">{event.description}</p>
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-gray-400">
-            <Calendar size={16} />
-            <span>{event.date}</span>
-          </div>
-          <div className="flex items-center gap-2 text-gray-400">
-            <Clock size={16} />
-            <span>{event.time}</span>
-          </div>
-          <div className="flex items-center gap-2 text-gray-400">
-            <MapPin size={16} />
-            <span>{event.location}</span>
-          </div>
-          <div className="flex items-center gap-2 text-gray-400">
-            <Users size={16} />
-            <span>{event.attendees}/{event.maxAttendees} attendees</span>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
+  const handleCreateEvent = () => {
+    navigate('/event/create');
+  };
+
+  const handleDiscoverEvents = () => {
+    navigate('/event');
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white pb-24">
@@ -169,7 +111,7 @@ const YourEvents = () => {
             Your Events
           </h1>
           <Button
-            onClick={() => navigate('/event/create')}
+            onClick={handleCreateEvent}
             className="bg-purple-600 hover:bg-purple-700 text-white"
           >
             Create Event
@@ -179,60 +121,15 @@ const YourEvents = () => {
 
       {/* Content */}
       <div className="px-4 sm:px-6 pb-6">
-        <Tabs defaultValue="created" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-black/60 border border-white/20">
-            <TabsTrigger value="created" className="text-white data-[state=active]:bg-purple-600">
-              Created Events ({createdEvents.length})
-            </TabsTrigger>
-            <TabsTrigger value="attended" className="text-white data-[state=active]:bg-purple-600">
-              Attended Events ({attendedEvents.length})
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="created" className="mt-6">
-            {createdEvents.length > 0 ? (
-              <div>
-                {createdEvents.map((event) => (
-                  <EventCard key={event.id} event={event} showActions={true} />
-                ))}
-              </div>
-            ) : (
-              <Card className="bg-black/60 border-white/20 text-center py-12">
-                <CardContent>
-                  <p className="text-gray-400 mb-4">You haven't created any events yet.</p>
-                  <Button
-                    onClick={() => navigate('/event/create')}
-                    className="bg-purple-600 hover:bg-purple-700 text-white"
-                  >
-                    Create Your First Event
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-
-          <TabsContent value="attended" className="mt-6">
-            {attendedEvents.length > 0 ? (
-              <div>
-                {attendedEvents.map((event) => (
-                  <EventCard key={event.id} event={event} showActions={false} />
-                ))}
-              </div>
-            ) : (
-              <Card className="bg-black/60 border-white/20 text-center py-12">
-                <CardContent>
-                  <p className="text-gray-400 mb-4">You haven't attended any events yet.</p>
-                  <Button
-                    onClick={() => navigate('/event')}
-                    className="bg-purple-600 hover:bg-purple-700 text-white"
-                  >
-                    Discover Events
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-        </Tabs>
+        <EventsTab
+          createdEvents={createdEvents}
+          attendedEvents={attendedEvents}
+          onView={handleViewEvent}
+          onEdit={handleEditEvent}
+          onDelete={handleDeleteEvent}
+          onCreateEvent={handleCreateEvent}
+          onDiscoverEvents={handleDiscoverEvents}
+        />
       </div>
 
       {/* Footer Navigation */}
