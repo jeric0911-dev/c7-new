@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -67,6 +68,7 @@ const App = () => (
           <Route path="/payment" element={<Payment />} />
           <Route path="/ai-matches" element={<AIMatches />} />
           <Route path="/report-abuse/:profileId" element={<ReportAbuse />} />
+          <Route path="/your-events" element={<YourEvents />} />
           {/* Admin Routes */}
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
