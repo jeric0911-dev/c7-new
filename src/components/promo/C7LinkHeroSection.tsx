@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, QrCode } from 'lucide-react';
@@ -11,6 +10,32 @@ const C7LinkHeroSection = () => {
 
   return (
     <div className="relative overflow-hidden">
+      {/* Header with Auth Buttons */}
+      <div className="relative z-10 p-4">
+        <div className="flex justify-end items-center gap-3">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/login')}
+            className="text-purple-300 hover:text-white hover:bg-purple-600/30"
+          >
+            Forgot Password?
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => navigate('/login')}
+            className="border-purple-400 text-purple-400 hover:bg-purple-400 hover:text-white"
+          >
+            Sign In
+          </Button>
+          <Button
+            onClick={() => navigate('/signup')}
+            className="bg-purple-600 hover:bg-purple-700 text-white"
+          >
+            Sign Up
+          </Button>
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center">
           {/* QR Code Icon */}
