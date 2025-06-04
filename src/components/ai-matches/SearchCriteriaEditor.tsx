@@ -10,14 +10,6 @@ interface SearchCriteriaEditorProps {
   matchedProfilesCount: number;
 }
 
-// Extend the Window interface for speech recognition
-declare global {
-  interface Window {
-    webkitSpeechRecognition?: any;
-    SpeechRecognition?: any;
-  }
-}
-
 const SearchCriteriaEditor = ({ matchedProfilesCount }: SearchCriteriaEditorProps) => {
   const { toast } = useToast();
   const [isEditingCriteria, setIsEditingCriteria] = useState(false);
