@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -33,6 +32,7 @@ import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import YourEvents from "./pages/YourEvents";
+import Welcome from "./pages/Welcome";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +44,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<C7LinkPromo />} />
+          <Route path="/welcome" element={<Welcome />} />
           <Route path="/qr-scanner" element={<QRCodeScanner />} />
           <Route path="/promo" element={<C7LinkPromo />} />
           <Route path="/about" element={<About />} />
