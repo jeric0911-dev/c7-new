@@ -30,7 +30,7 @@ const C7LinkFeaturesSection = () => {
     },
     {
       icon: <UserCheck size={32} className="text-purple-400" />,
-      title: "Relevant Contact Functionality",
+      title: "Relevant Contacts Functionality",
       description: "Manage your professional network with smart contact organization and meaningful connection tracking.",
       screenshot: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=800&fit=crop"
     }
