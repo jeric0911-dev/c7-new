@@ -1,10 +1,13 @@
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import VideoDemo from '@/components/VideoDemo';
 
 const C7LinkHeroSection = () => {
   const navigate = useNavigate();
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   return (
     <div className="relative overflow-hidden">
@@ -34,7 +37,7 @@ const C7LinkHeroSection = () => {
               Get Started <ArrowRight size={20} />
             </Button>
             <Button 
-              onClick={() => navigate('/')}
+              onClick={() => setIsVideoOpen(true)}
               variant="outline"
               className="border-purple-400 text-purple-400 hover:bg-purple-400 hover:text-white px-8 py-4 text-lg rounded-full"
             >
@@ -49,6 +52,9 @@ const C7LinkHeroSection = () => {
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
+
+      {/* Video Demo Modal */}
+      <VideoDemo isOpen={isVideoOpen} onClose={() => setIsVideoOpen(false)} />
     </div>
   );
 };
