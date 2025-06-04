@@ -9,6 +9,7 @@ import ProfileUpload from "./pages/ProfileUpload";
 import EventPage from "./pages/EventPage";
 import EventCreate from "./pages/EventCreate";
 import QRCodePage from "./pages/QRCode";
+import QRCodeScanner from "./pages/QRCodeScanner";
 import Contacts from "./pages/Contacts";
 import DirectMessage from "./pages/DirectMessage";
 import MeetupRequest from "./pages/MeetupRequest";
@@ -39,7 +40,8 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
+          <Route path="/" element={<C7LinkPromo />} />
+          <Route path="/qr-scanner" element={<QRCodeScanner />} />
           <Route path="/promo" element={<C7LinkPromo />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />

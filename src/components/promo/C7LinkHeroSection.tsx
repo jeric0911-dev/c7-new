@@ -16,7 +16,7 @@ const C7LinkHeroSection = () => {
           {/* QR Code Icon */}
           <div className="flex justify-center mb-6">
             <Button
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/qr-scanner')}
               variant="ghost"
               size="lg"
               className="p-4 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-400/30 rounded-full transition-all duration-300"
