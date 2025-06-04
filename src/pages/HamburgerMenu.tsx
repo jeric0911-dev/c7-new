@@ -49,6 +49,15 @@ const HamburgerMenu = () => {
     },
     {
       icon: Users,
+      label: 'Your Events',
+      action: () => {
+        navigate('/your-events');
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200'
+    },
+    {
+      icon: Users,
       label: 'Create Crowd',
       action: () => {
         navigate('/create-crowd');
