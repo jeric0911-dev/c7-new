@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,6 +33,17 @@ const YourEvents = () => {
       maxAttendees: 20,
       status: "upcoming",
       description: "Explore nature with fellow outdoor enthusiasts."
+    },
+    {
+      id: 5,
+      title: "Book Club Meeting",
+      date: "2024-06-25",
+      time: "19:00",
+      location: "Central Library",
+      attendees: 8,
+      maxAttendees: 15,
+      status: "upcoming",
+      description: "Monthly discussion of our latest book selection."
     }
   ]);
 
@@ -59,6 +69,17 @@ const YourEvents = () => {
       maxAttendees: 30,
       status: "completed",
       description: "Learn basic photography techniques."
+    },
+    {
+      id: 6,
+      title: "Art Gallery Opening",
+      date: "2024-05-20",
+      time: "17:30",
+      location: "Modern Art Museum",
+      attendees: 45,
+      maxAttendees: 50,
+      status: "completed",
+      description: "Exhibition opening featuring local artists."
     }
   ]);
 
