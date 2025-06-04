@@ -26,6 +26,7 @@ import News from "./pages/News";
 import LiveNewsStream from "./pages/LiveNewsStream";
 import LifeUpdates from "./pages/LifeUpdates";
 import C7LinkPromo from "./pages/C7LinkPromo";
+import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
@@ -40,6 +41,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/promo" element={<C7LinkPromo />} />
+          <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
