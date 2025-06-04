@@ -8,14 +8,6 @@ import { Send, Mic, MicOff, Square, Speaker } from 'lucide-react';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 
-// Extend the Window interface for speech recognition
-declare global {
-  interface Window {
-    webkitSpeechRecognition?: any;
-    SpeechRecognition?: any;
-  }
-}
-
 interface CustomMessageFormProps {
   customMessage: string;
   setCustomMessage: (message: string) => void;
@@ -69,12 +61,13 @@ const CustomMessageForm = ({
   };
 
   const startVoiceToText = () => {
-    if (!window.webkitSpeechRecognition && !window.SpeechRecognition) {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    
+    if (!SpeechRecognition) {
       alert('Speech recognition is not supported in your browser');
       return;
     }
 
-    const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
     const recognition = new SpeechRecognition();
     
     recognition.continuous = true;
@@ -161,7 +154,7 @@ const CustomMessageForm = ({
             placeholder="Write your meetup request here or use voice..."
             value={customMessage}
             onChange={(e) => setCustomMessage(e.target.value)}
-            className="min-h-[100px] sm:min-h-[120px] bg-input border-border text-foreground placeholder-muted-foreground resize-none pr-20"
+            className="min-h-[100px] sm:min-h-[120px] bg-input border-2 border-purple-500 text-foreground placeholder-muted-foreground resize-none pr-20"
             rows={4}
           />
           <div className="absolute top-2 right-2 flex gap-2">
