@@ -1,21 +1,51 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Download, Share2, User, ArrowLeft, QrCode, Eye } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Download, Share2, User, ArrowLeft, QrCode, Eye, Copy } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import FooterNavigation from '@/components/FooterNavigation';
 
 const QRCodePage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [qrCodeUrl] = useState('https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://app.lovable.dev/event/surge-2025');
+  const [searchParams] = useSearchParams();
+  
+  const eventId = searchParams.get('eventId');
+  const qrCodeFromUrl = searchParams.get('qrCode');
+  const eventUrlFromUrl = searchParams.get('eventUrl');
+  
+  const [eventData, setEventData] = useState<any>(null);
+  const [qrCodeUrl, setQrCodeUrl] = useState(qrCodeFromUrl || '');
+  const [eventUrl, setEventUrl] = useState(eventUrlFromUrl || '');
+
+  useEffect(() => {
+    if (eventId) {
+      // Load event data from localStorage (in real app this would be from database)
+      const storedData = localStorage.getItem(`event-${eventId}`);
+      if (storedData) {
+        const data = JSON.parse(storedData);
+        setEventData(data);
+        if (!qrCodeUrl) setQrCodeUrl(data.qrCodeUrl);
+        if (!eventUrl) setEventUrl(data.eventUrl);
+      }
+    }
+    
+    // Fallback if no URL params
+    if (!qrCodeUrl) {
+      const fallbackEventUrl = `https://app.lovable.dev/event/${eventId || 'demo'}`;
+      const fallbackQrCode = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(fallbackEventUrl)}`;
+      setQrCodeUrl(fallbackQrCode);
+      setEventUrl(fallbackEventUrl);
+    }
+  }, [eventId, qrCodeUrl, eventUrl]);
 
   const handleDownloadQR = () => {
     const link = document.createElement('a');
     link.href = qrCodeUrl;
-    link.download = 'event-qr-code.png';
+    link.download = `${eventData?.name || 'event'}-qr-code.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -81,12 +111,10 @@ const QRCodePage = () => {
   };
 
   const handleShareQR = async () => {
-    const eventUrl = 'https://app.lovable.dev/event/surge-2025';
-    
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Join Surge 2025',
+          title: `Join ${eventData?.name || 'Our Event'}`,
           text: 'Scan this QR code to join our event!',
           url: eventUrl,
         });
@@ -103,8 +131,20 @@ const QRCodePage = () => {
     }
   };
 
+  const handleCopyEventLink = async () => {
+    await navigator.clipboard.writeText(eventUrl);
+    toast({
+      title: "Event Link Copied",
+      description: "Shareable event link has been copied to your clipboard.",
+    });
+  };
+
   const handleViewEvent = () => {
-    navigate('/event');
+    if (eventId) {
+      navigate(`/event?id=${eventId}`);
+    } else {
+      navigate('/event');
+    }
   };
 
   return (
@@ -138,8 +178,15 @@ const QRCodePage = () => {
           <CardContent className="space-y-6">
             {/* Event Info */}
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-bold text-foreground">Surge 2025</h2>
-              <p className="text-muted-foreground">Portland, OR</p>
+              <h2 className="text-2xl font-bold text-foreground">
+                {eventData?.name || 'Your Event'}
+              </h2>
+              <p className="text-muted-foreground">
+                {eventData?.location || 'Location TBD'}
+              </p>
+              {eventId && (
+                <p className="text-xs text-muted-foreground">Event ID: {eventId}</p>
+              )}
               <div className="flex items-center justify-center gap-3 mt-4">
                 <Avatar className="w-10 h-10">
                   <AvatarImage src="" />
@@ -147,7 +194,7 @@ const QRCodePage = () => {
                     <User size={20} />
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-foreground font-medium">Admin</span>
+                <span className="text-foreground font-medium">Event Creator</span>
               </div>
             </div>
 
@@ -159,6 +206,27 @@ const QRCodePage = () => {
                   alt="Event QR Code" 
                   className="w-64 h-64"
                 />
+              </div>
+            </div>
+
+            {/* Shareable Event Link */}
+            <div className="bg-secondary/10 border border-border rounded-lg p-4">
+              <p className="text-foreground text-sm font-medium mb-2">Shareable Event Link:</p>
+              <div className="flex items-center gap-2">
+                <input 
+                  type="text" 
+                  value={eventUrl}
+                  readOnly
+                  className="flex-1 bg-background border border-border rounded px-3 py-2 text-sm text-foreground"
+                />
+                <Button
+                  onClick={handleCopyEventLink}
+                  variant="outline"
+                  size="icon"
+                  className="shrink-0"
+                >
+                  <Copy size={16} />
+                </Button>
               </div>
             </div>
 

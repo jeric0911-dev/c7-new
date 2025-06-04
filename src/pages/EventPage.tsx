@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
 import EventHeader from '@/components/event/EventHeader';
 import EventAdminContact from '@/components/event/EventAdminContact';
@@ -11,10 +11,25 @@ import EventProfileCard from '@/components/event/EventProfileCard';
 const EventPage = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const eventId = searchParams.get('id');
+  
   const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
   const [activeButton, setActiveButton] = useState<'crowd' | 'ai-match'>('crowd');
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
+  const [eventData, setEventData] = useState<any>(null);
+  
+  useEffect(() => {
+    if (eventId) {
+      // Load event data from localStorage (in real app this would be from database)
+      const storedData = localStorage.getItem(`event-${eventId}`);
+      if (storedData) {
+        const data = JSON.parse(storedData);
+        setEventData(data);
+      }
+    }
+  }, [eventId]);
   
   useEffect(() => {
     const handleScroll = () => {
@@ -91,14 +106,19 @@ const EventPage = () => {
     }
   ];
 
+  // Use event data if available, otherwise fall back to defaults
+  const eventTitle = eventData?.name || "Startup Founders: Where are they... now?";
+  const eventLocation = eventData?.location || "Portland, OR";
+  const eventHeaderImage = eventData?.headerImage || "/lovable-uploads/85a194e8-78e1-4225-a7c4-53a08ba977c7.png";
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header - slides up/down based on scroll */}
       <div className={`transition-transform duration-300 ${isHeaderVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <EventHeader
-          title="Startup Founders: Where are they... now?"
-          location="Portland, OR"
-          headerImage="/lovable-uploads/85a194e8-78e1-4225-a7c4-53a08ba977c7.png"
+          title={eventTitle}
+          location={eventLocation}
+          headerImage={eventHeaderImage}
         />
         <EventAdminContact />
       </div>
@@ -111,6 +131,32 @@ const EventPage = () => {
           onAiMatchClick={handleAiMatchClick}
         />
       </div>
+
+      {/* Event Info Banner */}
+      {eventId && (
+        <div className="px-6 mb-4">
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-purple-300">Event ID: {eventId}</p>
+                {eventData?.eventUrl && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    Event Link: {eventData.eventUrl}
+                  </p>
+                )}
+              </div>
+              {eventData?.qrCodeUrl && (
+                <button
+                  onClick={() => navigate(`/event/qr-code?eventId=${eventId}`)}
+                  className="text-purple-300 hover:text-purple-200 text-sm underline"
+                >
+                  View QR Code
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Profile Cards */}
       <div className="space-y-4 px-6">

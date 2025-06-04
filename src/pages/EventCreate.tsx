@@ -1,8 +1,8 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import EventCreateHeader from '@/components/event/EventCreateHeader';
 import EventImageUpload from '@/components/event/EventImageUpload';
@@ -13,6 +13,9 @@ import EventSettingsSection from '@/components/event/EventSettingsSection';
 const EventCreate = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const eventId = searchParams.get('eventId');
+  
   const [headerImage, setHeaderImage] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     eventName: '',
@@ -24,6 +27,13 @@ const EventCreate = () => {
     publicEvent: true,
     allowEarlyNetworking: false
   });
+
+  useEffect(() => {
+    // If no eventId is provided, redirect to home
+    if (!eventId) {
+      navigate('/');
+    }
+  }, [eventId, navigate]);
 
   const handleHeaderImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -50,16 +60,59 @@ const EventCreate = () => {
     }));
   };
 
+  const generateQRCode = (eventId: string, eventName: string) => {
+    const eventUrl = `https://app.lovable.dev/event/${eventId}`;
+    const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(eventUrl)}`;
+    
+    // Store event data in localStorage (in real app this would be in database)
+    const eventData = {
+      id: eventId,
+      name: eventName || 'Untitled Event',
+      location: formData.location || 'TBD',
+      date: eventStartDate?.toISOString() || new Date().toISOString(),
+      qrCodeUrl,
+      eventUrl,
+      headerImage,
+      ...switches
+    };
+    
+    localStorage.setItem(`event-${eventId}`, JSON.stringify(eventData));
+    return { qrCodeUrl, eventUrl };
+  };
+
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Event created:', { ...formData, eventStartDate, ...switches });
+    
+    if (!eventId) {
+      toast({
+        title: "Error",
+        description: "No event ID found. Please try creating the event again.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!formData.eventName.trim()) {
+      toast({
+        title: "Event Name Required",
+        description: "Please enter a name for your event.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    console.log('Event created:', { eventId, ...formData, eventStartDate, ...switches });
+    
+    // Generate QR code and store event data
+    const { qrCodeUrl, eventUrl } = generateQRCode(eventId, formData.eventName);
     
     toast({
-      title: "Event Created",
-      description: "Your event has been created successfully!",
+      title: "Event Created Successfully!",
+      description: "Your QR code has been generated.",
     });
     
-    navigate('/livenewsstream');
+    // Navigate to QR code page with event data
+    navigate(`/event/qr-code?eventId=${eventId}&qrCode=${encodeURIComponent(qrCodeUrl)}&eventUrl=${encodeURIComponent(eventUrl)}`);
   };
 
   return (
@@ -71,6 +124,9 @@ const EventCreate = () => {
         <Card className="bg-card border-border backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-card-foreground text-center">Event Information</CardTitle>
+            {eventId && (
+              <p className="text-sm text-muted-foreground text-center">Event ID: {eventId}</p>
+            )}
           </CardHeader>
           <CardContent>
             <form onSubmit={handleNext} className="space-y-6">
@@ -99,7 +155,7 @@ const EventCreate = () => {
                   type="submit"
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
                 >
-                  Create Event & Start Live Stream
+                  Generate QR Code & Complete Event
                 </Button>
               </div>
             </form>
