@@ -13,7 +13,7 @@ const C7LinkHeroSection = () => {
           <Button variant="ghost" onClick={() => navigate('/login')} className="text-purple-300 hover:text-white hover:bg-purple-600/30">
             Forgot Password?
           </Button>
-          <Button variant="outline" onClick={() => navigate('/login')} className="border-purple-400 text-purple-400 hover:text-white bg-purple-800 hover:bg-purple-700">
+          <Button variant="outline" onClick={() => navigate('/login')} className="border-purple-400 text-purple-400 hover:text-white bg-violet-900 hover:bg-violet-800">
             Sign In
           </Button>
           <Button onClick={() => navigate('/signup')} className="bg-purple-600 hover:bg-purple-700 text-white">
