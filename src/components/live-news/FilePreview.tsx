@@ -1,5 +1,5 @@
 
-import { FileText } from 'lucide-react';
+import { FileText, Download } from 'lucide-react';
 
 interface PostFile {
   url: string;
@@ -13,6 +13,15 @@ interface FilePreviewProps {
 
 const FilePreview = ({ files }: FilePreviewProps) => {
   if (files.length === 0) return null;
+
+  const downloadPdf = (file: PostFile) => {
+    const link = document.createElement('a');
+    link.href = file.url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className="px-4 pb-3">
@@ -36,9 +45,18 @@ const FilePreview = ({ files }: FilePreviewProps) => {
             </div>
           )}
           {file.type === 'pdf' && (
-            <div className="w-full h-32 bg-gradient-to-br from-red-900/30 to-purple-900/30 rounded-lg flex items-center justify-center border border-purple-500/30">
-              <FileText size={32} className="text-red-400" />
-              <span className="text-xs text-purple-200 ml-2">{file.name}</span>
+            <div 
+              className="w-full h-32 bg-gradient-to-br from-red-900/30 to-purple-900/30 rounded-lg flex items-center justify-center border border-purple-500/30 cursor-pointer hover:bg-red-900/40 transition-colors"
+              onClick={() => downloadPdf(file)}
+            >
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <FileText size={32} className="text-red-400" />
+                  <Download size={20} className="text-purple-400" />
+                </div>
+                <span className="text-xs text-purple-200">{file.name}</span>
+                <p className="text-xs text-purple-300 mt-1">Click to download</p>
+              </div>
             </div>
           )}
         </div>
