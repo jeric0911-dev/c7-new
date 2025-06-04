@@ -2,6 +2,7 @@
 import C7LinkLogo from '@/components/C7LinkLogo';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { Facebook, X } from 'lucide-react';
 
 const C7LinkFooter = () => {
   const navigate = useNavigate();
@@ -22,6 +23,40 @@ const C7LinkFooter = () => {
             >
               Contact
             </Button>
+            <div className="flex gap-3">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-purple-400 hover:text-white hover:bg-purple-600/30"
+                onClick={() => window.open('https://twitter.com/c7link', '_blank')}
+              >
+                <X size={18} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-purple-400 hover:text-white hover:bg-purple-600/30"
+                onClick={() => window.open('https://facebook.com/c7link', '_blank')}
+              >
+                <Facebook size={18} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-purple-400 hover:text-white hover:bg-purple-600/30"
+                onClick={() => window.open('https://substack.com/c7link', '_blank')}
+              >
+                <span className="text-sm font-bold">S</span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-purple-400 hover:text-white hover:bg-purple-600/30"
+                onClick={() => window.open('https://truthsocial.com/c7link', '_blank')}
+              >
+                <span className="text-sm font-bold">T</span>
+              </Button>
+            </div>
             <div className="text-purple-300 text-sm">
               © 2025 C7Link. All rights reserved.
             </div>

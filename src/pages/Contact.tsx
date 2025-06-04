@@ -30,12 +30,21 @@ const Contact = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Simulate form submission
+    // Create mailto link with form data
+    const subject = encodeURIComponent(formData.subject || 'Contact Form Submission');
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+    );
+    const mailtoLink = `mailto:c7link@proton.me?subject=${subject}&body=${body}`;
+    
+    // Open email client
+    window.location.href = mailtoLink;
+    
     console.log('Contact form submitted:', formData);
     
     toast({
-      title: "Message Sent!",
-      description: "Thank you for contacting us. We'll get back to you soon.",
+      title: "Opening Email Client",
+      description: "Your email client will open with the message pre-filled.",
     });
 
     // Reset form
@@ -76,15 +85,15 @@ const Contact = () => {
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-3">
                   <Mail className="text-purple-400" size={20} />
-                  <span className="text-purple-200">hello@c7link.com</span>
+                  <span className="text-purple-200">c7link@proton.me</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="text-purple-400" size={20} />
-                  <span className="text-purple-200">+1 (555) 123-4567</span>
+                  <span className="text-purple-200">503-504-4785</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <MapPin className="text-purple-400" size={20} />
-                  <span className="text-purple-200">San Francisco, CA</span>
+                  <span className="text-purple-200">Portland, OR</span>
                 </div>
               </CardContent>
             </Card>
