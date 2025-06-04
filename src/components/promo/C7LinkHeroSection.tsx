@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, QrCode } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import VideoDemo from '@/components/VideoDemo';
 
@@ -13,6 +13,18 @@ const C7LinkHeroSection = () => {
     <div className="relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center">
+          {/* QR Code Icon */}
+          <div className="flex justify-center mb-6">
+            <Button
+              onClick={() => navigate('/')}
+              variant="ghost"
+              size="lg"
+              className="p-4 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-400/30 rounded-full transition-all duration-300"
+            >
+              <QrCode size={32} className="text-purple-300" />
+            </Button>
+          </div>
+          
           <div className="flex justify-center mb-8">
             <img 
               src="/lovable-uploads/4f4028be-dd8f-4fa1-a11c-635c51f719a7.png"
