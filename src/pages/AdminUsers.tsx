@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
-import { Search, Eye, Crown, User, Calendar, Activity } from 'lucide-react';
+import { Search, Eye, Crown, User, Calendar, Activity, Pause, Ban } from 'lucide-react';
 import C7LinkLogo from '@/components/C7LinkLogo';
+import { useToast } from '@/hooks/use-toast';
 
 // Mock users data
 const mockUsers = [
@@ -18,6 +20,7 @@ const mockUsers = [
     name: 'John Doe',
     email: 'john.doe@email.com',
     accountType: 'Paid',
+    status: 'Active',
     eventsCreated: 3,
     eventsAttended: ['Tech Innovation Summit 2024', 'AI Workshop', 'Startup Pitch Night'],
     joinDate: '2024-01-15',
@@ -36,6 +39,7 @@ const mockUsers = [
     name: 'Sarah Smith',
     email: 'sarah.smith@email.com',
     accountType: 'Free',
+    status: 'Active',
     eventsCreated: 1,
     eventsAttended: ['Healthcare Professionals Network'],
     joinDate: '2024-02-20',
@@ -53,6 +57,7 @@ const mockUsers = [
     name: 'Mike Johnson',
     email: 'mike.johnson@email.com',
     accountType: 'Paid',
+    status: 'Paused',
     eventsCreated: 5,
     eventsAttended: ['Digital Marketing Expo', 'Tech Innovation Summit 2024', 'Business Networking', 'Startup Pitch Night', 'AI Workshop'],
     joinDate: '2023-11-10',
@@ -70,9 +75,11 @@ const mockUsers = [
 
 const AdminUsers = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [accountFilter, setAccountFilter] = useState('all');
+  const [users, setUsers] = useState(mockUsers);
 
   useEffect(() => {
     const isAuthenticated = localStorage.getItem('adminAuthenticated');
@@ -81,13 +88,42 @@ const AdminUsers = () => {
     }
   }, [navigate]);
 
-  const filteredUsers = mockUsers.filter(user => {
+  const filteredUsers = users.filter(user => {
     const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          user.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesFilter = accountFilter === 'all' || 
                          user.accountType.toLowerCase() === accountFilter.toLowerCase();
     return matchesSearch && matchesFilter;
   });
+
+  const handlePauseUser = (userId: string) => {
+    setUsers(prevUsers => 
+      prevUsers.map(user => 
+        user.id === userId 
+          ? { ...user, status: user.status === 'Active' ? 'Paused' : 'Active' }
+          : user
+      )
+    );
+    
+    const user = users.find(u => u.id === userId);
+    const newStatus = user?.status === 'Active' ? 'Paused' : 'Active';
+    
+    toast({
+      title: `Account ${newStatus}`,
+      description: `User ${user?.name} account has been ${newStatus.toLowerCase()}.`,
+    });
+  };
+
+  const handleDeleteUser = (userId: string) => {
+    const user = users.find(u => u.id === userId);
+    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
+    
+    toast({
+      title: "Account Deleted",
+      description: `User ${user?.name} has been permanently deleted.`,
+      variant: "destructive"
+    });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white">
@@ -163,6 +199,7 @@ const AdminUsers = () => {
                   <TableHead className="text-purple-300">Name</TableHead>
                   <TableHead className="text-purple-300">Email</TableHead>
                   <TableHead className="text-purple-300">Account Type</TableHead>
+                  <TableHead className="text-purple-300">Status</TableHead>
                   <TableHead className="text-purple-300">Events Created</TableHead>
                   <TableHead className="text-purple-300">Join Date</TableHead>
                   <TableHead className="text-purple-300">Actions</TableHead>
@@ -185,6 +222,11 @@ const AdminUsers = () => {
                         {user.accountType}
                       </Badge>
                     </TableCell>
+                    <TableCell>
+                      <Badge variant={user.status === 'Active' ? 'default' : 'secondary'} className={user.status === 'Active' ? 'bg-green-600' : 'bg-yellow-600'}>
+                        {user.status}
+                      </Badge>
+                    </TableCell>
                     <TableCell className="text-gray-300">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-4 w-4" />
@@ -195,80 +237,150 @@ const AdminUsers = () => {
                       {new Date(user.joinDate).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedUser(user)}
-                            className="border-purple-400 text-purple-400"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="bg-gray-900 border-purple-400/30 max-w-4xl">
-                          <DialogHeader>
-                            <DialogTitle className="text-purple-400">
-                              User Profile: {selectedUser?.name}
-                            </DialogTitle>
-                          </DialogHeader>
-                          {selectedUser && (
-                            <div className="space-y-6">
-                              <div className="grid grid-cols-2 gap-6">
-                                <div>
-                                  <h3 className="font-semibold text-white mb-3">User Information</h3>
-                                  <div className="space-y-2 text-sm">
-                                    <p><span className="text-purple-300">ID:</span> {selectedUser.id}</p>
-                                    <p><span className="text-purple-300">Email:</span> {selectedUser.email}</p>
-                                    <p><span className="text-purple-300">Account Type:</span> 
-                                      <Badge variant={selectedUser.accountType === 'Paid' ? 'default' : 'secondary'} className={`ml-2 ${selectedUser.accountType === 'Paid' ? 'bg-green-600' : 'bg-gray-600'}`}>
-                                        {selectedUser.accountType === 'Paid' && <Crown className="h-3 w-3 mr-1" />}
-                                        {selectedUser.accountType}
-                                      </Badge>
-                                    </p>
-                                    <p><span className="text-purple-300">Join Date:</span> {new Date(selectedUser.joinDate).toLocaleDateString()}</p>
-                                    <p><span className="text-purple-300">Last Active:</span> {new Date(selectedUser.lastActive).toLocaleDateString()}</p>
-                                    <p><span className="text-purple-300">Events Created:</span> {selectedUser.eventsCreated}</p>
+                      <div className="flex gap-2">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setSelectedUser(user)}
+                              className="border-purple-400 text-purple-400"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="bg-gray-900 border-purple-400/30 max-w-4xl">
+                            <DialogHeader>
+                              <DialogTitle className="text-purple-400">
+                                User Profile: {selectedUser?.name}
+                              </DialogTitle>
+                            </DialogHeader>
+                            {selectedUser && (
+                              <div className="space-y-6">
+                                <div className="grid grid-cols-2 gap-6">
+                                  <div>
+                                    <h3 className="font-semibold text-white mb-3">User Information</h3>
+                                    <div className="space-y-2 text-sm">
+                                      <p><span className="text-purple-300">ID:</span> {selectedUser.id}</p>
+                                      <p><span className="text-purple-300">Email:</span> {selectedUser.email}</p>
+                                      <p><span className="text-purple-300">Account Type:</span> 
+                                        <Badge variant={selectedUser.accountType === 'Paid' ? 'default' : 'secondary'} className={`ml-2 ${selectedUser.accountType === 'Paid' ? 'bg-green-600' : 'bg-gray-600'}`}>
+                                          {selectedUser.accountType === 'Paid' && <Crown className="h-3 w-3 mr-1" />}
+                                          {selectedUser.accountType}
+                                        </Badge>
+                                      </p>
+                                      <p><span className="text-purple-300">Status:</span> 
+                                        <Badge variant={selectedUser.status === 'Active' ? 'default' : 'secondary'} className={`ml-2 ${selectedUser.status === 'Active' ? 'bg-green-600' : 'bg-yellow-600'}`}>
+                                          {selectedUser.status}
+                                        </Badge>
+                                      </p>
+                                      <p><span className="text-purple-300">Join Date:</span> {new Date(selectedUser.joinDate).toLocaleDateString()}</p>
+                                      <p><span className="text-purple-300">Last Active:</span> {new Date(selectedUser.lastActive).toLocaleDateString()}</p>
+                                      <p><span className="text-purple-300">Events Created:</span> {selectedUser.eventsCreated}</p>
+                                    </div>
+                                  </div>
+                                  
+                                  <div>
+                                    <h3 className="font-semibold text-white mb-3">Events Attended</h3>
+                                    <div className="space-y-1">
+                                      {selectedUser.eventsAttended.map((event: string, index: number) => (
+                                        <div key={index} className="text-sm text-gray-300 bg-gray-800 px-2 py-1 rounded">
+                                          {event}
+                                        </div>
+                                      ))}
+                                    </div>
                                   </div>
                                 </div>
                                 
                                 <div>
-                                  <h3 className="font-semibold text-white mb-3">Events Attended</h3>
-                                  <div className="space-y-1">
-                                    {selectedUser.eventsAttended.map((event: string, index: number) => (
-                                      <div key={index} className="text-sm text-gray-300 bg-gray-800 px-2 py-1 rounded">
-                                        {event}
-                                      </div>
-                                    ))}
-                                  </div>
+                                  <h3 className="font-semibold text-white mb-4">User Activity Graph</h3>
+                                  <ResponsiveContainer width="100%" height={300}>
+                                    <BarChart data={selectedUser.activity}>
+                                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                                      <XAxis dataKey="month" stroke="#9CA3AF" />
+                                      <YAxis stroke="#9CA3AF" />
+                                      <Tooltip 
+                                        contentStyle={{ 
+                                          backgroundColor: '#1F2937', 
+                                          border: '1px solid #7C3AED',
+                                          borderRadius: '8px',
+                                          color: '#fff'
+                                        }} 
+                                      />
+                                      <Bar dataKey="events" fill="#8B5CF6" name="Events" />
+                                      <Bar dataKey="messages" fill="#06B6D4" name="Messages" />
+                                      <Bar dataKey="connections" fill="#10B981" name="Connections" />
+                                    </BarChart>
+                                  </ResponsiveContainer>
                                 </div>
                               </div>
-                              
-                              <div>
-                                <h3 className="font-semibold text-white mb-4">User Activity Graph</h3>
-                                <ResponsiveContainer width="100%" height={300}>
-                                  <BarChart data={selectedUser.activity}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                                    <XAxis dataKey="month" stroke="#9CA3AF" />
-                                    <YAxis stroke="#9CA3AF" />
-                                    <Tooltip 
-                                      contentStyle={{ 
-                                        backgroundColor: '#1F2937', 
-                                        border: '1px solid #7C3AED',
-                                        borderRadius: '8px',
-                                        color: '#fff'
-                                      }} 
-                                    />
-                                    <Bar dataKey="events" fill="#8B5CF6" name="Events" />
-                                    <Bar dataKey="messages" fill="#06B6D4" name="Messages" />
-                                    <Bar dataKey="connections" fill="#10B981" name="Connections" />
-                                  </BarChart>
-                                </ResponsiveContainer>
-                              </div>
-                            </div>
-                          )}
-                        </DialogContent>
-                      </Dialog>
+                            )}
+                          </DialogContent>
+                        </Dialog>
+
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className={user.status === 'Active' ? 'border-yellow-500 text-yellow-500' : 'border-green-500 text-green-500'}
+                            >
+                              <Pause className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent className="bg-gray-900 border-purple-400/30">
+                            <AlertDialogHeader>
+                              <AlertDialogTitle className="text-white">
+                                {user.status === 'Active' ? 'Pause Account' : 'Reactivate Account'}
+                              </AlertDialogTitle>
+                              <AlertDialogDescription className="text-gray-300">
+                                {user.status === 'Active' 
+                                  ? `Are you sure you want to pause ${user.name}'s account? They will not be able to access the platform while paused.`
+                                  : `Are you sure you want to reactivate ${user.name}'s account? They will regain full access to the platform.`
+                                }
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="border-purple-400 text-purple-400">Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handlePauseUser(user.id)}
+                                className={user.status === 'Active' ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-green-600 hover:bg-green-700'}
+                              >
+                                {user.status === 'Active' ? 'Pause Account' : 'Reactivate Account'}
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="border-red-500 text-red-500"
+                            >
+                              <Ban className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent className="bg-gray-900 border-purple-400/30">
+                            <AlertDialogHeader>
+                              <AlertDialogTitle className="text-white">Delete Account</AlertDialogTitle>
+                              <AlertDialogDescription className="text-gray-300">
+                                Are you sure you want to permanently delete {user.name}'s account? This action cannot be undone and will remove all their data, events, and connections.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="border-purple-400 text-purple-400">Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDeleteUser(user.id)}
+                                className="bg-red-600 hover:bg-red-700"
+                              >
+                                Delete Account
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
