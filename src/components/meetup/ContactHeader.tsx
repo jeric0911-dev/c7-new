@@ -36,7 +36,7 @@ const ContactHeader = ({ contact }: ContactHeaderProps) => {
                 Meetup Request to {contact.name}
               </h1>
               <p className="text-gray-400 text-sm">{contact.profession}</p>
-              <p className="text-white text-xs mt-1 leading-relaxed break-words">
+              <p className="text-white text-sm mt-1 leading-relaxed break-words">
                 {contact.mission}
               </p>
             </div>
