@@ -1,7 +1,7 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Bookmark } from 'lucide-react';
+import { MessageCircle, Clock, Zap } from 'lucide-react';
 
 interface PresetMessagesProps {
   onPresetMessage: (message: string) => void;
@@ -11,21 +11,9 @@ interface PresetMessagesProps {
 
 const PresetMessages = ({ onPresetMessage, onQuickMessage, savedMessage }: PresetMessagesProps) => {
   const presetMessages = [
-    {
-      id: 1,
-      text: "Do you have time to meet now?",
-      description: "Immediate meetup"
-    },
-    {
-      id: 2,
-      text: "Can we meet some time today?",
-      description: "Same day meetup"
-    },
-    {
-      id: 3,
-      text: "If it sounds good, let's set up a time to meet this week.",
-      description: "Weekly meetup"
-    }
+    "Do you have time to meet now?",
+    "Can we meet some time today?",
+    "When would be a good time to connect?"
   ];
 
   return (
@@ -34,38 +22,34 @@ const PresetMessages = ({ onPresetMessage, onQuickMessage, savedMessage }: Prese
         <CardTitle className="text-card-foreground text-lg">Quick Meetup Requests</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {presetMessages.map((preset) => (
-          <Button
-            key={preset.id}
-            onClick={() => onPresetMessage(preset.text)}
-            variant="outline"
-            className="w-full text-left h-auto p-3 sm:p-4 bg-secondary/20 border-border hover:bg-secondary/30 transition-colors"
-          >
-            <div className="space-y-1 w-full">
-              <div className="text-sm font-medium text-foreground text-left">{preset.description}</div>
-              <div className="text-xs text-muted-foreground leading-relaxed text-left whitespace-normal">
-                "{preset.text}"
-              </div>
-            </div>
-          </Button>
-        ))}
+        <div className="grid gap-2">
+          {presetMessages.map((message, index) => (
+            <Button
+              key={index}
+              variant="outline"
+              onClick={() => onPresetMessage(message)}
+              className="justify-start h-auto p-3 text-left whitespace-normal bg-secondary border-2 border-purple-500 text-secondary-foreground hover:bg-purple-700/20 hover:border-purple-400 transition-all duration-200"
+            >
+              <MessageCircle size={16} className="mr-2 flex-shrink-0" />
+              {message}
+            </Button>
+          ))}
+        </div>
         
         {savedMessage && (
-          <Button
-            onClick={onQuickMessage}
-            variant="outline"
-            className="w-full text-left h-auto p-3 sm:p-4 bg-purple-500/20 border-purple-400 hover:bg-purple-500/30 transition-colors"
-          >
-            <div className="space-y-1 w-full">
-              <div className="text-sm font-medium text-purple-200 text-left flex items-center gap-2">
-                <Bookmark size={16} />
-                Saved Custom Message
+          <div className="pt-2 border-t border-border/30">
+            <Button
+              variant="outline"
+              onClick={onQuickMessage}
+              className="justify-start h-auto p-3 text-left whitespace-normal bg-purple-600/10 border-2 border-purple-500 text-foreground hover:bg-purple-700/20 hover:border-purple-400 transition-all duration-200 w-full"
+            >
+              <Zap size={16} className="mr-2 flex-shrink-0" />
+              <div>
+                <div className="font-medium text-xs text-purple-400 mb-1">Your Saved Message:</div>
+                <div className="text-sm">{savedMessage}</div>
               </div>
-              <div className="text-xs text-purple-300 leading-relaxed text-left whitespace-normal">
-                "{savedMessage}"
-              </div>
-            </div>
-          </Button>
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>
