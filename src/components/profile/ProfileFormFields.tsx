@@ -8,6 +8,7 @@ interface FormData {
   profession: string;
   mission: string;
   intro: string;
+  link: string;
 }
 
 interface ProfileFormFieldsProps {
@@ -44,6 +45,21 @@ const ProfileFormFields = ({ formData, onInputChange }: ProfileFormFieldsProps) 
           value={formData.profession} 
           onChange={e => onInputChange('profession', e.target.value)} 
           placeholder="e.g., Software Developer, Artist, Musician" 
+          className="bg-input border-border text-foreground placeholder-muted-foreground" 
+        />
+      </div>
+
+      {/* Link Field */}
+      <div className="space-y-2">
+        <Label htmlFor="link" className="text-foreground">
+          Personal Link
+        </Label>
+        <Input 
+          id="link" 
+          type="url" 
+          value={formData.link} 
+          onChange={e => onInputChange('link', e.target.value)} 
+          placeholder="https://yourwebsite.com or social media profile" 
           className="bg-input border-border text-foreground placeholder-muted-foreground" 
         />
       </div>

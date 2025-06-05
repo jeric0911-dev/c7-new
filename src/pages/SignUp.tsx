@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,17 +9,18 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
 import C7LinkLogo from '@/components/C7LinkLogo';
+
 const SignUp = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [link, setLink] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
@@ -47,7 +49,9 @@ const SignUp = () => {
     // Navigate to event page after successful signup
     navigate('/event');
   };
-  return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
@@ -71,14 +75,34 @@ const SignUp = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="Enter your email" value={email} onChange={e => setEmail(e.target.value)} required className="border-purple-400 text-secondary-foreground bg-gray-950" />
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="Enter your email" 
+                  value={email} 
+                  onChange={e => setEmail(e.target.value)} 
+                  required 
+                  className="border-purple-400 text-secondary-foreground bg-gray-950" 
+                />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="password">Create Password</Label>
                 <div className="relative">
-                  <Input id="password" type={showPassword ? "text" : "password"} placeholder="Create your password" value={password} onChange={e => setPassword(e.target.value)} required className="border-purple-400 text-secondary-foreground pr-10 bg-gray-950" />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300">
+                  <Input 
+                    id="password" 
+                    type={showPassword ? "text" : "password"} 
+                    placeholder="Create your password" 
+                    value={password} 
+                    onChange={e => setPassword(e.target.value)} 
+                    required 
+                    className="border-purple-400 text-secondary-foreground pr-10 bg-gray-950" 
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => setShowPassword(!showPassword)} 
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300"
+                  >
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
@@ -87,22 +111,59 @@ const SignUp = () => {
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">Confirm Password</Label>
                 <div className="relative">
-                  <Input id="confirmPassword" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm your password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required className="border-purple-400 text-secondary-foreground pr-10 bg-gray-950" />
-                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300">
+                  <Input 
+                    id="confirmPassword" 
+                    type={showConfirmPassword ? "text" : "password"} 
+                    placeholder="Confirm your password" 
+                    value={confirmPassword} 
+                    onChange={e => setConfirmPassword(e.target.value)} 
+                    required 
+                    className="border-purple-400 text-secondary-foreground pr-10 bg-gray-950" 
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)} 
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300"
+                  >
                     {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
               </div>
 
+              <div className="space-y-2">
+                <Label htmlFor="link">Personal Link (Optional)</Label>
+                <Input 
+                  id="link" 
+                  type="url" 
+                  placeholder="https://yourwebsite.com or social media profile" 
+                  value={link} 
+                  onChange={e => setLink(e.target.value)} 
+                  className="border-purple-400 text-secondary-foreground bg-gray-950" 
+                />
+              </div>
+
               <div className="flex items-center space-x-2">
-                <Checkbox id="terms" checked={agreedToTerms} onCheckedChange={checked => setAgreedToTerms(checked as boolean)} className="border-purple-400" />
+                <Checkbox 
+                  id="terms" 
+                  checked={agreedToTerms} 
+                  onCheckedChange={checked => setAgreedToTerms(checked as boolean)} 
+                  className="border-purple-400" 
+                />
                 <Label htmlFor="terms" className="text-sm">
                   I agree to the{' '}
-                  <button type="button" onClick={() => navigate('/user-agreement')} className="text-purple-400 hover:text-purple-300 underline">
+                  <button 
+                    type="button" 
+                    onClick={() => navigate('/user-agreement')} 
+                    className="text-purple-400 hover:text-purple-300 underline"
+                  >
                     User Agreement
                   </button>
                   {' '}and{' '}
-                  <button type="button" onClick={() => navigate('/user-agreement')} className="text-purple-400 hover:text-purple-300 underline">
+                  <button 
+                    type="button" 
+                    onClick={() => navigate('/user-agreement')} 
+                    className="text-purple-400 hover:text-purple-300 underline"
+                  >
                     Privacy Policy
                   </button>
                 </Label>
@@ -117,13 +178,19 @@ const SignUp = () => {
               <span className="text-sm text-muted-foreground">
                 Already have an account?
               </span>
-              <button type="button" onClick={() => navigate('/login')} className="ml-2 text-purple-400 hover:text-purple-300 text-sm font-medium underline">
+              <button 
+                type="button" 
+                onClick={() => navigate('/login')} 
+                className="ml-2 text-purple-400 hover:text-purple-300 text-sm font-medium underline"
+              >
                 Sign In
               </button>
             </div>
           </CardContent>
         </Card>
       </div>
-    </div>;
+    </div>
+  );
 };
+
 export default SignUp;

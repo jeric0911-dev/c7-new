@@ -1,6 +1,7 @@
+
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, Eye, MessageCircle, Calendar, Heart } from 'lucide-react';
+import { User, Eye, MessageCircle, Calendar, Heart, Link } from 'lucide-react';
 
 interface Contact {
   id: string;
@@ -9,6 +10,7 @@ interface Contact {
   image?: string;
   mission?: string;
   eventTitle?: string;
+  link?: string;
 }
 
 interface ContactCardProps {
@@ -28,6 +30,12 @@ const ContactCard = ({
   onMeetupRequest,
   onRemoveFromContacts
 }: ContactCardProps) => {
+  const handleLinkClick = () => {
+    if (contact.link) {
+      window.open(contact.link, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   return (
     <div className="flex flex-col gap-3 p-3 bg-secondary/20 rounded-lg border border-purple-500/30 hover:bg-secondary/30 transition-colors">
       <div className="flex items-center gap-3">
@@ -78,6 +86,17 @@ const ContactCard = ({
           >
             <Calendar size={40} />
           </Button>
+          {contact.link && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLinkClick}
+              className="text-gray-400 hover:text-orange-400 hover:bg-gray-800/30 border border-purple-400 p-3"
+              title="Visit personal link"
+            >
+              <Link size={40} />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"
