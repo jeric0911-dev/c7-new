@@ -1,6 +1,8 @@
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { RefreshCcw } from 'lucide-react';
 import { Notification } from '@/types/notification';
 
 interface NotificationTabsProps {
@@ -13,6 +15,14 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
   const getUnreadCount = (type: string) => {
     if (type === 'all') return notifications.filter(n => !n.isRead).length;
     return notifications.filter(n => n.type === type && !n.isRead).length;
+  };
+
+  // Mock count for new AI matches - in real app this would come from your match service
+  const newAIMatchesCount = 3;
+
+  const handleAIMatchUpdate = () => {
+    console.log('Checking for new AI matches...');
+    // This would typically trigger a refresh of AI matches
   };
 
   return (
@@ -53,6 +63,23 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
           </TabsTrigger>
         </TabsList>
       </Tabs>
+
+      {/* A.I Match Update Button */}
+      <div className="mt-4">
+        <Button
+          onClick={handleAIMatchUpdate}
+          variant="outline"
+          className="w-full bg-purple-900/30 border-purple-500/50 text-white hover:bg-purple-800/40 hover:border-purple-400 flex items-center gap-2"
+        >
+          <RefreshCcw size={16} />
+          A.I Match Update
+          {newAIMatchesCount > 0 && (
+            <Badge variant="destructive" className="ml-2 text-xs px-2 py-0">
+              {newAIMatchesCount}
+            </Badge>
+          )}
+        </Button>
+      </div>
     </div>
   );
 };
