@@ -10,7 +10,7 @@ const QRCodeDisplay = ({ qrCodeUrl }: QRCodeDisplayProps) => {
         <img 
           src={qrCodeUrl}
           alt="Event QR Code" 
-          className="w-64 h-64"
+          className="w-80 h-80"
         />
       </div>
     </div>
