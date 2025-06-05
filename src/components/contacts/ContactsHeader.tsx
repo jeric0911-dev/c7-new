@@ -28,7 +28,7 @@ const ContactsHeader = ({
         </div>
       </div>
 
-      {/* Search Bar */}
+      {/* Search Bar - Made rounder */}
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
         <Input 
@@ -36,19 +36,19 @@ const ContactsHeader = ({
           placeholder="Search by name, skills, or profession" 
           value={searchTerm} 
           onChange={e => onSearchChange(e.target.value)} 
-          className="pl-10 border-purple-500 text-foreground placeholder-muted-foreground bg-gray-950" 
+          className="pl-10 border-purple-500 text-foreground placeholder-muted-foreground bg-gray-950 rounded-full" 
         />
       </div>
 
-      {/* Enhanced Mission Statement Button */}
+      {/* Enhanced Mission Statement Button - Made text white */}
       <Button 
         onClick={onToggleMissions} 
         variant={showMissions ? "default" : "outline"} 
         size="lg"
-        className={`mb-6 w-full text-lg font-semibold transition-all duration-300 hover:scale-105 shadow-lg ${
+        className={`mb-6 w-full text-lg font-semibold transition-all duration-300 hover:scale-105 shadow-lg text-white ${
           showMissions 
-            ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white border-0 shadow-purple-500/25' 
-            : 'border-2 border-purple-500 text-purple-400 hover:bg-gradient-to-r hover:from-purple-600 hover:to-indigo-600 hover:text-white hover:border-transparent bg-transparent backdrop-blur-sm'
+            ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 border-0 shadow-purple-500/25' 
+            : 'border-2 border-purple-500 hover:bg-gradient-to-r hover:from-purple-600 hover:to-indigo-600 hover:border-transparent bg-transparent backdrop-blur-sm'
         }`}
       >
         <Users size={20} className="mr-3" />
