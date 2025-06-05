@@ -36,7 +36,7 @@ const EventsTab = ({
 }: EventsTabProps) => (
   <Tabs defaultValue="created" className="w-full">
     <TabsList className="grid w-full grid-cols-2 bg-black/60 border border-white/20">
-      <TabsTrigger value="created" className="text-white data-[state=active]:bg-purple-600">
+      <TabsTrigger value="created" className="text-white data-[state=active]:bg-purple-600 data-[state=active]:text-white">
         Created Events ({createdEvents.length})
       </TabsTrigger>
       <TabsTrigger value="attended" className="text-white data-[state=active]:bg-purple-600">
@@ -52,6 +52,7 @@ const EventsTab = ({
               key={event.id} 
               event={event} 
               showActions={true} 
+              showAttendees={false}
               onView={onView}
               onEdit={onEdit}
               onDelete={onDelete}
@@ -71,6 +72,8 @@ const EventsTab = ({
               key={event.id} 
               event={event} 
               showActions={false}
+              showAttendees={true}
+              showAdminProfile={true}
               onView={onView}
               onEdit={onEdit}
               onDelete={onDelete}
