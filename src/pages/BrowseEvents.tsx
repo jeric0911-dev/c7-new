@@ -140,23 +140,23 @@ const BrowseEvents = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white pb-24">
+    <div className="min-h-screen bg-gray-900 text-white pb-24">
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 border-b border-purple-500/30">
+      <div className="sticky top-0 z-50 bg-gray-900 border-b border-gray-700">
         <div className="p-6">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent mb-4">
+          <h1 className="text-2xl font-bold text-white mb-4">
             Browse Events
           </h1>
           
           {/* Search Bar */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
             <Input
               type="text"
               placeholder="Search by location, title, or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 border-purple-500 bg-gray-950/50 text-foreground placeholder-muted-foreground"
+              className="pl-10 border-gray-600 bg-gray-800 text-white placeholder-gray-400"
             />
           </div>
         </div>
@@ -172,22 +172,22 @@ const BrowseEvents = () => {
           filteredEvents.map((event) => (
             <Card 
               key={event.id} 
-              className="bg-card/80 border-purple-500/30 cursor-pointer hover:border-purple-400/50 transition-colors"
+              className="bg-gray-800 border-gray-700 cursor-pointer hover:border-gray-600 transition-colors"
               onClick={() => handleEventClick(event)}
             >
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <CardTitle className="text-foreground">{event.title}</CardTitle>
+                      <CardTitle className="text-white">{event.title}</CardTitle>
                       {event.recentlyAdded && (
-                        <Badge variant="secondary" className="bg-purple-600/20 text-purple-300">
+                        <Badge variant="secondary" className="bg-blue-600 text-white">
                           New
                         </Badge>
                       )}
                     </div>
                     
-                    <div className="space-y-2 text-sm text-muted-foreground">
+                    <div className="space-y-2 text-sm text-gray-400">
                       <div className="flex items-center gap-2">
                         <MapPin size={16} />
                         <span>{event.location}</span>
@@ -203,7 +203,7 @@ const BrowseEvents = () => {
                     </div>
                   </div>
                   
-                  <div className="flex items-center gap-2 text-purple-400">
+                  <div className="flex items-center gap-2 text-gray-400">
                     <Lock size={16} />
                     <span className="text-xs">Private</span>
                   </div>
@@ -211,24 +211,24 @@ const BrowseEvents = () => {
               </CardHeader>
               
               <CardContent>
-                <p className="text-foreground mb-4">{event.description}</p>
+                <p className="text-gray-300 mb-4">{event.description}</p>
                 
                 {/* Preview Profiles */}
                 <div>
-                  <h4 className="text-sm font-medium text-foreground mb-3">Event Members Preview</h4>
+                  <h4 className="text-sm font-medium text-white mb-3">Event Members Preview</h4>
                   <div className="flex gap-3">
                     {event.previewProfiles.map((profile) => (
                       <div key={profile.id} className="flex flex-col items-center">
                         <Avatar className="w-12 h-12 mb-2">
                           <AvatarImage src={profile.image} />
-                          <AvatarFallback className="bg-muted text-muted-foreground">
+                          <AvatarFallback className="bg-gray-700 text-gray-300">
                             {profile.name.split(' ').map(n => n[0]).join('')}
                           </AvatarFallback>
                         </Avatar>
-                        <span className="text-xs text-center text-foreground font-medium">
+                        <span className="text-xs text-center text-white font-medium">
                           {profile.name}
                         </span>
-                        <span className="text-xs text-center text-muted-foreground">
+                        <span className="text-xs text-center text-gray-400">
                           {profile.profession}
                         </span>
                       </div>
@@ -237,8 +237,8 @@ const BrowseEvents = () => {
                 </div>
                 
                 {/* Join Prompt */}
-                <div className="mt-4 p-3 bg-purple-900/20 border border-purple-500/30 rounded-lg">
-                  <p className="text-sm text-purple-200">
+                <div className="mt-4 p-3 bg-gray-700 border border-gray-600 rounded-lg">
+                  <p className="text-sm text-gray-300">
                     <Lock className="inline w-4 h-4 mr-1" />
                     This is a private event. You need an invitation link or QR code to join and interact with members.
                   </p>
@@ -247,12 +247,6 @@ const BrowseEvents = () => {
             </Card>
           ))
         )}
-      </div>
-
-      {/* Background Effects */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
 
       <FooterNavigation />
