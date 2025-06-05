@@ -49,7 +49,7 @@ const CustomMessageForm = ({
           <VoiceControls onTranscriptUpdate={setCustomMessage} />
         </div>
         
-        <MessageLimits messageLength={customMessage.length} />
+        <MessageLimits messageLength={customMessage.length} maxLength={200} />
         
         {/* Save Custom Message Checkbox */}
         <div className="flex items-center space-x-2">

@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import VoiceRecording from './VoiceRecording';
+import MessageLimits from '../meetup/MessageLimits';
 
 interface CustomMessageFormProps {
   contactName: string;
@@ -56,11 +57,14 @@ const CustomMessageForm = ({
             placeholder="Write your message here or use voice..."
             value={customMessage}
             onChange={(e) => onCustomMessageUpdate(e.target.value)}
+            maxLength={200}
             className="min-h-[100px] sm:min-h-[120px] bg-input border-2 border-purple-500 text-foreground placeholder-muted-foreground resize-none pr-20"
             rows={4}
           />
           <VoiceRecording onTranscriptUpdate={onCustomMessageUpdate} />
         </div>
+        
+        <MessageLimits messageLength={customMessage.length} maxLength={200} />
         
         {/* Save Custom Message Checkbox */}
         <div className="flex items-center space-x-2">
