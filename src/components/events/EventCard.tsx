@@ -40,18 +40,34 @@ const EventCard = ({
     console.log('Direct message to admin for event:', event.id);
   };
 
+  // Convert 24-hour time to 12-hour AM/PM format
+  const formatTime = (time: string) => {
+    const [hours, minutes] = time.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${minutes} ${ampm}`;
+  };
+
   return (
     <Card className="mb-4 bg-black/60 border-white/20">
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>
             <CardTitle className="text-white text-lg">{event.title}</CardTitle>
-            <Badge variant={event.status === 'upcoming' ? 'default' : 'secondary'} className="mt-2">
+            <Badge 
+              variant={event.status === 'upcoming' ? 'default' : 'secondary'} 
+              className={`mt-2 ${
+                event.status === 'completed' 
+                  ? 'bg-gray-700 text-gray-300 border-gray-600' 
+                  : ''
+              }`}
+            >
               {event.status === 'upcoming' ? 'Upcoming' : 'Completed'}
             </Badge>
           </div>
           <div className="flex gap-2">
-            {showAdminProfile && (
+            {showAdminProfile && event.status === 'completed' && (
               <>
                 <div className="flex items-center gap-2 mr-4">
                   <Avatar className="w-8 h-8">
@@ -111,7 +127,7 @@ const EventCard = ({
           </div>
           <div className="flex items-center gap-2 text-gray-400">
             <Clock size={16} />
-            <span>{event.time}</span>
+            <span>{formatTime(event.time)}</span>
           </div>
           <div className="flex items-center gap-2 text-gray-400">
             <MapPin size={16} />

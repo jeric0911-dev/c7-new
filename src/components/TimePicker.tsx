@@ -14,7 +14,10 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange }) => {
     for (let hour = 0; hour < 24; hour++) {
       for (let minute = 0; minute < 60; minute += 10) {
         const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-        const displayTime = new Date(`2000-01-01T${timeString}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+        // Format for AM/PM display
+        const hour12 = hour % 12 || 12;
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const displayTime = `${hour12}:${minute.toString().padStart(2, '0')} ${ampm}`;
         times.push({ value: timeString, display: displayTime });
       }
     }
@@ -23,12 +26,22 @@ const TimePicker: React.FC<TimePickerProps> = ({ value, onChange }) => {
 
   const times = generateTimes();
 
+  // Convert the selected value to AM/PM format for display
+  const getDisplayValue = (timeValue: string) => {
+    if (!timeValue) return '';
+    const [hours, minutes] = timeValue.split(':');
+    const hour = parseInt(hours);
+    const hour12 = hour % 12 || 12;
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    return `${hour12}:${minutes} ${ampm}`;
+  };
+
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger className="w-full bg-input border-border text-foreground">
         <div className="flex items-center gap-2">
           <Clock size={16} />
-          <SelectValue placeholder="Select time" />
+          <span>{value ? getDisplayValue(value) : 'Select time'}</span>
         </div>
       </SelectTrigger>
       <SelectContent className="max-h-60 bg-popover border-border">
