@@ -1,23 +1,15 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { QrCode, Users, Zap, Shield, Globe } from 'lucide-react';
 import FooterNavigation from '@/components/FooterNavigation';
-
 const About = () => {
   const navigate = useNavigate();
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white pb-20">
+  return <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white pb-20">
       {/* Header */}
       <div className="p-6">
         <div className="flex items-center gap-4 mb-6">
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate(-1)}
-            className="text-purple-400 hover:text-white"
-          >
+          <Button variant="ghost" onClick={() => navigate(-1)} className="text-purple-400 hover:text-white">
             ← Back
           </Button>
           <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
@@ -30,11 +22,7 @@ const About = () => {
         {/* Hero Section */}
         <div className="text-center space-y-4">
           <div className="flex justify-center mb-6">
-            <img 
-              src="/lovable-uploads/4f4028be-dd8f-4fa1-a11c-635c51f719a7.png"
-              alt="C7Link Logo"
-              className="h-16 object-contain"
-            />
+            <img src="/lovable-uploads/4f4028be-dd8f-4fa1-a11c-635c51f719a7.png" alt="C7Link Logo" className="h-16 object-contain" />
           </div>
           <h2 className="text-3xl font-bold mb-4">
             <span className="bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
@@ -145,17 +133,10 @@ const About = () => {
         <div className="text-center space-y-4">
           <h3 className="text-xl font-semibold text-white">Ready to Connect For Life?</h3>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              onClick={() => navigate('/signup')}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3"
-            >
+            <Button onClick={() => navigate('/signup')} className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3">
               Get Started
             </Button>
-            <Button 
-              onClick={() => navigate('/contact')}
-              variant="outline"
-              className="border-purple-400 text-purple-400 hover:bg-purple-400 hover:text-white px-8 py-3"
-            >
+            <Button onClick={() => navigate('/contact')} variant="outline" className="border-purple-400 text-purple-400 hover:text-white px-8 py-3 bg-purple-950 hover:bg-purple-800">
               Contact Us
             </Button>
           </div>
@@ -169,8 +150,6 @@ const About = () => {
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default About;
