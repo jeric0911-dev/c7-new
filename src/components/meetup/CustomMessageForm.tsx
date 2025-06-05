@@ -34,19 +34,21 @@ const CustomMessageForm = ({
   return (
     <Card className="bg-card border-border backdrop-blur-sm">
       <CardHeader>
-        <CardTitle className="text-card-foreground text-lg">Custom Meetup Request</CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-card-foreground text-lg">Custom Meetup Request</CardTitle>
+          <VoiceControls onTranscriptUpdate={setCustomMessage} />
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="relative">
+        <div>
           <Textarea
             placeholder="Write your meetup request here or use voice..."
             value={customMessage}
             onChange={(e) => setCustomMessage(e.target.value)}
             maxLength={200}
-            className="min-h-[100px] sm:min-h-[120px] bg-input border-2 border-purple-500 text-foreground placeholder-muted-foreground resize-none pr-20"
+            className="min-h-[100px] sm:min-h-[120px] bg-input border-2 border-purple-500 text-foreground placeholder-muted-foreground resize-none"
             rows={4}
           />
-          <VoiceControls onTranscriptUpdate={setCustomMessage} />
         </div>
         
         <MessageLimits messageLength={customMessage.length} maxLength={200} />

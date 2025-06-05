@@ -97,8 +97,8 @@ const VoiceControls = ({ onTranscriptUpdate }: VoiceControlsProps) => {
   };
 
   return (
-    <>
-      <div className="absolute top-2 right-2 flex gap-2">
+    <div className="flex flex-col items-end gap-2">
+      <div className="flex gap-2">
         <Button
           onClick={isListening ? stopVoiceToText : startVoiceToText}
           variant="ghost"
@@ -119,19 +119,13 @@ const VoiceControls = ({ onTranscriptUpdate }: VoiceControlsProps) => {
         </Button>
       </div>
       
-      {isListening && (
-        <div className="text-xs text-purple-400 flex items-center gap-2 mt-2">
+      {(isListening || isRecording) && (
+        <div className="text-xs text-purple-400 flex items-center gap-2">
           <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
-          Listening... Speak now
+          {isListening ? 'Listening... Speak now' : 'Recording audio message...'}
         </div>
       )}
-      {isRecording && (
-        <div className="text-xs text-purple-400 flex items-center gap-2 mt-2">
-          <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
-          Recording audio message...
-        </div>
-      )}
-    </>
+    </div>
   );
 };
 
