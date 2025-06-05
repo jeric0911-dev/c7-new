@@ -22,11 +22,14 @@ const ContactsHeader = ({
 }: ContactsHeaderProps) => {
   return (
     <div className="p-6 pb-4">
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex items-center justify-between mb-6">
         <div className="relative">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-            {pageTitle} ({contactsCount})
+            Contacts
           </h1>
+        </div>
+        <div className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+          {contactsCount}
         </div>
       </div>
 
@@ -35,7 +38,7 @@ const ContactsHeader = ({
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
         <Input 
           type="text" 
-          placeholder="Search by name, skills, or profession" 
+          placeholder="Search by event, name, skills, or profession" 
           value={searchTerm} 
           onChange={e => onSearchChange(e.target.value)} 
           className="pl-10 border-purple-500 text-foreground placeholder-muted-foreground bg-gray-950 rounded-full" 
