@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import PostCreator from '@/components/live-news/PostCreator';
@@ -24,6 +25,26 @@ const LiveNewsStream = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [posts, setPosts] = useState<Post[]>([]);
+
+  // Mock function to check if user is event creator/admin
+  // In a real app, this would check user permissions from your auth system
+  const isEventCreator = () => {
+    // For demo purposes, return true. In production, implement proper role checking
+    return true;
+  };
+
+  // Access control - redirect non-creators to news page
+  useEffect(() => {
+    if (!isEventCreator()) {
+      toast({
+        title: "Access Denied",
+        description: "Only event creators can access the live news stream posting feature.",
+        variant: "destructive",
+      });
+      navigate('/news');
+      return;
+    }
+  }, [navigate, toast]);
 
   // Add welcome post on component mount
   useEffect(() => {
@@ -59,6 +80,22 @@ const LiveNewsStream = () => {
     });
   };
 
+  // If user is not an event creator, show access denied message
+  if (!isEventCreator()) {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <div className="text-center">
+          <ShieldAlert size={64} className="text-red-500 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold mb-2">Access Denied</h1>
+          <p className="text-gray-400 mb-6">Only event creators can access this page.</p>
+          <Button onClick={() => navigate('/news')} className="bg-purple-600 hover:bg-purple-700">
+            Go to News Page
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-black text-white pb-24">
       {/* Header */}
@@ -73,7 +110,7 @@ const LiveNewsStream = () => {
                 Live News Stream
               </h1>
               <p className="text-purple-200 text-sm">
-                Real-time event updates and posts
+                Real-time event updates and posts - Event Creator Access
               </p>
             </div>
           </div>
@@ -82,7 +119,7 @@ const LiveNewsStream = () => {
 
       {/* Main Content */}
       <div className="max-w-2xl mx-auto px-4 py-6">
-        {/* Post Creator */}
+        {/* Post Creator - Only visible to event creators */}
         <PostCreator onCreatePost={handleCreatePost} />
 
         {/* Posts Feed */}

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { 
@@ -18,7 +17,8 @@ import {
   PauseCircle, 
   LogOut,
   Menu,
-  Flag
+  Flag,
+  PenTool
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -27,6 +27,13 @@ import FooterNavigation from '@/components/FooterNavigation';
 const HamburgerMenu = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+
+  // Mock function to check if user is event creator/admin
+  // In a real app, this would check user permissions from your auth system
+  const isEventCreator = () => {
+    // For demo purposes, return true. In production, implement proper role checking
+    return true;
+  };
 
   const menuItems = [
     {
@@ -56,6 +63,16 @@ const HamburgerMenu = () => {
       },
       className: 'text-white hover:text-gray-200'
     },
+    // Conditionally add Event Post button for event creators only
+    ...(isEventCreator() ? [{
+      icon: PenTool,
+      label: 'Event Post',
+      action: () => {
+        navigate('/livenewsstream');
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200 bg-purple-600/20 hover:bg-purple-600/40'
+    }] : []),
     {
       icon: Users,
       label: 'Create Crowd',
