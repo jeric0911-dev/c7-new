@@ -9,6 +9,7 @@ interface ContactsHeaderProps {
   onSearchChange: (value: string) => void;
   showMissions: boolean;
   onToggleMissions: () => void;
+  pageTitle?: string;
 }
 
 const ContactsHeader = ({
@@ -16,14 +17,15 @@ const ContactsHeader = ({
   searchTerm,
   onSearchChange,
   showMissions,
-  onToggleMissions
+  onToggleMissions,
+  pageTitle = "Contacts"
 }: ContactsHeaderProps) => {
   return (
     <div className="p-6 pb-4">
       <div className="flex items-center gap-4 mb-6">
         <div className="relative">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-            Contacts ({contactsCount})
+            {pageTitle} ({contactsCount})
           </h1>
         </div>
       </div>

@@ -36,12 +36,12 @@ const ContactProfileDialog = ({ isOpen, onClose, contact }: ContactProfileDialog
           <DialogTitle className="text-white text-center">Profile</DialogTitle>
         </DialogHeader>
         <div className="space-y-6">
-          {/* Profile Image */}
+          {/* Profile Image - Made 2x larger */}
           <div className="flex justify-center">
-            <Avatar className="w-24 h-24">
+            <Avatar className="w-48 h-48">
               <AvatarImage src={contact.image} alt={contact.name} />
               <AvatarFallback className="bg-gray-700 text-gray-300">
-                <User size={32} />
+                <User size={64} />
               </AvatarFallback>
             </Avatar>
           </div>

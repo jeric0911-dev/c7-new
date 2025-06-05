@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -151,6 +152,7 @@ const Contacts = () => {
         onSearchChange={setSearchTerm}
         showMissions={showMissions}
         onToggleMissions={() => setShowMissions(!showMissions)}
+        pageTitle="Contactslist"
       />
 
       <div className="px-6 pb-6">
