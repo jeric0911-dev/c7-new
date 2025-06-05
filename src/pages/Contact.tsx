@@ -78,7 +78,7 @@ const Contact = () => {
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Contact Information */}
           <div className="space-y-6">
-            <Card className="bg-card/20 border-purple-500/30 backdrop-blur-sm">
+            <Card className="bg-purple-900/80 border-purple-500/30 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-white">Get in Touch</CardTitle>
               </CardHeader>
@@ -99,7 +99,7 @@ const Contact = () => {
             </Card>
 
             {/* Social Media */}
-            <Card className="bg-card/20 border-purple-500/30 backdrop-blur-sm">
+            <Card className="bg-purple-900/80 border-purple-500/30 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-white">Follow Us</CardTitle>
               </CardHeader>
@@ -143,7 +143,7 @@ const Contact = () => {
           </div>
 
           {/* Contact Form */}
-          <Card className="bg-card/20 border-purple-500/30 backdrop-blur-sm">
+          <Card className="bg-purple-900/80 border-purple-500/30 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-white">Send us a Message</CardTitle>
             </CardHeader>
