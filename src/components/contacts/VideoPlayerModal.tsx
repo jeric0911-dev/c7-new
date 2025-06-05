@@ -2,8 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Play, Pause, Volume2, VolumeX, X } from 'lucide-react';
-import { Slider } from '@/components/ui/slider';
+import { Play, Pause, X } from 'lucide-react';
 
 interface VideoPlayerModalProps {
   isOpen: boolean;
@@ -13,8 +12,6 @@ interface VideoPlayerModalProps {
 
 const VideoPlayerModal = ({ isOpen, onClose, profession }: VideoPlayerModalProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState([50]);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -27,33 +24,13 @@ const VideoPlayerModal = ({ isOpen, onClose, profession }: VideoPlayerModalProps
     }
   }, [isPlaying]);
 
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = isMuted;
-      if (!isMuted) {
-        videoRef.current.volume = volume[0] / 100;
-      }
-    }
-  }, [isMuted, volume]);
-
   const togglePlay = () => {
     setIsPlaying(!isPlaying);
   };
 
-  const toggleMute = () => {
-    setIsMuted(!isMuted);
-  };
-
-  const handleVolumeChange = (newVolume: number[]) => {
-    setVolume(newVolume);
-    if (newVolume[0] > 0 && isMuted) {
-      setIsMuted(false);
-    }
-  };
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl w-full bg-black/95 border-purple-500/30 p-0">
+      <DialogContent className="max-w-6xl w-full bg-black/95 border-purple-500/30 p-0">
         <div className="relative">
           {/* Close Button */}
           <Button
@@ -65,8 +42,8 @@ const VideoPlayerModal = ({ isOpen, onClose, profession }: VideoPlayerModalProps
             <X size={20} />
           </Button>
 
-          {/* Video Container */}
-          <div className="relative aspect-video bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 rounded-lg overflow-hidden">
+          {/* Video Container - Made wider and horizontal */}
+          <div className="relative w-full h-96 bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 rounded-lg overflow-hidden">
             {/* Mock Video Content - In real app this would be an actual video element */}
             <div className="w-full h-full flex items-center justify-center">
               <div className="text-center space-y-4">
@@ -86,7 +63,7 @@ const VideoPlayerModal = ({ isOpen, onClose, profession }: VideoPlayerModalProps
               </div>
             </div>
 
-            {/* Video Controls */}
+            {/* Video Controls - Removed volume controls */}
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -98,26 +75,6 @@ const VideoPlayerModal = ({ isOpen, onClose, profession }: VideoPlayerModalProps
                   >
                     {isPlaying ? <Pause size={20} /> : <Play size={20} />}
                   </Button>
-                  
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={toggleMute}
-                      className="text-white hover:bg-white/20 rounded-full"
-                    >
-                      {isMuted || volume[0] === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
-                    </Button>
-                    <div className="w-20">
-                      <Slider
-                        value={volume}
-                        onValueChange={handleVolumeChange}
-                        max={100}
-                        step={1}
-                        className="cursor-pointer"
-                      />
-                    </div>
-                  </div>
                   
                   <div className="text-white text-sm">
                     0:00 / 2:30

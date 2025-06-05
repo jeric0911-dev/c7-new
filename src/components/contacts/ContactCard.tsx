@@ -46,7 +46,7 @@ const ContactCard = ({
           </AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
-          <h3 className="text-foreground font-medium truncate">{contact.name}</h3>
+          <h3 className="text-foreground font-medium truncate text-base">{contact.name}</h3>
           <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
           {contact.eventTitle && (
             <p className="text-purple-400 text-xs truncate">{contact.eventTitle}</p>
