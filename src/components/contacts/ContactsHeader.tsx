@@ -1,8 +1,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Users, Rss } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Search, Users } from 'lucide-react';
 
 interface ContactsHeaderProps {
   contactsCount: number;
@@ -19,12 +18,6 @@ const ContactsHeader = ({
   showMissions,
   onToggleMissions
 }: ContactsHeaderProps) => {
-  const navigate = useNavigate();
-
-  const handleLifeUpdatesClick = () => {
-    navigate('/life-updates');
-  };
-
   return (
     <div className="p-6 pb-4">
       <div className="flex items-center gap-4 mb-6">
@@ -33,14 +26,6 @@ const ContactsHeader = ({
             Contacts ({contactsCount})
           </h1>
         </div>
-        <Button 
-          onClick={handleLifeUpdatesClick} 
-          variant="outline" 
-          className="rounded-full border-purple-500 hover:bg-purple-600 px-4 py-2 text-zinc-50"
-        >
-          <Rss size={16} className="mr-2" />
-          Life Updates
-        </Button>
       </div>
 
       {/* Search Bar */}
@@ -55,17 +40,18 @@ const ContactsHeader = ({
         />
       </div>
 
-      {/* Master Mission Button */}
+      {/* Enhanced Mission Statement Button */}
       <Button 
         onClick={onToggleMissions} 
         variant={showMissions ? "default" : "outline"} 
-        className={`mb-6 w-full sm:w-auto text-lg transition-all duration-200 hover:scale-105 ${
+        size="lg"
+        className={`mb-6 w-full text-lg font-semibold transition-all duration-300 hover:scale-105 shadow-lg ${
           showMissions 
-            ? 'bg-purple-600 hover:bg-purple-700 text-white' 
-            : 'border-purple-500 text-purple-400 hover:bg-purple-600 hover:text-white'
+            ? 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white border-0 shadow-purple-500/25' 
+            : 'border-2 border-purple-500 text-purple-400 hover:bg-gradient-to-r hover:from-purple-600 hover:to-indigo-600 hover:text-white hover:border-transparent bg-transparent backdrop-blur-sm'
         }`}
       >
-        <Users size={16} className="mr-2" />
+        <Users size={20} className="mr-3" />
         {showMissions ? 'Hide Mission Statements' : 'Show Mission Statements'}
       </Button>
     </div>

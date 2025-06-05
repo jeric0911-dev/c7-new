@@ -1,8 +1,9 @@
-
+import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Play } from 'lucide-react';
 import ContactCard from './ContactCard';
+import VideoPlayerModal from './VideoPlayerModal';
 
 interface Contact {
   id: string;
@@ -30,10 +31,14 @@ const ContactsGrid = ({
   onMeetupRequest,
   onRemoveFromContacts
 }: ContactsGridProps) => {
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [selectedProfession, setSelectedProfession] = useState('');
+  
   const hasContacts = Object.keys(groupedContacts).length > 0;
 
   const handleVideoClick = (profession: string) => {
-    console.log('Video player clicked for profession:', profession);
+    setSelectedProfession(profession);
+    setIsVideoModalOpen(true);
   };
 
   if (!hasContacts) {
@@ -57,7 +62,7 @@ const ContactsGrid = ({
                 variant="ghost"
                 size="sm"
                 onClick={() => handleVideoClick(profession)}
-                className="p-2 h-10 w-10 rounded-full text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400"
+                className="p-2 h-10 w-10 rounded-full text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 transition-all hover:scale-110"
                 title="Play video"
               >
                 <Play size={16} fill="currentColor" />
@@ -81,6 +86,12 @@ const ContactsGrid = ({
           </CardContent>
         </Card>
       ))}
+
+      <VideoPlayerModal
+        isOpen={isVideoModalOpen}
+        onClose={() => setIsVideoModalOpen(false)}
+        profession={selectedProfession}
+      />
     </>
   );
 };
