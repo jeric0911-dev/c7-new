@@ -1,4 +1,3 @@
-
 import { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -154,6 +153,7 @@ const CustomMessageForm = ({
             placeholder="Write your meetup request here or use voice..."
             value={customMessage}
             onChange={(e) => setCustomMessage(e.target.value)}
+            maxLength={200}
             className="min-h-[100px] sm:min-h-[120px] bg-input border-2 border-purple-500 text-foreground placeholder-muted-foreground resize-none pr-20"
             rows={4}
           />
@@ -178,6 +178,13 @@ const CustomMessageForm = ({
             </Button>
           </div>
         </div>
+        
+        {/* Message limits note */}
+        <div className="text-xs text-muted-foreground space-y-1">
+          <div>Text messages: {customMessage.length}/200 characters</div>
+          <div>Audio messages: 2 minute limit</div>
+        </div>
+        
         {isListening && (
           <div className="text-xs text-purple-400 flex items-center gap-2">
             <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
