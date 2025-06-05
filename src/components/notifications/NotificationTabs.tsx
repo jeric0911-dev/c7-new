@@ -28,8 +28,8 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
   return (
     <div className="px-4 sm:px-6">
       <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 bg-secondary/20">
-          <TabsTrigger value="all" className="text-xs">
+        <TabsList className="grid w-full grid-cols-3 bg-secondary/20">
+          <TabsTrigger value="all" className="text-sm">
             All
             {getUnreadCount('all') > 0 && (
               <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
@@ -37,7 +37,7 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="meetup" className="text-xs">
+          <TabsTrigger value="meetup" className="text-sm">
             Meetup
             {getUnreadCount('meetup') > 0 && (
               <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
@@ -45,19 +45,11 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="message" className="text-xs">
+          <TabsTrigger value="message" className="text-sm">
             Messages
             {getUnreadCount('message') > 0 && (
               <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
                 {getUnreadCount('message')}
-              </Badge>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="ai-match" className="text-xs">
-            AI Match
-            {getUnreadCount('ai-match') > 0 && (
-              <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
-                {getUnreadCount('ai-match')}
               </Badge>
             )}
           </TabsTrigger>
