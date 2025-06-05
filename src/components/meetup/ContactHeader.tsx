@@ -20,7 +20,7 @@ const ContactHeader = ({ contact }: ContactHeaderProps) => {
   return (
     <>
       <div className="p-4 sm:p-6 pb-4">
-        <div className="flex items-center gap-3 sm:gap-4 mb-6">
+        <div className="flex flex-col gap-4 mb-6">
           <div className="flex items-center gap-3">
             <Avatar 
               className="w-20 h-20 sm:w-24 sm:h-24 cursor-pointer" 
@@ -36,11 +36,11 @@ const ContactHeader = ({ contact }: ContactHeaderProps) => {
                 Meetup Request to {contact.name}
               </h1>
               <p className="text-gray-400 text-sm">{contact.profession}</p>
-              <p className="text-white text-sm mt-1 leading-relaxed break-words">
-                {contact.mission}
-              </p>
             </div>
           </div>
+          <p className="text-white text-base leading-relaxed break-words">
+            {contact.mission}
+          </p>
         </div>
       </div>
 
