@@ -19,7 +19,8 @@ const ProfileUpload = () => {
     name: '',
     profession: '',
     mission: '',
-    intro: ''
+    intro: '',
+    link: ''
   });
   const [settings, setSettings] = useState({
     allowDirectMessages: true,
