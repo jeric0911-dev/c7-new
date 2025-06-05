@@ -12,10 +12,17 @@ interface CustomMessageFormProps {
   contactName: string;
   savedMessage: string;
   onSavedMessageUpdate: (message: string) => void;
+  customMessage: string;
+  onCustomMessageUpdate: (message: string) => void;
 }
 
-const CustomMessageForm = ({ contactName, savedMessage, onSavedMessageUpdate }: CustomMessageFormProps) => {
-  const [customMessage, setCustomMessage] = useState('');
+const CustomMessageForm = ({ 
+  contactName, 
+  savedMessage, 
+  onSavedMessageUpdate,
+  customMessage,
+  onCustomMessageUpdate
+}: CustomMessageFormProps) => {
   const [saveCustomMessage, setSaveCustomMessage] = useState(false);
   const { toast } = useToast();
 
@@ -33,7 +40,7 @@ const CustomMessageForm = ({ contactName, savedMessage, onSavedMessageUpdate }: 
     }
     
     console.log('Sending custom message:', customMessage, 'to:', contactName);
-    setCustomMessage('');
+    onCustomMessageUpdate('');
     setSaveCustomMessage(false);
     // TODO: Implement message sending functionality
   };
@@ -48,11 +55,11 @@ const CustomMessageForm = ({ contactName, savedMessage, onSavedMessageUpdate }: 
           <Textarea
             placeholder="Write your message here or use voice..."
             value={customMessage}
-            onChange={(e) => setCustomMessage(e.target.value)}
+            onChange={(e) => onCustomMessageUpdate(e.target.value)}
             className="min-h-[100px] sm:min-h-[120px] bg-input border-2 border-purple-500 text-foreground placeholder-muted-foreground resize-none pr-20"
             rows={4}
           />
-          <VoiceRecording onTranscriptUpdate={setCustomMessage} />
+          <VoiceRecording onTranscriptUpdate={onCustomMessageUpdate} />
         </div>
         
         {/* Save Custom Message Checkbox */}

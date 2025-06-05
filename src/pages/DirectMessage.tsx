@@ -11,6 +11,7 @@ const DirectMessage = () => {
   const navigate = useNavigate();
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
+  const [customMessage, setCustomMessage] = useState('');
 
   // Example contact data - in real app this would come from props/routing
   const contact = {
@@ -23,13 +24,13 @@ const DirectMessage = () => {
 
   const handlePresetMessage = (message: string) => {
     console.log('Filling custom message with preset:', message);
-    // This would be handled by the CustomMessageForm component
+    setCustomMessage(message);
   };
 
   const handleQuickMessage = () => {
     if (savedMessage) {
       console.log('Loading saved custom message:', savedMessage);
-      // This would be handled by the CustomMessageForm component
+      setCustomMessage(savedMessage);
     }
   };
 
@@ -55,6 +56,8 @@ const DirectMessage = () => {
           contactName={contact.name}
           savedMessage={savedMessage}
           onSavedMessageUpdate={setSavedMessage}
+          customMessage={customMessage}
+          onCustomMessageUpdate={setCustomMessage}
         />
       </div>
 
