@@ -67,26 +67,6 @@ const EventCard = ({
             </Badge>
           </div>
           <div className="flex gap-2">
-            {showAdminProfile && event.status === 'completed' && (
-              <>
-                <div className="flex items-center gap-2 mr-4">
-                  <Avatar className="w-8 h-8">
-                    <AvatarImage src="" />
-                    <AvatarFallback className="bg-muted text-muted-foreground">
-                      <User size={12} />
-                    </AvatarFallback>
-                  </Avatar>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleDirectMessage}
-                    className="text-gray-400 hover:text-white"
-                  >
-                    <MessageCircle size={16} />
-                  </Button>
-                </div>
-              </>
-            )}
             {showActions && (
               <>
                 <Button
@@ -137,6 +117,38 @@ const EventCard = ({
             <div className="flex items-center gap-2 text-gray-400">
               <Users size={16} />
               <span>{event.attendees}/{event.maxAttendees} attendees</span>
+            </div>
+          )}
+          
+          {/* View Button - shown for all events */}
+          <div className="pt-2">
+            <Button
+              onClick={() => onView(event.id)}
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+            >
+              <Eye size={16} className="mr-2" />
+              View Event
+            </Button>
+          </div>
+
+          {/* Admin Profile and DM - only for completed events */}
+          {showAdminProfile && event.status === 'completed' && (
+            <div className="flex items-center gap-2 pt-2 border-t border-gray-600">
+              <Avatar className="w-8 h-8">
+                <AvatarImage src="" />
+                <AvatarFallback className="bg-muted text-muted-foreground">
+                  <User size={12} />
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-gray-400 text-sm">Event Admin</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleDirectMessage}
+                className="text-gray-400 hover:text-white ml-auto"
+              >
+                <MessageCircle size={16} />
+              </Button>
             </div>
           )}
         </div>

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -82,7 +81,7 @@ const YourEvents = () => {
   ]);
 
   const handleViewEvent = (eventId: number) => {
-    navigate(`/event?id=${eventId}`);
+    navigate(`/event-details?id=${eventId}`);
   };
 
   const handleEditEvent = (eventId: number) => {
