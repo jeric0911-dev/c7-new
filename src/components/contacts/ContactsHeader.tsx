@@ -33,6 +33,12 @@ const ContactsHeader = ({
         </div>
       </div>
 
+      {/* Pitch and Connect Section */}
+      <div className="mb-6 text-center">
+        <h2 className="text-xl font-bold text-white mb-2">Pitch and Connect</h2>
+        <p className="text-gray-300 text-sm">C7LInk provides multiple ways to meet the right at the right time</p>
+      </div>
+
       {/* Search Bar - Made rounder */}
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
