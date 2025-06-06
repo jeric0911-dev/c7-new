@@ -34,11 +34,6 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
             className="text-base font-semibold border border-purple-400/60 rounded-lg px-3 py-2 data-[state=active]:bg-purple-600/20 data-[state=active]:text-purple-300 data-[state=active]:border-purple-400"
           >
             All
-            {getUnreadCount('all') > 0 && (
-              <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
-                {getUnreadCount('all')}
-              </Badge>
-            )}
           </TabsTrigger>
           <TabsTrigger 
             value="meetup" 
@@ -46,7 +41,7 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
           >
             Meetup
             {getUnreadCount('meetup') > 0 && (
-              <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
+              <Badge className="ml-1 text-xs px-1 py-0 bg-purple-600 text-white hover:bg-purple-700">
                 {getUnreadCount('meetup')}
               </Badge>
             )}
@@ -57,7 +52,7 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
           >
             Messages
             {getUnreadCount('message') > 0 && (
-              <Badge variant="destructive" className="ml-1 text-xs px-1 py-0">
+              <Badge className="ml-1 text-xs px-1 py-0 bg-purple-600 text-white hover:bg-purple-700">
                 {getUnreadCount('message')}
               </Badge>
             )}
@@ -75,7 +70,7 @@ const NotificationTabs = ({ activeTab, onTabChange, notifications }: Notificatio
           <RefreshCcw size={18} />
           A.I Match Update
           {newAIMatchesCount > 0 && (
-            <Badge variant="destructive" className="ml-auto text-xs px-2 py-1">
+            <Badge className="ml-auto text-xs px-2 py-1 bg-purple-600 text-white hover:bg-purple-700">
               {newAIMatchesCount}
             </Badge>
           )}

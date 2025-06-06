@@ -1,7 +1,8 @@
+
 import { useState } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, Check, X, Play, MoreHorizontal, Flag, UserX, Trash2 } from 'lucide-react';
+import { User, Check, X, MoreHorizontal, Flag, UserX, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -43,10 +44,6 @@ const NotificationCard = ({
   const { toast } = useToast();
   const navigate = useNavigate();
   const shouldShowMore = notification.mission.length > 80;
-  const isPlayingThisAudio = playingAudio === notification.id;
-
-  // Mock admin status - in a real app this would come from user context
-  const isAdmin = true; // This would be determined by actual user permissions
 
   const formatTimestamp = (timestamp: Date) => {
     const now = new Date();
@@ -67,17 +64,15 @@ const NotificationCard = ({
     return mission.substring(0, maxLength) + '...';
   };
 
-  const handleReportAbuse = (e: React.MouseEvent) => {
+  const handleReport = (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigate('/report-abuse', { 
-      state: { 
-        reportedUser: notification.name,
-        reportedUserId: notification.id 
-      }
+    toast({
+      title: "User Reported",
+      description: `${notification.name} has been reported`,
     });
   };
 
-  const handleBlockUser = (e: React.MouseEvent) => {
+  const handleBlock = (e: React.MouseEvent) => {
     e.stopPropagation();
     toast({
       title: "User Blocked",
@@ -85,11 +80,11 @@ const NotificationCard = ({
     });
   };
 
-  const handleRemoveUser = (e: React.MouseEvent) => {
+  const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
     toast({
-      title: "User Removed",
-      description: `${notification.name} has been removed from the event`,
+      title: "Notification Deleted",
+      description: `Notification from ${notification.name} has been deleted`,
     });
   };
 
@@ -121,25 +116,6 @@ const NotificationCard = ({
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold text-white text-sm">{notification.name}</h3>
-              {notification.hasAudio && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onPlayAudio(notification.id, notification.audioUrl);
-                  }}
-                  className={cn(
-                    "h-6 w-6 p-0 rounded-full",
-                    isPlayingThisAudio 
-                      ? "bg-purple-600 text-white" 
-                      : "bg-purple-800/50 text-purple-300 hover:bg-purple-700/70"
-                  )}
-                  disabled={isPlayingThisAudio}
-                >
-                  <Play size={12} />
-                </Button>
-              )}
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-purple-300 flex-shrink-0">
@@ -156,30 +132,28 @@ const NotificationCard = ({
                     <MoreHorizontal size={14} />
                   </Button>
                 </ContextMenuTrigger>
-                <ContextMenuContent className="bg-black border-purple-800/50">
+                <ContextMenuContent className="bg-black border-purple-800/50 z-50">
                   <ContextMenuItem 
-                    onClick={handleReportAbuse}
+                    onClick={handleReport}
                     className="text-purple-200 hover:bg-purple-900/50 cursor-pointer"
                   >
                     <Flag size={14} className="mr-2" />
-                    Report Abuse
+                    Report
                   </ContextMenuItem>
                   <ContextMenuItem 
-                    onClick={handleBlockUser}
+                    onClick={handleBlock}
                     className="text-purple-200 hover:bg-purple-900/50 cursor-pointer"
                   >
                     <UserX size={14} className="mr-2" />
-                    Block User
+                    Block
                   </ContextMenuItem>
-                  {isAdmin && (
-                    <ContextMenuItem 
-                      onClick={handleRemoveUser}
-                      className="text-red-400 hover:bg-red-900/50 cursor-pointer"
-                    >
-                      <Trash2 size={14} className="mr-2" />
-                      Remove User from Event
-                    </ContextMenuItem>
-                  )}
+                  <ContextMenuItem 
+                    onClick={handleDelete}
+                    className="text-red-400 hover:bg-red-900/50 cursor-pointer"
+                  >
+                    <Trash2 size={14} className="mr-2" />
+                    Delete
+                  </ContextMenuItem>
                 </ContextMenuContent>
               </ContextMenu>
             </div>
