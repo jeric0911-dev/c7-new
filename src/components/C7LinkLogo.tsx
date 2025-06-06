@@ -1,5 +1,6 @@
 
 import { cn } from '@/lib/utils';
+import { useNavigate } from 'react-router-dom';
 
 interface C7LinkLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -7,6 +8,8 @@ interface C7LinkLogoProps {
 }
 
 const C7LinkLogo = ({ size = 'md', className }: C7LinkLogoProps) => {
+  const navigate = useNavigate();
+  
   const sizeClasses = {
     sm: 'h-8',
     md: 'h-16',
@@ -14,8 +17,15 @@ const C7LinkLogo = ({ size = 'md', className }: C7LinkLogoProps) => {
     xl: 'h-32'
   };
 
+  const handleClick = () => {
+    navigate('/');
+  };
+
   return (
-    <div className={cn("flex items-center justify-center", className)}>
+    <div 
+      className={cn("flex items-center justify-center cursor-pointer", className)}
+      onClick={handleClick}
+    >
       <img 
         src="/lovable-uploads/91e6d178-6cdf-416e-861b-12832667b615.png"
         alt="C7Link Logo"
