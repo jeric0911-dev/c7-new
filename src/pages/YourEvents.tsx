@@ -102,6 +102,11 @@ const YourEvents = () => {
     navigate('/event');
   };
 
+  const handlePreNetworking = (eventId: number) => {
+    // Navigate to event page for pre-networking
+    navigate(`/event?id=${eventId}`);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white pb-24">
       {/* Header */}
@@ -129,6 +134,7 @@ const YourEvents = () => {
           onDelete={handleDeleteEvent}
           onCreateEvent={handleCreateEvent}
           onDiscoverEvents={handleDiscoverEvents}
+          onPreNetworking={handlePreNetworking}
         />
       </div>
 

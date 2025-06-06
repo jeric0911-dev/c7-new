@@ -23,6 +23,7 @@ interface EventsTabProps {
   onDelete: (eventId: number) => void;
   onCreateEvent: () => void;
   onDiscoverEvents: () => void;
+  onPreNetworking: (eventId: number) => void;
 }
 
 const EventsTab = ({ 
@@ -32,7 +33,8 @@ const EventsTab = ({
   onEdit, 
   onDelete, 
   onCreateEvent, 
-  onDiscoverEvents 
+  onDiscoverEvents,
+  onPreNetworking 
 }: EventsTabProps) => (
   <Tabs defaultValue="created" className="w-full">
     <TabsList className="grid w-full grid-cols-2 bg-black/60 border border-white/20">
@@ -56,6 +58,7 @@ const EventsTab = ({
               onView={onView}
               onEdit={onEdit}
               onDelete={onDelete}
+              onPreNetworking={onPreNetworking}
             />
           ))}
         </div>

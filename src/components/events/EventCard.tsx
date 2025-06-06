@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Calendar, MapPin, Users, Clock, Eye, Edit, Trash2, MessageCircle, User } from 'lucide-react';
+import { Calendar, MapPin, Users, Clock, Eye, Edit, Trash2, MessageCircle, User, Network } from 'lucide-react';
 
 interface Event {
   id: number;
@@ -25,6 +25,7 @@ interface EventCardProps {
   onView: (eventId: number) => void;
   onEdit: (eventId: number) => void;
   onDelete: (eventId: number) => void;
+  onPreNetworking?: (eventId: number) => void;
 }
 
 const EventCard = ({ 
@@ -34,7 +35,8 @@ const EventCard = ({
   showAdminProfile = false, 
   onView, 
   onEdit, 
-  onDelete 
+  onDelete,
+  onPreNetworking
 }: EventCardProps) => {
   const handleDirectMessage = () => {
     console.log('Direct message to admin for event:', event.id);
@@ -140,6 +142,19 @@ const EventCard = ({
             </div>
           )}
         </div>
+        
+        {/* Pre-Networking Button for Created Events */}
+        {showActions && onPreNetworking && event.status === 'upcoming' && (
+          <div className="mt-4">
+            <Button
+              onClick={() => onPreNetworking(event.id)}
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white flex items-center gap-2"
+            >
+              <Network size={16} />
+              Event Pre-Marketing
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
