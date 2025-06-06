@@ -45,11 +45,14 @@ const SignUpForm = () => {
     setIsLoading(true);
 
     try {
-      // Prepare metadata for sign up
+      // Prepare metadata for sign up - include all user data in the metadata
       const userMetadata = {
         username: username.trim() || null,
-        personal_link: link.trim() || null
+        personal_link: link.trim() || null,
+        email: email // Include email in metadata too
       };
+
+      console.log('Signing up user with metadata:', userMetadata);
 
       // Sign up the user with Supabase Auth
       const { data, error: signUpError } = await supabase.auth.signUp({
@@ -62,6 +65,7 @@ const SignUpForm = () => {
       });
 
       if (signUpError) {
+        console.error('Signup error:', signUpError);
         toast({
           title: "Sign Up Failed",
           description: signUpError.message,
@@ -70,32 +74,11 @@ const SignUpForm = () => {
         return;
       }
 
-      // If user is created, insert their profile with additional info
-      if (data.user) {
-        const profileData = {
-          id: data.user.id,
-          email: email,
-          username: username.trim() || null,
-          personal_link: link.trim() || null
-        };
+      console.log('Signup successful, user data:', data);
 
-        console.log('Inserting profile data:', profileData);
-
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .insert(profileData);
-
-        if (profileError) {
-          console.error('Profile creation error:', profileError);
-          toast({
-            title: "Profile Creation Failed",
-            description: profileError.message,
-            variant: "destructive"
-          });
-          return;
-        }
-      }
-
+      // The profile will be created automatically by the database trigger
+      // when the user confirms their email. For now, just show success message.
+      
       toast({
         title: "Account Created Successfully!",
         description: "Please check your email to verify your account, then you can sign in.",
