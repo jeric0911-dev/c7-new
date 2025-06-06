@@ -1,11 +1,73 @@
 
-import C7LinkLogo from '@/components/C7LinkLogo';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useNavigate } from 'react-router-dom';
-import SignUpForm from '@/components/auth/SignUpForm';
+import { useToast } from '@/hooks/use-toast';
+import { Eye, EyeOff } from 'lucide-react';
+import C7LinkLogo from '@/components/C7LinkLogo';
+
 
 const SignUp = () => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [link, setLink] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password !== confirmPassword) {
+      toast({
+        title: "Password Mismatch",
+        description: "Passwords do not match. Please try again.",
+        variant: "destructive"
+      });
+      return;
+    }
+    if (!agreedToTerms) {
+      toast({
+        title: "Terms Required",
+        description: "Please accept the User Agreement and Privacy Policy.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: 'https://new-c7link-project.lovable.app/welcome'
+      }
+    
+
+
+    if (error) {
+      toast({
+        title: "Sign Up Failed",
+        description: error.message,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Simulate successful signup
+    toast({
+      title: "Account Created",
+      description: "Your account has been created successfully!"
+    });
+
+    // Navigate to event page after successful signup
+    navigate('/event');
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
@@ -28,7 +90,108 @@ const SignUp = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6 bg-zinc-950">
-            <SignUpForm />
+            {/* Sign Up Form */}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="Enter your email" 
+                  value={email} 
+                  onChange={e => setEmail(e.target.value)} 
+                  required 
+                  className="border-purple-400 text-secondary-foreground bg-gray-950" 
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">Create Password</Label>
+                <div className="relative">
+                  <Input 
+                    id="password" 
+                    type={showPassword ? "text" : "password"} 
+                    placeholder="Create your password" 
+                    value={password} 
+                    onChange={e => setPassword(e.target.value)} 
+                    required 
+                    className="border-purple-400 text-secondary-foreground pr-10 bg-gray-950" 
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => setShowPassword(!showPassword)} 
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300"
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <div className="relative">
+                  <Input 
+                    id="confirmPassword" 
+                    type={showConfirmPassword ? "text" : "password"} 
+                    placeholder="Confirm your password" 
+                    value={confirmPassword} 
+                    onChange={e => setConfirmPassword(e.target.value)} 
+                    required 
+                    className="border-purple-400 text-secondary-foreground pr-10 bg-gray-950" 
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)} 
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300"
+                  >
+                    {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="link">Personal Link (Optional)</Label>
+                <Input 
+                  id="link" 
+                  type="url" 
+                  placeholder="https://yourwebsite.com or social media profile" 
+                  value={link} 
+                  onChange={e => setLink(e.target.value)} 
+                  className="border-purple-400 text-secondary-foreground bg-gray-950" 
+                />
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="terms" 
+                  checked={agreedToTerms} 
+                  onCheckedChange={checked => setAgreedToTerms(checked as boolean)} 
+                  className="border-purple-400" 
+                />
+                <Label htmlFor="terms" className="text-sm">
+                  I agree to the{' '}
+                  <button 
+                    type="button" 
+                    onClick={() => navigate('/user-agreement')} 
+                    className="text-purple-400 hover:text-purple-300 underline"
+                  >
+                    User Agreement
+                  </button>
+                  {' '}and{' '}
+                  <button 
+                    type="button" 
+                    onClick={() => navigate('/user-agreement')} 
+                    className="text-purple-400 hover:text-purple-300 underline"
+                  >
+                    Privacy Policy
+                  </button>
+                </Label>
+              </div>
+
+              <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold">
+                Join
+              </Button>
+            </form>
 
             <div className="text-center">
               <span className="text-sm text-muted-foreground">
