@@ -45,16 +45,19 @@ const SignUpForm = () => {
     setIsLoading(true);
 
     try {
+      // Prepare metadata for sign up
+      const userMetadata = {
+        username: username.trim() || null,
+        personal_link: link.trim() || null
+      };
+
       // Sign up the user with Supabase Auth
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/welcome`,
-          data: {
-            username: username.trim() || null,
-            personal_link: link.trim() || null
-          }
+          data: userMetadata
         }
       });
 
@@ -69,18 +72,27 @@ const SignUpForm = () => {
 
       // If user is created, insert their profile with additional info
       if (data.user) {
+        const profileData = {
+          id: data.user.id,
+          email: email,
+          username: username.trim() || null,
+          personal_link: link.trim() || null
+        };
+
+        console.log('Inserting profile data:', profileData);
+
         const { error: profileError } = await supabase
           .from('profiles')
-          .insert({
-            id: data.user.id,
-            email: email,
-            username: username.trim() || null,
-            personal_link: link.trim() || null
-          });
+          .insert(profileData);
 
         if (profileError) {
           console.error('Profile creation error:', profileError);
-          // Don't show error to user as the account was created successfully
+          toast({
+            title: "Profile Creation Failed",
+            description: profileError.message,
+            variant: "destructive"
+          });
+          return;
         }
       }
 
