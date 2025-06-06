@@ -53,7 +53,11 @@ const SignUp = () => {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/welcome`
+          emailRedirectTo: `${window.location.origin}/welcome`,
+          data: {
+            username: username.trim() || null,
+            personal_link: link.trim() || null
+          }
         }
       });
 
@@ -66,18 +70,19 @@ const SignUp = () => {
         return;
       }
 
-      // If user is created, update their profile with additional info
+      // If user is created, insert their profile with additional info
       if (data.user) {
         const { error: profileError } = await supabase
           .from('profiles')
-          .update({
+          .insert({
+            id: data.user.id,
+            email: email,
             username: username.trim() || null,
             personal_link: link.trim() || null
-          })
-          .eq('id', data.user.id);
+          });
 
         if (profileError) {
-          console.error('Profile update error:', profileError);
+          console.error('Profile creation error:', profileError);
           // Don't show error to user as the account was created successfully
         }
       }
