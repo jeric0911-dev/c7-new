@@ -1,4 +1,3 @@
-
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Eye, EyeOff } from 'lucide-react';
@@ -36,6 +35,15 @@ const SignUpFormFields = ({
   showConfirmPassword,
   setShowConfirmPassword,
 }: SignUpFormFieldsProps) => {
+  const handleLinkChange = (value: string) => {
+    // If the input is not empty and doesn't start with http:// or https://
+    if (value && !value.startsWith('http://') && !value.startsWith('https://')) {
+      setLink(`https://www.${value}`);
+    } else {
+      setLink(value);
+    }
+  };
+
   return (
     <>
       <div className="space-y-2">
@@ -112,9 +120,9 @@ const SignUpFormFields = ({
         <Input 
           id="link" 
           type="url" 
-          placeholder="https://yourwebsite.com or social media profile" 
+          placeholder="mywebsite.com or social media profile" 
           value={link} 
-          onChange={e => setLink(e.target.value)} 
+          onChange={e => handleLinkChange(e.target.value)} 
           className="border-purple-400 text-secondary-foreground bg-gray-950" 
         />
       </div>
