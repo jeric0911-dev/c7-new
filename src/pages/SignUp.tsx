@@ -9,20 +9,24 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
 import C7LinkLogo from '@/components/C7LinkLogo';
+import { supabase } from '@/integrations/supabase/client';
 
 const SignUp = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [username, setUsername] = useState('');
   const [link, setLink] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
     if (password !== confirmPassword) {
       toast({
         title: "Password Mismatch",
@@ -31,6 +35,7 @@ const SignUp = () => {
       });
       return;
     }
+    
     if (!agreedToTerms) {
       toast({
         title: "Terms Required",
@@ -40,14 +45,61 @@ const SignUp = () => {
       return;
     }
 
-    // Simulate successful signup
-    toast({
-      title: "Account Created",
-      description: "Your account has been created successfully!"
-    });
+    setIsLoading(true);
 
-    // Navigate to event page after successful signup
-    navigate('/event');
+    try {
+      // Sign up the user with Supabase Auth
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/welcome`
+        }
+      });
+
+      if (signUpError) {
+        toast({
+          title: "Sign Up Failed",
+          description: signUpError.message,
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // If user is created, update their profile with additional info
+      if (data.user) {
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .update({
+            username: username.trim() || null,
+            personal_link: link.trim() || null
+          })
+          .eq('id', data.user.id);
+
+        if (profileError) {
+          console.error('Profile update error:', profileError);
+          // Don't show error to user as the account was created successfully
+        }
+      }
+
+      toast({
+        title: "Account Created Successfully!",
+        description: "Please check your email to verify your account, then you can sign in.",
+      });
+
+      // Navigate to welcome page
+      navigate('/welcome');
+
+    } catch (error) {
+      console.error('Unexpected error:', error);
+      toast({
+        title: "Something went wrong",
+        description: "Please try again later.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -82,6 +134,18 @@ const SignUp = () => {
                   value={email} 
                   onChange={e => setEmail(e.target.value)} 
                   required 
+                  className="border-purple-400 text-secondary-foreground bg-gray-950" 
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="username">Username (Optional)</Label>
+                <Input 
+                  id="username" 
+                  type="text" 
+                  placeholder="Choose a username" 
+                  value={username} 
+                  onChange={e => setUsername(e.target.value)} 
                   className="border-purple-400 text-secondary-foreground bg-gray-950" 
                 />
               </div>
@@ -169,8 +233,12 @@ const SignUp = () => {
                 </Label>
               </div>
 
-              <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold">
-                Join
+              <Button 
+                type="submit" 
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold"
+                disabled={isLoading}
+              >
+                {isLoading ? "Creating Account..." : "Join"}
               </Button>
             </form>
 
