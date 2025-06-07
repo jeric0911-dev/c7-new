@@ -1,3 +1,4 @@
+
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Eye, EyeOff } from 'lucide-react';
@@ -5,14 +6,10 @@ import { Eye, EyeOff } from 'lucide-react';
 interface SignUpFormFieldsProps {
   email: string;
   setEmail: (value: string) => void;
-  username: string;
-  setUsername: (value: string) => void;
   password: string;
   setPassword: (value: string) => void;
   confirmPassword: string;
   setConfirmPassword: (value: string) => void;
-  link: string;
-  setLink: (value: string) => void;
   showPassword: boolean;
   setShowPassword: (value: boolean) => void;
   showConfirmPassword: boolean;
@@ -22,28 +19,15 @@ interface SignUpFormFieldsProps {
 const SignUpFormFields = ({
   email,
   setEmail,
-  username,
-  setUsername,
   password,
   setPassword,
   confirmPassword,
   setConfirmPassword,
-  link,
-  setLink,
   showPassword,
   setShowPassword,
   showConfirmPassword,
   setShowConfirmPassword,
 }: SignUpFormFieldsProps) => {
-  const handleLinkChange = (value: string) => {
-    // If the input is not empty and doesn't start with http:// or https://
-    if (value && !value.startsWith('http://') && !value.startsWith('https://')) {
-      setLink(`https://www.${value}`);
-    } else {
-      setLink(value);
-    }
-  };
-
   return (
     <>
       <div className="space-y-2">
@@ -55,18 +39,6 @@ const SignUpFormFields = ({
           value={email} 
           onChange={e => setEmail(e.target.value)} 
           required 
-          className="border-purple-400 text-secondary-foreground bg-gray-950" 
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="username">Username (Optional)</Label>
-        <Input 
-          id="username" 
-          type="text" 
-          placeholder="Choose a username" 
-          value={username} 
-          onChange={e => setUsername(e.target.value)} 
           className="border-purple-400 text-secondary-foreground bg-gray-950" 
         />
       </div>
@@ -113,18 +85,6 @@ const SignUpFormFields = ({
             {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
         </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="link">Personal Link (Optional)</Label>
-        <Input 
-          id="link" 
-          type="url" 
-          placeholder="mywebsite.com or social media profile" 
-          value={link} 
-          onChange={e => handleLinkChange(e.target.value)} 
-          className="border-purple-400 text-secondary-foreground bg-gray-950" 
-        />
       </div>
     </>
   );

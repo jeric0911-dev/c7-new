@@ -12,8 +12,6 @@ const SignUpForm = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [username, setUsername] = useState('');
-  const [link, setLink] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -45,11 +43,9 @@ const SignUpForm = () => {
     setIsLoading(true);
 
     try {
-      // Prepare metadata for sign up - include all user data in the metadata
+      // Prepare metadata for sign up
       const userMetadata = {
-        username: username.trim() || null,
-        personal_link: link.trim() || null,
-        email: email // Include email in metadata too
+        email: email
       };
 
       console.log('Signing up user with metadata:', userMetadata);
@@ -104,14 +100,10 @@ const SignUpForm = () => {
       <SignUpFormFields
         email={email}
         setEmail={setEmail}
-        username={username}
-        setUsername={setUsername}
         password={password}
         setPassword={setPassword}
         confirmPassword={confirmPassword}
         setConfirmPassword={setConfirmPassword}
-        link={link}
-        setLink={setLink}
         showPassword={showPassword}
         setShowPassword={setShowPassword}
         showConfirmPassword={showConfirmPassword}
