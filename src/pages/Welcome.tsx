@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import C7LinkLogo from '@/components/C7LinkLogo';
 import CreateCrowdButton from '@/components/CreateCrowdButton';
+import { QrCode } from 'lucide-react';
 
 const Welcome = () => {
   const navigate = useNavigate();
@@ -27,9 +28,26 @@ const Welcome = () => {
             Welcome to C7Link
           </h1>
           
-          <p className="text-xl text-purple-200 leading-relaxed">
-            Thank you for signing up! If you don't have a crowd or event to join, consider starting one!
-          </p>
+          <div className="space-y-4">
+            <p className="text-xl text-purple-200 leading-relaxed">
+              <strong>Thank you for signing up! Please scan the QR code for your event now.</strong>
+            </p>
+            
+            {/* QR Code Scanner Button */}
+            <div className="py-4">
+              <Button 
+                onClick={() => navigate('/qr-scanner')}
+                className="bg-purple-600 hover:bg-purple-700 text-white font-bold px-8 py-4 text-lg rounded-lg flex items-center gap-3 mx-auto"
+              >
+                <QrCode size={24} />
+                Scan QR Code
+              </Button>
+            </div>
+
+            <p className="text-lg text-purple-200 leading-relaxed">
+              <strong>If you don't have a crowd or event to join, consider starting one!</strong>
+            </p>
+          </div>
         </div>
 
         {/* Start a Crowd Button */}
@@ -47,13 +65,6 @@ const Welcome = () => {
 
         {/* Additional Navigation */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-          <Button 
-            variant="outline" 
-            onClick={() => navigate('/qr-scanner')}
-            className="border-purple-400 text-purple-400 hover:text-white bg-violet-900 hover:bg-violet-800"
-          >
-            Scan QR Code
-          </Button>
           <Button 
             variant="ghost" 
             onClick={() => navigate('/browse-events')}
