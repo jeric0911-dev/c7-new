@@ -8,14 +8,12 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
 import C7LinkLogo from '@/components/C7LinkLogo';
-import { supabase } from '@/integrations/supabase/client'; // Make sure you have this set up correctly
+import { supabase } from '@/integrations/supabase/client';
 
 const SignUp = () => {
   const [email, setEmail] = useState('');
-  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [link, setLink] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -73,8 +71,6 @@ const SignUp = () => {
     const { error: profileError } = await supabase.from('profiles').insert([
       {
         id: user.id,
-        username,
-        link,
         email
       }
     ]);
@@ -130,19 +126,6 @@ const SignUp = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
-                <Input 
-                  id="username"
-                  type="text"
-                  placeholder="Choose a username"
-                  value={username}
-                  onChange={e => setUsername(e.target.value)}
-                  required
-                  className="border-purple-400 text-secondary-foreground bg-gray-950"
-                />
-              </div>
-
-              <div className="space-y-2">
                 <Label htmlFor="password">Create Password</Label>
                 <div className="relative">
                   <Input 
@@ -184,18 +167,6 @@ const SignUp = () => {
                     {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="link">Personal Link (Optional)</Label>
-                <Input 
-                  id="link" 
-                  type="url" 
-                  placeholder="https://yourwebsite.com or social media profile" 
-                  value={link} 
-                  onChange={e => setLink(e.target.value)} 
-                  className="border-purple-400 text-secondary-foreground bg-gray-950" 
-                />
               </div>
 
               <div className="flex items-center space-x-2">
