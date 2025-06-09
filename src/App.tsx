@@ -1,10 +1,11 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useState } from "react";
+import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Index from "./pages/Index";
 import ProfileUpload from "./pages/ProfileUpload";
 import EventPage from "./pages/EventPage";
@@ -36,6 +37,7 @@ import YourEvents from "./pages/YourEvents";
 import Welcome from "./pages/Welcome";
 import BrowseEvents from "./pages/BrowseEvents";
 import EventPreview from "./pages/EventPreview";
+import CheckYourEmail from "./pages/CheckYourEmail";
 
 const App = () => {
   const [queryClient] = useState(() => new QueryClient({
@@ -50,47 +52,140 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<C7LinkPromo />} />
-            <Route path="/welcome" element={<Welcome />} />
-            <Route path="/browse-events" element={<BrowseEvents />} />
-            <Route path="/event-preview/:eventId" element={<EventPreview />} />
-            <Route path="/promo" element={<C7LinkPromo />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<SignUp />} />
-            <Route path="/profile" element={<ProfileUpload />} />
-            <Route path="/event" element={<EventPage />} />
-            <Route path="/event/create" element={<EventCreate />} />
-            <Route path="/event/qr-code" element={<QRCodePage />} />
-            <Route path="/news" element={<News />} />
-            <Route path="/livenewsstream" element={<LiveNewsStream />} />
-            <Route path="/contacts" element={<Contacts />} />
-            <Route path="/direct-message" element={<DirectMessage />} />
-            <Route path="/meetup-request" element={<MeetupRequest />} />
-            <Route path="/meetup-confirmation" element={<MeetupConfirmation />} />
-            <Route path="/meetup-calendar" element={<MeetupCalendar />} />
-            <Route path="/notifications" element={<Notifications />} />
-            <Route path="/menu" element={<HamburgerMenu />} />
-            <Route path="/user-agreement" element={<UserAgreement />} />
-            <Route path="/payment" element={<Payment />} />
-            <Route path="/ai-matches" element={<AIMatches />} />
-            <Route path="/report-abuse/:profileId" element={<ReportAbuse />} />
-            <Route path="/your-events" element={<YourEvents />} />
-            {/* Admin Routes */}
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            {/* Redirect old admin routes to dashboard */}
-            <Route path="/admin/events" element={<AdminDashboard />} />
-            <Route path="/admin/users" element={<AdminDashboard />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+        <AuthProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              {/* Public routes */}
+              <Route path="/" element={<C7LinkPromo />} />
+              <Route path="/promo" element={<C7LinkPromo />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<SignUp />} />
+              <Route path="/check-your-email" element={<CheckYourEmail />} />
+              <Route path="/user-agreement" element={<UserAgreement />} />
+              
+              {/* Protected routes */}
+              <Route path="/welcome" element={
+                <ProtectedRoute>
+                  <Welcome />
+                </ProtectedRoute>
+              } />
+              <Route path="/browse-events" element={
+                <ProtectedRoute>
+                  <BrowseEvents />
+                </ProtectedRoute>
+              } />
+              <Route path="/event-preview/:eventId" element={
+                <ProtectedRoute>
+                  <EventPreview />
+                </ProtectedRoute>
+              } />
+              <Route path="/profile" element={
+                <ProtectedRoute>
+                  <ProfileUpload />
+                </ProtectedRoute>
+              } />
+              <Route path="/event" element={
+                <ProtectedRoute>
+                  <EventPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/event/create" element={
+                <ProtectedRoute>
+                  <EventCreate />
+                </ProtectedRoute>
+              } />
+              <Route path="/event/qr-code" element={
+                <ProtectedRoute>
+                  <QRCodePage />
+                </ProtectedRoute>
+              } />
+              <Route path="/qr-scanner" element={
+                <ProtectedRoute>
+                  <QRCodeScanner />
+                </ProtectedRoute>
+              } />
+              <Route path="/news" element={
+                <ProtectedRoute>
+                  <News />
+                </ProtectedRoute>
+              } />
+              <Route path="/livenewsstream" element={
+                <ProtectedRoute>
+                  <LiveNewsStream />
+                </ProtectedRoute>
+              } />
+              <Route path="/contacts" element={
+                <ProtectedRoute>
+                  <Contacts />
+                </ProtectedRoute>
+              } />
+              <Route path="/direct-message" element={
+                <ProtectedRoute>
+                  <DirectMessage />
+                </ProtectedRoute>
+              } />
+              <Route path="/meetup-request" element={
+                <ProtectedRoute>
+                  <MeetupRequest />
+                </ProtectedRoute>
+              } />
+              <Route path="/meetup-confirmation" element={
+                <ProtectedRoute>
+                  <MeetupConfirmation />
+                </ProtectedRoute>
+              } />
+              <Route path="/meetup-calendar" element={
+                <ProtectedRoute>
+                  <MeetupCalendar />
+                </ProtectedRoute>
+              } />
+              <Route path="/notifications" element={
+                <ProtectedRoute>
+                  <Notifications />
+                </ProtectedRoute>
+              } />
+              <Route path="/menu" element={
+                <ProtectedRoute>
+                  <HamburgerMenu />
+                </ProtectedRoute>
+              } />
+              <Route path="/payment" element={
+                <ProtectedRoute>
+                  <Payment />
+                </ProtectedRoute>
+              } />
+              <Route path="/ai-matches" element={
+                <ProtectedRoute>
+                  <AIMatches />
+                </ProtectedRoute>
+              } />
+              <Route path="/report-abuse/:profileId" element={
+                <ProtectedRoute>
+                  <ReportAbuse />
+                </ProtectedRoute>
+              } />
+              <Route path="/your-events" element={
+                <ProtectedRoute>
+                  <YourEvents />
+                </ProtectedRoute>
+              } />
+              
+              {/* Admin Routes */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              {/* Redirect old admin routes to dashboard */}
+              <Route path="/admin/events" element={<AdminDashboard />} />
+              <Route path="/admin/users" element={<AdminDashboard />} />
+              
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );
