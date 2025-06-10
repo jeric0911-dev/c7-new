@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -57,7 +58,7 @@ const App = () => {
           <Sonner />
           <BrowserRouter>
             <Routes>
-              {/* Public routes */}
+              {/* Public routes - NO authentication required */}
               <Route path="/" element={<C7LinkPromo />} />
               <Route path="/promo" element={<C7LinkPromo />} />
               <Route path="/about" element={<About />} />
@@ -67,7 +68,13 @@ const App = () => {
               <Route path="/check-your-email" element={<CheckYourEmail />} />
               <Route path="/user-agreement" element={<UserAgreement />} />
               
-              {/* Protected routes */}
+              {/* Admin Routes - NO authentication required for development */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/events" element={<AdminDashboard />} />
+              <Route path="/admin/users" element={<AdminDashboard />} />
+              
+              {/* Protected routes - authentication required */}
               <Route path="/welcome" element={
                 <ProtectedRoute>
                   <Welcome />
@@ -173,13 +180,6 @@ const App = () => {
                   <YourEvents />
                 </ProtectedRoute>
               } />
-              
-              {/* Admin Routes */}
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              {/* Redirect old admin routes to dashboard */}
-              <Route path="/admin/events" element={<AdminDashboard />} />
-              <Route path="/admin/users" element={<AdminDashboard />} />
               
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
