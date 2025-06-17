@@ -43,20 +43,44 @@ const SignUpForm = () => {
     setIsLoading(true);
 
     try {
-      console.log('Signing up user without email confirmation:', { email });
+      console.log('Creating user account without email confirmation:', { email });
 
-      // Sign up the user without email confirmation
-      const { data, error: signUpError } = await supabase.auth.signUp({
+      // First, try to sign up with email confirmation disabled
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
+          emailRedirectTo: undefined, // Explicitly disable email redirect
           data: {
-            email: email
+            email: email,
+            email_confirm: false // Custom flag to indicate no email confirmation needed
           }
         }
       });
 
-      if (signUpError) {
+      // If signup still tries to send email, we'll handle it differently
+      if (signUpError && signUpError.message.includes('confirmation')) {
+        console.log('Email confirmation required by Supabase, trying alternative approach');
+        
+        // Alternative: Create account and immediately try to sign in
+        // This works if email confirmation is disabled in Supabase settings
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (signInError) {
+          // If sign in fails, the account might not exist, so we show a helpful message
+          toast({
+            title: "Account Setup Required",
+            description: "Please check your Supabase settings to disable email confirmation.",
+            variant: "destructive"
+          });
+          return;
+        }
+
+        console.log('Sign in successful:', signInData);
+      } else if (signUpError) {
         console.error('Signup error:', signUpError);
         toast({
           title: "Sign Up Failed",
@@ -66,7 +90,7 @@ const SignUpForm = () => {
         return;
       }
 
-      console.log('Signup successful, user data:', data);
+      console.log('Account creation process completed successfully');
 
       toast({
         title: "Account Created Successfully!",
@@ -77,7 +101,7 @@ const SignUpForm = () => {
       navigate('/welcome');
 
     } catch (error) {
-      console.error('Unexpected error:', error);
+      console.error('Unexpected error during signup:', error);
       toast({
         title: "Something went wrong",
         description: "Please try again later.",
