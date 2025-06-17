@@ -17,6 +17,15 @@ interface ProfileFormFieldsProps {
 }
 
 const ProfileFormFields = ({ formData, onInputChange }: ProfileFormFieldsProps) => {
+  const handleLinkChange = (value: string) => {
+    // If user enters a value and it doesn't already start with http:// or https://
+    if (value && !value.startsWith('http://') && !value.startsWith('https://')) {
+      onInputChange('link', `https://www.${value}`);
+    } else {
+      onInputChange('link', value);
+    }
+  };
+
   return (
     <>
       {/* Name Field */}
@@ -58,8 +67,8 @@ const ProfileFormFields = ({ formData, onInputChange }: ProfileFormFieldsProps) 
           id="link" 
           type="url" 
           value={formData.link} 
-          onChange={e => onInputChange('link', e.target.value)} 
-          placeholder="https://yourwebsite.com or social media profile" 
+          onChange={e => handleLinkChange(e.target.value)} 
+          placeholder="yourwebsite.com or social media profile" 
           className="bg-input border-border text-foreground placeholder-muted-foreground" 
         />
       </div>
