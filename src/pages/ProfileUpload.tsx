@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -316,7 +315,7 @@ const ProfileUpload = () => {
       }
 
       console.log('Profile updated successfully:', data);
-      console.log('Saved video_url in database:', data?.[0]?.video_url);
+      console.log('Saved video_url in database:', (data?.[0] as any)?.video_url);
 
       toast({
         title: "Profile Saved Successfully!",
