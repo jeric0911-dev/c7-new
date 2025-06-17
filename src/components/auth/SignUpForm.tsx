@@ -50,7 +50,6 @@ const SignUpForm = () => {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/welcome`,
           data: {
             email: email
           }
@@ -69,19 +68,10 @@ const SignUpForm = () => {
 
       console.log('Signup successful, user data:', data);
 
-      // Check if user is immediately confirmed (no email verification needed)
-      if (data.user && !data.user.email_confirmed_at) {
-        // If email confirmation is disabled in Supabase, the user should be able to sign in immediately
-        toast({
-          title: "Account Created Successfully!",
-          description: "You can now access your account.",
-        });
-      } else {
-        toast({
-          title: "Account Created Successfully!",
-          description: "Welcome to C7Link!",
-        });
-      }
+      toast({
+        title: "Account Created Successfully!",
+        description: "Welcome to C7Link!",
+      });
 
       // Navigate to welcome page
       navigate('/welcome');
