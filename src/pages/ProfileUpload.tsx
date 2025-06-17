@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -70,7 +69,7 @@ const ProfileUpload = () => {
             profession: (data as any).profession || '',
             mission: (data as any).mission || '',
             intro: (data as any).intro || '',
-            link: data.personal_link || ''
+            link: (data as any).link || '' // Changed from data.personal_link to (data as any).link
           });
 
           // Populate settings - using safe property access
@@ -252,7 +251,7 @@ const ProfileUpload = () => {
       const profileData = {
         username: formData.name,
         profession: formData.profession,
-        personal_link: formData.link,
+        link: formData.link, // Changed from personal_link to link
         mission: formData.mission,
         intro: formData.intro,
         photo: profileImage,
