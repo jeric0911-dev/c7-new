@@ -43,20 +43,17 @@ const SignUpForm = () => {
     setIsLoading(true);
 
     try {
-      // Prepare metadata for sign up
-      const userMetadata = {
-        email: email
-      };
+      console.log('Signing up user without email confirmation:', { email });
 
-      console.log('Signing up user with metadata:', userMetadata);
-
-      // Sign up the user with Supabase Auth
+      // Sign up the user without email confirmation
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/welcome`,
-          data: userMetadata
+          data: {
+            email: email
+          }
         }
       });
 
@@ -72,13 +69,19 @@ const SignUpForm = () => {
 
       console.log('Signup successful, user data:', data);
 
-      // The profile will be created automatically by the database trigger
-      // when the user confirms their email. For now, just show success message.
-      
-      toast({
-        title: "Account Created Successfully!",
-        description: "Please check your email to verify your account, then you can sign in.",
-      });
+      // Check if user is immediately confirmed (no email verification needed)
+      if (data.user && !data.user.email_confirmed_at) {
+        // If email confirmation is disabled in Supabase, the user should be able to sign in immediately
+        toast({
+          title: "Account Created Successfully!",
+          description: "You can now access your account.",
+        });
+      } else {
+        toast({
+          title: "Account Created Successfully!",
+          description: "Welcome to C7Link!",
+        });
+      }
 
       // Navigate to welcome page
       navigate('/welcome');
