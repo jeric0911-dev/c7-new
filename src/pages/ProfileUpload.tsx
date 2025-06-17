@@ -294,6 +294,7 @@ const ProfileUpload = () => {
       };
 
       console.log('Profile data to save:', profileData);
+      console.log('Video URL being saved:', videoUrl);
 
       // Update the profiles table
       const { data, error } = await supabase
@@ -315,6 +316,7 @@ const ProfileUpload = () => {
       }
 
       console.log('Profile updated successfully:', data);
+      console.log('Saved video_url in database:', data?.[0]?.video_url);
 
       toast({
         title: "Profile Saved Successfully!",
