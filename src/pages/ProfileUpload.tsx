@@ -1,8 +1,10 @@
-
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
 import ProfileImageUpload from '@/components/profile/ProfileImageUpload';
@@ -12,9 +14,12 @@ import ProfileSettings from '@/components/profile/ProfileSettings';
 
 const ProfileUpload = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user } = useAuth();
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [profileVideo, setProfileVideo] = useState<File | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     profession: '',
@@ -76,15 +81,79 @@ const ProfileUpload = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Profile data:', {
-      ...formData,
-      profileImage,
-      profileVideo,
-      settings
-    });
-    // Handle form submission here
+    
+    if (!user) {
+      toast({
+        title: "Authentication Error",
+        description: "You must be logged in to create a profile.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      console.log('Updating profile for user:', user.id);
+      
+      // Prepare the profile data
+      const profileData = {
+        name: formData.name,
+        profession: formData.profession,
+        link: formData.link,
+        mission: formData.mission,
+        intro: formData.intro,
+        video_url: profileVideo ? 'video_placeholder_url' : null, // For now, just a placeholder
+        allow_dm: settings.allowDirectMessages,
+        allow_meetup_requests: settings.allowMeetupRequests,
+        allow_add_to_contacts: settings.allowAddToContacts,
+        email: user.email,
+        updated_at: new Date().toISOString()
+      };
+
+      console.log('Profile data to save:', profileData);
+
+      // Update the profiles table
+      const { data, error } = await supabase
+        .from('profiles')
+        .upsert({
+          id: user.id,
+          ...profileData
+        })
+        .select();
+
+      if (error) {
+        console.error('Error updating profile:', error);
+        toast({
+          title: "Profile Update Failed",
+          description: error.message,
+          variant: "destructive"
+        });
+        return;
+      }
+
+      console.log('Profile updated successfully:', data);
+
+      toast({
+        title: "Profile Created Successfully!",
+        description: "Your profile has been saved.",
+      });
+
+      // Navigate to browse events or welcome page
+      navigate('/browse-events');
+
+    } catch (error) {
+      console.error('Unexpected error updating profile:', error);
+      toast({
+        title: "Something went wrong",
+        description: "Please try again later.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -140,8 +209,12 @@ const ProfileUpload = () => {
 
               {/* Upload Button */}
               <div className="pt-4">
-                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300">
-                  Create Profile
+                <Button 
+                  type="submit" 
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Creating Profile..." : "Create Profile"}
                 </Button>
               </div>
 
