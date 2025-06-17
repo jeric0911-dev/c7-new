@@ -287,7 +287,7 @@ const ProfileUpload = () => {
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
                   disabled={isLoading}
                 >
-                  {isLoading ? "Saving Profile..." : "Save Profile"}
+                  {isLoading ? "Updating Profile..." : "Update Profile"}
                 </Button>
               </div>
 
