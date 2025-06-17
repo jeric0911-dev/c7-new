@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -105,6 +106,7 @@ const ProfileUpload = () => {
         link: formData.link,
         mission: formData.mission,
         intro: formData.intro,
+        photo: profileImage, // Add the profile photo
         video_url: profileVideo ? 'video_placeholder_url' : null, // For now, just a placeholder
         allow_dm: settings.allowDirectMessages,
         allow_meetup_requests: settings.allowMeetupRequests,
