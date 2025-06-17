@@ -102,13 +102,20 @@ const ProfileUpload = () => {
 
   const uploadVideoToSupabase = async (file: File): Promise<string | null> => {
     try {
+      console.log('Starting video upload process...');
+      console.log('File details:', {
+        name: file.name,
+        size: file.size,
+        type: file.type
+      });
+
       const fileExt = file.name.split('.').pop();
       const fileName = `${user?.id}_${Date.now()}.${fileExt}`;
       const filePath = `profile-videos/${fileName}`;
 
       console.log('Uploading video to Supabase Storage:', filePath);
 
-      const { error: uploadError } = await supabase.storage
+      const { data, error: uploadError } = await supabase.storage
         .from('profile-media')
         .upload(filePath, file);
 
@@ -122,15 +129,22 @@ const ProfileUpload = () => {
         return null;
       }
 
+      console.log('Upload successful, data:', data);
+
       // Get the public URL
       const { data: { publicUrl } } = supabase.storage
         .from('profile-media')
         .getPublicUrl(filePath);
 
-      console.log('Video uploaded successfully:', publicUrl);
+      console.log('Video uploaded successfully, public URL:', publicUrl);
       return publicUrl;
     } catch (error) {
       console.error('Unexpected error uploading video:', error);
+      toast({
+        title: "Video Upload Failed",
+        description: "An unexpected error occurred while uploading the video.",
+        variant: "destructive"
+      });
       return null;
     }
   };
@@ -232,25 +246,40 @@ const ProfileUpload = () => {
 
     try {
       console.log('Updating profile for user:', user.id);
+      console.log('Profile video file:', profileVideo);
+      console.log('Existing video URL:', profileVideoUrl);
       
       let videoUrl = profileVideoUrl; // Keep existing video URL if no new video
 
       // Upload new video if one was selected
       if (profileVideo) {
+        console.log('New video file detected, uploading...');
         // Delete old video if it exists
         if (profileVideoUrl) {
+          console.log('Deleting old video:', profileVideoUrl);
           await deleteVideoFromSupabase(profileVideoUrl);
         }
         
         const uploadedVideoUrl = await uploadVideoToSupabase(profileVideo);
         if (uploadedVideoUrl) {
           videoUrl = uploadedVideoUrl;
+          console.log('Video uploaded successfully, new URL:', videoUrl);
+        } else {
+          console.error('Failed to upload video');
+          // Don't proceed if video upload failed
+          toast({
+            title: "Profile Update Failed",
+            description: "Failed to upload video. Please try again.",
+            variant: "destructive"
+          });
+          setIsLoading(false);
+          return;
         }
       }
 
       // Prepare the profile data using correct column names
       const profileData = {
-        name: formData.name, // Changed from username to name
+        name: formData.name,
         profession: formData.profession,
         link: formData.link,
         mission: formData.mission,
