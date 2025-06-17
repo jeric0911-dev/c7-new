@@ -1,5 +1,4 @@
-
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -21,6 +20,7 @@ const ProfileUpload = () => {
   const [profileVideo, setProfileVideo] = useState<File | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [formData, setFormData] = useState({
     name: '',
     profession: '',
@@ -33,6 +33,65 @@ const ProfileUpload = () => {
     allowMeetupRequests: true,
     allowAddToContacts: true
   });
+
+  // Load existing profile data when component mounts
+  useEffect(() => {
+    const loadProfile = async () => {
+      if (!user) return;
+      
+      setIsLoadingProfile(true);
+      try {
+        console.log('Loading profile for user:', user.id);
+        
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        if (error && error.code !== 'PGRST116') { // PGRST116 is "not found" error
+          console.error('Error loading profile:', error);
+          toast({
+            title: "Error loading profile",
+            description: error.message,
+            variant: "destructive"
+          });
+          return;
+        }
+
+        if (data) {
+          console.log('Profile loaded:', data);
+          
+          // Populate form data
+          setFormData({
+            name: data.name || '',
+            profession: data.profession || '',
+            mission: data.mission || '',
+            intro: data.intro || '',
+            link: data.link || ''
+          });
+
+          // Populate settings
+          setSettings({
+            allowDirectMessages: data.allow_dm ?? true,
+            allowMeetupRequests: data.allow_meetup_requests ?? true,
+            allowAddToContacts: data.allow_add_to_contacts ?? true
+          });
+
+          // Set profile image if it exists
+          if (data.photo) {
+            setProfileImage(data.photo);
+          }
+        }
+      } catch (error) {
+        console.error('Unexpected error loading profile:', error);
+      } finally {
+        setIsLoadingProfile(false);
+      }
+    };
+
+    loadProfile();
+  }, [user, toast]);
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -106,8 +165,8 @@ const ProfileUpload = () => {
         link: formData.link,
         mission: formData.mission,
         intro: formData.intro,
-        photo: profileImage, // Add the profile photo
-        video_url: profileVideo ? 'video_placeholder_url' : null, // For now, just a placeholder
+        photo: profileImage,
+        video_url: profileVideo ? 'video_placeholder_url' : null,
         allow_dm: settings.allowDirectMessages,
         allow_meetup_requests: settings.allowMeetupRequests,
         allow_add_to_contacts: settings.allowAddToContacts,
@@ -139,8 +198,8 @@ const ProfileUpload = () => {
       console.log('Profile updated successfully:', data);
 
       toast({
-        title: "Profile Created Successfully!",
-        description: "Your profile has been saved.",
+        title: "Profile Saved Successfully!",
+        description: "Your profile has been updated.",
       });
 
       // Navigate to browse events or welcome page
@@ -158,6 +217,18 @@ const ProfileUpload = () => {
     }
   };
 
+  // Show loading state while profile is being loaded
+  if (isLoadingProfile) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-400 mx-auto mb-4"></div>
+          <p className="text-purple-400">Loading your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header */}
@@ -165,12 +236,12 @@ const ProfileUpload = () => {
         <div className="flex items-center gap-4 mb-6">
           <div className="relative">
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-              Create Profile
+              My Profile
             </h1>
             <div className="">
           </div>
             <p className="text-gray-400 text-sm">
-              Set up your C7Llnk profile
+              Update your C7Llnk profile information
             </p>
           </div>
         </div>
@@ -209,14 +280,14 @@ const ProfileUpload = () => {
                 onSettingChange={handleSettingChange}
               />
 
-              {/* Upload Button */}
+              {/* Save Button */}
               <div className="pt-4">
                 <Button 
                   type="submit" 
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
                   disabled={isLoading}
                 >
-                  {isLoading ? "Creating Profile..." : "Create Profile"}
+                  {isLoading ? "Saving Profile..." : "Save Profile"}
                 </Button>
               </div>
 
