@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -63,30 +64,30 @@ const ProfileUpload = () => {
         if (data) {
           console.log('Profile loaded:', data);
           
-          // Populate form data - using correct property names from Supabase
+          // Populate form data - using safe property access
           setFormData({
             name: data.username || '',
-            profession: data.profession || '',
-            mission: data.mission || '',
-            intro: data.intro || '',
+            profession: (data as any).profession || '',
+            mission: (data as any).mission || '',
+            intro: (data as any).intro || '',
             link: data.personal_link || ''
           });
 
-          // Populate settings - using correct property names from Supabase
+          // Populate settings - using safe property access
           setSettings({
-            allowDirectMessages: data.allow_dm ?? true,
-            allowMeetupRequests: data.allow_meetup_requests ?? true,
-            allowAddToContacts: data.allow_add_to_contacts ?? true
+            allowDirectMessages: (data as any).allow_dm ?? true,
+            allowMeetupRequests: (data as any).allow_meetup_requests ?? true,
+            allowAddToContacts: (data as any).allow_add_to_contacts ?? true
           });
 
           // Set profile image if it exists
-          if (data.photo) {
-            setProfileImage(data.photo);
+          if ((data as any).photo) {
+            setProfileImage((data as any).photo);
           }
 
           // Set profile video URL if it exists
-          if (data.video_url) {
-            setProfileVideoUrl(data.video_url);
+          if ((data as any).video_url) {
+            setProfileVideoUrl((data as any).video_url);
           }
         }
       } catch (error) {
@@ -134,6 +135,28 @@ const ProfileUpload = () => {
     }
   };
 
+  const deleteVideoFromSupabase = async (videoUrl: string) => {
+    try {
+      // Extract file path from URL
+      const urlParts = videoUrl.split('/');
+      const filePath = urlParts.slice(-2).join('/'); // Get last two parts: folder/filename
+      
+      console.log('Deleting video from Supabase Storage:', filePath);
+
+      const { error } = await supabase.storage
+        .from('profile-media')
+        .remove([filePath]);
+
+      if (error) {
+        console.error('Error deleting video:', error);
+      } else {
+        console.log('Video deleted successfully');
+      }
+    } catch (error) {
+      console.error('Unexpected error deleting video:', error);
+    }
+  };
+
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -169,7 +192,12 @@ const ProfileUpload = () => {
     }
   };
 
-  const handleVideoDelete = () => {
+  const handleVideoDelete = async () => {
+    // Delete from Supabase Storage if there's an existing video URL
+    if (profileVideoUrl) {
+      await deleteVideoFromSupabase(profileVideoUrl);
+    }
+    
     setProfileVideo(null);
     setProfileVideoUrl(null);
   };
@@ -209,6 +237,11 @@ const ProfileUpload = () => {
 
       // Upload new video if one was selected
       if (profileVideo) {
+        // Delete old video if it exists
+        if (profileVideoUrl) {
+          await deleteVideoFromSupabase(profileVideoUrl);
+        }
+        
         const uploadedVideoUrl = await uploadVideoToSupabase(profileVideo);
         if (uploadedVideoUrl) {
           videoUrl = uploadedVideoUrl;
