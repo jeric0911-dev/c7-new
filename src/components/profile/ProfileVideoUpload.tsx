@@ -1,29 +1,34 @@
 
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Video } from 'lucide-react';
+import { Video, Trash2 } from 'lucide-react';
 
 interface ProfileVideoUploadProps {
   profileVideo: File | null;
+  profileVideoUrl: string | null;
   onVideoUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onVideoDelete: () => void;
 }
 
-const ProfileVideoUpload = ({ profileVideo, onVideoUpload }: ProfileVideoUploadProps) => {
+const ProfileVideoUpload = ({ profileVideo, profileVideoUrl, onVideoUpload, onVideoDelete }: ProfileVideoUploadProps) => {
+  const hasVideo = profileVideo || profileVideoUrl;
+  const videoSrc = profileVideo ? URL.createObjectURL(profileVideo) : profileVideoUrl;
+
   return (
     <div className="space-y-2">
       <Label htmlFor="profile-video" className="text-foreground">
         1 Min Video Introduction (Optional)
       </Label>
       <div className="flex flex-col items-center space-y-4">
-        {profileVideo ? (
+        {hasVideo ? (
           <div className="w-full max-w-md">
             <video 
               controls 
               className="w-full rounded-lg border border-purple-500/30"
-              src={URL.createObjectURL(profileVideo)}
+              src={videoSrc || undefined}
             />
             <p className="text-sm text-muted-foreground mt-2 text-center">
-              {profileVideo.name}
+              {profileVideo ? profileVideo.name : 'Current video'}
             </p>
           </div>
         ) : (
@@ -42,14 +47,28 @@ const ProfileVideoUpload = ({ profileVideo, onVideoUpload }: ProfileVideoUploadP
           id="profile-video" 
         />
         
-        <Label htmlFor="profile-video" className="text-center">
-          <Button type="button" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent" asChild>
-            <span className="flex items-center gap-2 cursor-pointer">
-              <Video size={16} />
-              {profileVideo ? 'Change Video' : 'Upload Video'}
-            </span>
-          </Button>
-        </Label>
+        <div className="flex gap-2">
+          <Label htmlFor="profile-video" className="text-center">
+            <Button type="button" variant="outline" className="bg-secondary border-border text-secondary-foreground hover:bg-accent" asChild>
+              <span className="flex items-center gap-2 cursor-pointer">
+                <Video size={16} />
+                {hasVideo ? 'Change Video' : 'Upload Video'}
+              </span>
+            </Button>
+          </Label>
+          
+          {hasVideo && (
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={onVideoDelete}
+              className="bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20"
+            >
+              <Trash2 size={16} className="mr-2" />
+              Delete
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

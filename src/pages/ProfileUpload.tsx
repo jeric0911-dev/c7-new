@@ -18,6 +18,7 @@ const ProfileUpload = () => {
   const { user } = useAuth();
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [profileVideo, setProfileVideo] = useState<File | null>(null);
+  const [profileVideoUrl, setProfileVideoUrl] = useState<string | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
@@ -62,16 +63,16 @@ const ProfileUpload = () => {
         if (data) {
           console.log('Profile loaded:', data);
           
-          // Populate form data
+          // Populate form data - using correct property names from Supabase
           setFormData({
-            name: data.name || '',
+            name: data.username || '',
             profession: data.profession || '',
             mission: data.mission || '',
             intro: data.intro || '',
-            link: data.link || ''
+            link: data.personal_link || ''
           });
 
-          // Populate settings
+          // Populate settings - using correct property names from Supabase
           setSettings({
             allowDirectMessages: data.allow_dm ?? true,
             allowMeetupRequests: data.allow_meetup_requests ?? true,
@@ -81,6 +82,11 @@ const ProfileUpload = () => {
           // Set profile image if it exists
           if (data.photo) {
             setProfileImage(data.photo);
+          }
+
+          // Set profile video URL if it exists
+          if (data.video_url) {
+            setProfileVideoUrl(data.video_url);
           }
         }
       } catch (error) {
@@ -92,6 +98,41 @@ const ProfileUpload = () => {
 
     loadProfile();
   }, [user, toast]);
+
+  const uploadVideoToSupabase = async (file: File): Promise<string | null> => {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user?.id}_${Date.now()}.${fileExt}`;
+      const filePath = `profile-videos/${fileName}`;
+
+      console.log('Uploading video to Supabase Storage:', filePath);
+
+      const { error: uploadError } = await supabase.storage
+        .from('profile-media')
+        .upload(filePath, file);
+
+      if (uploadError) {
+        console.error('Error uploading video:', uploadError);
+        toast({
+          title: "Video Upload Failed",
+          description: uploadError.message,
+          variant: "destructive"
+        });
+        return null;
+      }
+
+      // Get the public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('profile-media')
+        .getPublicUrl(filePath);
+
+      console.log('Video uploaded successfully:', publicUrl);
+      return publicUrl;
+    } catch (error) {
+      console.error('Unexpected error uploading video:', error);
+      return null;
+    }
+  };
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -122,9 +163,15 @@ const ProfileUpload = () => {
           return;
         }
         setProfileVideo(file);
+        setProfileVideoUrl(null); // Clear existing URL when new file is selected
       };
       video.src = URL.createObjectURL(file);
     }
+  };
+
+  const handleVideoDelete = () => {
+    setProfileVideo(null);
+    setProfileVideoUrl(null);
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -158,15 +205,25 @@ const ProfileUpload = () => {
     try {
       console.log('Updating profile for user:', user.id);
       
-      // Prepare the profile data
+      let videoUrl = profileVideoUrl; // Keep existing video URL if no new video
+
+      // Upload new video if one was selected
+      if (profileVideo) {
+        const uploadedVideoUrl = await uploadVideoToSupabase(profileVideo);
+        if (uploadedVideoUrl) {
+          videoUrl = uploadedVideoUrl;
+        }
+      }
+
+      // Prepare the profile data using correct column names
       const profileData = {
-        name: formData.name,
+        username: formData.name,
         profession: formData.profession,
-        link: formData.link,
+        personal_link: formData.link,
         mission: formData.mission,
         intro: formData.intro,
         photo: profileImage,
-        video_url: profileVideo ? 'video_placeholder_url' : null,
+        video_url: videoUrl,
         allow_dm: settings.allowDirectMessages,
         allow_meetup_requests: settings.allowMeetupRequests,
         allow_add_to_contacts: settings.allowAddToContacts,
@@ -201,6 +258,9 @@ const ProfileUpload = () => {
         title: "Profile Saved Successfully!",
         description: "Your profile has been updated.",
       });
+
+      // Clear the file input after successful upload
+      setProfileVideo(null);
 
       // Navigate to browse events or welcome page
       navigate('/browse-events');
@@ -271,7 +331,9 @@ const ProfileUpload = () => {
               {/* Video Upload Section */}
               <ProfileVideoUpload
                 profileVideo={profileVideo}
+                profileVideoUrl={profileVideoUrl}
                 onVideoUpload={handleVideoUpload}
+                onVideoDelete={handleVideoDelete}
               />
 
               {/* Profile Settings Switches */}
