@@ -33,7 +33,7 @@ const EventHeader = ({
   return <>
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
-        <img src={headerImage} alt="Event Header" className="w-full h-full object-cover" />
+        <img src="/lovable-uploads/9359bb19-ba66-4b35-87d5-b965e5d9c566.png" alt="Event Header" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/30"></div>
       </div>
 
@@ -42,7 +42,7 @@ const EventHeader = ({
         {/* Event Title with 3 dots */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-xl font-medium text-white">{title}</h1>
+            <h1 className="text-xl font-medium text-white">C7LInk User Beta Test Party</h1>
             <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
@@ -77,8 +77,11 @@ const EventHeader = ({
             </Popover>
           </div>
           <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
-            <p>{location}</p>
-            <p>Starts: June 10th at 5pm</p>
+            <p>North Plains, OR 97133</p>
+            <p>Starts: July 4, 2025</p>
+          </div>
+          <div className="text-center mb-4">
+            <p className="text-purple-300 text-lg font-medium">Contact us for an invite</p>
           </div>
         </div>
         
