@@ -1,17 +1,14 @@
-
 import { Newspaper, MessageSquare, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-
 interface EventHeaderProps {
   title: string;
   location: string;
   headerImage: string;
 }
-
 const EventHeader = ({
   title,
   location,
@@ -19,17 +16,14 @@ const EventHeader = ({
 }: EventHeaderProps) => {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   const handleNewsClick = () => {
     navigate('/news');
   };
-
   const handleDirectMessage = () => {
     setIsMenuOpen(false);
     // Navigate to direct message page or handle direct message
     console.log('Opening direct message with admin');
   };
-
   return <>
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
@@ -42,7 +36,7 @@ const EventHeader = ({
         {/* Event Title with 3 dots */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-xl font-medium text-white">C7LInk User Beta Test Party</h1>
+            <h1 className="text-xl font-medium text-white">C7LInk User Beta Test 4th of July Party!</h1>
             <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
@@ -63,12 +57,7 @@ const EventHeader = ({
                       <div className="text-white font-medium">Admin</div>
                       <div className="text-gray-400 text-sm">Event Creator</div>
                     </div>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-gray-400 hover:text-white p-2"
-                      onClick={handleDirectMessage}
-                    >
+                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2" onClick={handleDirectMessage}>
                       <MessageSquare size={20} />
                     </Button>
                   </div>
@@ -87,11 +76,7 @@ const EventHeader = ({
         
         {/* News Button - Centered */}
         <div className="flex justify-center">
-          <Button 
-            variant="outline" 
-            onClick={handleNewsClick}
-            className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-6 py-2 flex items-center gap-2"
-          >
+          <Button variant="outline" onClick={handleNewsClick} className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-6 py-2 flex items-center gap-2">
             <Newspaper size={16} />
             News and Event Information
           </Button>
@@ -99,5 +84,4 @@ const EventHeader = ({
       </div>
     </>;
 };
-
 export default EventHeader;
