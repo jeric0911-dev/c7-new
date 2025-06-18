@@ -36,7 +36,7 @@ const EventHeader = ({
         {/* Event Title with 3 dots */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-xl font-medium text-white">C7LInk User Beta Test 4th of July Party!</h1>
+            <h1 className="text-xl font-medium text-white">C7LInk User Test 4th of July Party!</h1>
             <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
