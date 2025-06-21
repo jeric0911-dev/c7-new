@@ -1,5 +1,5 @@
 
-import { Users, Calendar, MessageSquare, Newspaper, UserCheck } from 'lucide-react';
+import { Users, Calendar, MessageSquare, Newspaper, UserCheck, QrCode } from 'lucide-react';
 import C7LinkFeatureCard from './C7LinkFeatureCard';
 
 const C7LinkFeaturesSection = () => {
@@ -33,6 +33,12 @@ const C7LinkFeaturesSection = () => {
       title: "Relevant Contacts Functionality",
       description: "Manage your professional network with smart contact organization and meaningful connection tracking.",
       screenshot: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=800&fit=crop"
+    },
+    {
+      icon: <QrCode size={32} className="text-purple-400" />,
+      title: "Empowering QR Code Scanner",
+      description: "Scan Business Cards or LinkedIn QR Code to add to Contacts.",
+      screenshot: ""
     }
   ];
 
