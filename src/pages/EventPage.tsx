@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -7,6 +6,7 @@ import EventHeader from '@/components/event/EventHeader';
 import EventAdminContact from '@/components/event/EventAdminContact';
 import EventActionButtons from '@/components/event/EventActionButtons';
 import EventProfileCard from '@/components/event/EventProfileCard';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 const EventPage = () => {
   const { toast } = useToast();
@@ -173,6 +173,9 @@ const EventPage = () => {
 
       {/* Footer Navigation */}
       <FooterNavigation />
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
