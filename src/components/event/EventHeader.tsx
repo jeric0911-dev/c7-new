@@ -1,14 +1,17 @@
+
 import { Newspaper, MessageSquare, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+
 interface EventHeaderProps {
   title: string;
   location: string;
   headerImage: string;
 }
+
 const EventHeader = ({
   title,
   location,
@@ -16,15 +19,19 @@ const EventHeader = ({
 }: EventHeaderProps) => {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const handleNewsClick = () => {
     navigate('/news');
   };
+
   const handleDirectMessage = () => {
     setIsMenuOpen(false);
     // Navigate to direct message page or handle direct message
     console.log('Opening direct message with admin');
   };
-  return <>
+
+  return (
+    <>
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
         <img src="/lovable-uploads/9359bb19-ba66-4b35-87d5-b965e5d9c566.png" alt="Event Header" className="w-full h-full object-cover" />
@@ -69,9 +76,6 @@ const EventHeader = ({
             <p>North Plains, OR 97133</p>
             <p>Starts: July 4, 2025</p>
           </div>
-          <div className="text-center mb-4">
-            <p className="text-purple-300 text-lg font-medium">Contact us for an invite</p>
-          </div>
         </div>
         
         {/* News Button - Centered */}
@@ -82,6 +86,8 @@ const EventHeader = ({
           </Button>
         </div>
       </div>
-    </>;
+    </>
+  );
 };
+
 export default EventHeader;
