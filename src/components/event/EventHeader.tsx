@@ -40,37 +40,10 @@ const EventHeader = ({
 
       {/* Content */}
       <div className="px-6 py-6 bg-zinc-950">
-        {/* Event Title with 3 dots */}
+        {/* Event Title */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
             <h1 className="text-xl font-medium text-white">C7LInk User Test 4th of July Party!</h1>
-            <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
-                  <MoreHorizontal size={20} />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-64 bg-zinc-900 border-gray-700 p-4" align="end">
-                <div className="space-y-4">
-                  <div className="text-white font-medium text-sm mb-3">Event Admin</div>
-                  <div className="flex items-center gap-3 p-3 bg-zinc-800 rounded-lg">
-                    <Avatar className="w-12 h-12">
-                      <AvatarImage src="" />
-                      <AvatarFallback className="bg-muted text-muted-foreground">
-                        A
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <div className="text-white font-medium">Admin</div>
-                      <div className="text-gray-400 text-sm">Event Creator</div>
-                    </div>
-                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2" onClick={handleDirectMessage}>
-                      <MessageSquare size={20} />
-                    </Button>
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover>
           </div>
           <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
             <p>North Plains, OR 97133</p>
@@ -78,12 +51,40 @@ const EventHeader = ({
           </div>
         </div>
         
-        {/* News Button - Centered */}
-        <div className="flex justify-center">
+        {/* News Button with 3 dots menu - Centered */}
+        <div className="flex justify-center items-center gap-2">
           <Button variant="outline" onClick={handleNewsClick} className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-6 py-2 flex items-center gap-2">
             <Newspaper size={16} />
             News and Event Information
           </Button>
+          
+          <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">
+                <MoreHorizontal size={20} />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-64 bg-zinc-900 border-gray-700 p-4" align="end">
+              <div className="space-y-4">
+                <div className="text-white font-medium text-sm mb-3">Event Admin</div>
+                <div className="flex items-center gap-3 p-3 bg-zinc-800 rounded-lg">
+                  <Avatar className="w-12 h-12">
+                    <AvatarImage src="" />
+                    <AvatarFallback className="bg-muted text-muted-foreground">
+                      A
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <div className="text-white font-medium">Admin</div>
+                    <div className="text-gray-400 text-sm">Event Creator</div>
+                  </div>
+                  <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2" onClick={handleDirectMessage}>
+                    <MessageSquare size={20} />
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
     </>
