@@ -2,7 +2,8 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, Link } from 'lucide-react';
+import { User, Link, Share2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface Contact {
   id: string;
@@ -21,6 +22,8 @@ interface ContactProfileDialogProps {
 }
 
 const ContactProfileDialog = ({ isOpen, onClose, contact }: ContactProfileDialogProps) => {
+  const { toast } = useToast();
+
   if (!contact) return null;
 
   const handleLinkClick = () => {
@@ -28,6 +31,18 @@ const ContactProfileDialog = ({ isOpen, onClose, contact }: ContactProfileDialog
       window.open(contact.link, '_blank', 'noopener,noreferrer');
     }
   };
+
+  const handleShareContact = () => {
+    toast({
+      title: "Contact Shared",
+      description: `${contact.name}'s contact information has been shared to the C7Link network.`
+    });
+    console.log('Sharing contact:', contact.name);
+  };
+
+  // Generate user's profile QR code URL
+  const userProfileUrl = `${window.location.origin}/profile/${contact.id}`;
+  const userQRCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(userProfileUrl)}`;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -46,10 +61,10 @@ const ContactProfileDialog = ({ isOpen, onClose, contact }: ContactProfileDialog
             </Avatar>
           </div>
 
-          {/* Name and Link Icon */}
+          {/* Name and Action Icons */}
           <div className="text-center">
+            <h2 className="text-xl font-bold text-white mb-3">{contact.name}</h2>
             <div className="flex items-center justify-center gap-3">
-              <h2 className="text-xl font-bold text-white">{contact.name}</h2>
               {contact.link && (
                 <Button
                   variant="ghost"
@@ -61,6 +76,15 @@ const ContactProfileDialog = ({ isOpen, onClose, contact }: ContactProfileDialog
                   <Link size={16} />
                 </Button>
               )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleShareContact}
+                className="p-1 h-8 w-8 text-blue-400 hover:text-blue-300 hover:bg-blue-800/30"
+                title="Share contact"
+              >
+                <Share2 size={16} />
+              </Button>
             </div>
           </div>
 
@@ -75,6 +99,23 @@ const ContactProfileDialog = ({ isOpen, onClose, contact }: ContactProfileDialog
             <h3 className="text-sm font-medium text-gray-400">Mission Statement</h3>
             <p className="text-white text-sm leading-relaxed">
               {contact.mission || 'No mission statement provided.'}
+            </p>
+          </div>
+
+          {/* User's QR Code Section */}
+          <div className="border-t border-gray-700 pt-6">
+            <h3 className="text-lg font-medium text-white mb-4 text-center">Contact QR Code</h3>
+            <div className="flex justify-center mb-4">
+              <div className="bg-white p-4 rounded-lg">
+                <img 
+                  src={userQRCodeUrl} 
+                  alt={`${contact.name} QR Code`} 
+                  className="w-32 h-32"
+                />
+              </div>
+            </div>
+            <p className="text-sm text-gray-400 text-center">
+              Scan to add {contact.name} to your contacts
             </p>
           </div>
         </div>

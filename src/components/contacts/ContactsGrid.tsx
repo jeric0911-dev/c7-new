@@ -1,7 +1,9 @@
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Play } from 'lucide-react';
+import { Play, Share2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import ContactCard from './ContactCard';
 import VideoPlayerModal from './VideoPlayerModal';
 
@@ -33,12 +35,21 @@ const ContactsGrid = ({
 }: ContactsGridProps) => {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [selectedProfession, setSelectedProfession] = useState('');
+  const { toast } = useToast();
   
   const hasContacts = Object.keys(groupedContacts).length > 0;
 
   const handleVideoClick = (profession: string) => {
     setSelectedProfession(profession);
     setIsVideoModalOpen(true);
+  };
+
+  const handleShareProfession = (profession: string) => {
+    toast({
+      title: "Profession Shared",
+      description: `${profession} contacts have been shared to the C7Link network.`
+    });
+    console.log('Sharing profession:', profession);
   };
 
   if (!hasContacts) {
@@ -58,15 +69,26 @@ const ContactsGrid = ({
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-card-foreground text-lg">{profession}</CardTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleVideoClick(profession)}
-                className="p-2 h-10 w-10 rounded-full text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 transition-all hover:scale-110"
-                title="Play video"
-              >
-                <Play size={16} fill="currentColor" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleVideoClick(profession)}
+                  className="p-2 h-10 w-10 rounded-full text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 transition-all hover:scale-110"
+                  title="Play video"
+                >
+                  <Play size={16} fill="currentColor" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleShareProfession(profession)}
+                  className="p-2 h-10 w-10 rounded-full text-blue-400 hover:text-blue-300 hover:bg-blue-800/30 border border-blue-400 transition-all hover:scale-110"
+                  title="Share profession contacts"
+                >
+                  <Share2 size={16} />
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
