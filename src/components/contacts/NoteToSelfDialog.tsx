@@ -1,10 +1,11 @@
-
 import { useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Camera, Save, X, Trash2, Edit } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import NoteEditor from './NoteEditor';
+import CameraCapture from './CameraCapture';
+import MediaGrid from './MediaGrid';
 
 interface Contact {
   id: string;
@@ -29,11 +30,7 @@ interface SavedMedia {
   timestamp: string;
 }
 
-const NoteToSelfDialog = ({
-  isOpen,
-  onClose,
-  contact
-}: NoteToSelfDialogProps) => {
+const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) => {
   const [note, setNote] = useState('');
   const [isEditingNote, setIsEditingNote] = useState(false);
   const [savedMedia, setSavedMedia] = useState<SavedMedia[]>([]);
@@ -85,7 +82,6 @@ const NoteToSelfDialog = ({
         setSavedMedia(prev => [...prev, newMedia]);
         setIsCapturing(false);
 
-        // Stop camera stream
         if (streamRef.current) {
           streamRef.current.getTracks().forEach(track => track.stop());
           streamRef.current = null;
@@ -139,13 +135,11 @@ const NoteToSelfDialog = ({
       description: `Private note and media saved for ${contact.name}`
     });
 
-    // Reset form and close
     setNote('');
     setSavedMedia([]);
     setIsCapturing(false);
     setIsEditingNote(false);
 
-    // Stop camera stream if active
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
@@ -154,7 +148,6 @@ const NoteToSelfDialog = ({
   };
 
   const handleClose = () => {
-    // Stop camera stream if active
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
@@ -179,152 +172,46 @@ const NoteToSelfDialog = ({
           </DialogHeader>
           
           <div className="space-y-4">
-            {/* Note Section */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-gray-300">Private Note</label>
-                {note && !isEditingNote && (
-                  <Button
-                    onClick={() => setIsEditingNote(true)}
-                    size="sm"
-                    variant="ghost"
-                    className="text-gray-400 hover:text-gray-200"
-                  >
-                    <Edit size={14} />
-                  </Button>
-                )}
-              </div>
-              
-              {isEditingNote || !note ? (
-                <Textarea
-                  placeholder="Add your private note about this contact..."
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  className="bg-black/40 border-purple-500/30 text-white placeholder:text-gray-400 min-h-[100px]"
-                />
-              ) : (
-                <div className="bg-black/40 border border-purple-500/30 rounded-md p-3 text-white min-h-[100px]">
-                  {note}
-                </div>
-              )}
-              
-              {isEditingNote && (
-                <div className="flex gap-2 mt-2">
-                  <Button
-                    onClick={() => setIsEditingNote(false)}
-                    size="sm"
-                    className="bg-green-600 hover:bg-green-700"
-                  >
-                    Done
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      setIsEditingNote(false);
-                      setNote('');
-                    }}
-                    size="sm"
-                    variant="outline"
-                    className="border-gray-500 text-gray-300 hover:bg-gray-800"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              )}
-            </div>
+            <NoteEditor
+              note={note}
+              isEditingNote={isEditingNote}
+              onNoteChange={setNote}
+              onStartEdit={() => setIsEditingNote(true)}
+              onFinishEdit={() => setIsEditingNote(false)}
+              onCancelEdit={() => {
+                setIsEditingNote(false);
+                setNote('');
+              }}
+            />
 
-            {/* Camera Capture Section */}
-            {isCapturing && (
-              <div className="space-y-3">
-                <video ref={videoRef} autoPlay playsInline className="w-full rounded-lg" />
-                <div className="flex gap-2 justify-center">
-                  <Button onClick={capturePhoto} className="bg-purple-600 hover:bg-purple-700">
-                    Take Photo
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      setIsCapturing(false);
-                      if (streamRef.current) {
-                        streamRef.current.getTracks().forEach(track => track.stop());
-                        streamRef.current = null;
-                      }
-                    }}
-                    variant="outline"
-                    className="border-gray-500 text-gray-300 hover:bg-gray-800"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
-            )}
+            <CameraCapture
+              videoRef={videoRef}
+              canvasRef={canvasRef}
+              isCapturing={isCapturing}
+              onStartCamera={startCamera}
+              onCapturePhoto={capturePhoto}
+              onCancelCapture={() => {
+                setIsCapturing(false);
+                if (streamRef.current) {
+                  streamRef.current.getTracks().forEach(track => track.stop());
+                  streamRef.current = null;
+                }
+              }}
+            />
 
-            {/* Saved Media Section */}
-            {savedMedia.length > 0 && (
-              <div className="space-y-2">
-                <label className="text-sm text-gray-300">Saved Media</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {savedMedia.map((media) => (
-                    <div key={media.id} className="relative">
-                      {media.type === 'image' ? (
-                        <img
-                          src={media.url}
-                          alt="Saved media"
-                          className="w-full h-24 object-cover rounded-lg"
-                        />
-                      ) : (
-                        <video
-                          src={media.url}
-                          className="w-full h-24 object-cover rounded-lg"
-                          controls
-                        />
-                      )}
-                      <Button
-                        onClick={() => deleteMedia(media.id)}
-                        size="sm"
-                        variant="ghost"
-                        className="absolute top-1 right-1 bg-black/50 hover:bg-black/70 text-white p-1 h-6 w-6"
-                      >
-                        <X size={12} />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="flex flex-col gap-3 pt-4">
-              <div className="flex gap-2">
-                {!isCapturing && (
-                  <>
-                    <Button
-                      onClick={startCamera}
-                      variant="outline"
-                      className="flex-1 border-purple-500 text-purple-300 bg-violet-900 hover:bg-violet-800"
-                    >
-                      <Camera size={16} className="mr-2" />
-                      Camera
-                    </Button>
-                    
-                    <Button
-                      onClick={() => fileInputRef.current?.click()}
-                      variant="outline"
-                      className="flex-1 border-blue-500 text-blue-300 bg-blue-900 hover:bg-blue-800"
-                    >
-                      Upload
-                    </Button>
-                  </>
-                )}
-              </div>
-              
-              <Button
-                onClick={handleSave}
-                className="w-full bg-green-600 hover:bg-green-700"
-                disabled={!note.trim() && savedMedia.length === 0}
-              >
-                <Save size={16} className="mr-2" />
-                Save Note & Media
-              </Button>
-            </div>
+            <MediaGrid
+              savedMedia={savedMedia}
+              onDeleteMedia={deleteMedia}
+            />
+            
+            <Button
+              onClick={handleSave}
+              className="w-full bg-green-600 hover:bg-green-700"
+              disabled={!note.trim() && savedMedia.length === 0}
+            >
+              <Save size={16} className="mr-2" />
+              Save Note & Media
+            </Button>
           </div>
 
           <input
