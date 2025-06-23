@@ -10,18 +10,19 @@ interface CameraCaptureProps {
   onStartCamera: () => void;
   onCapturePhoto: () => void;
   onCancelCapture: () => void;
+  onFileUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  fileInputRef: React.RefObject<HTMLInputElement>;
 }
 
 const CameraCapture = ({
   videoRef,
-  canvasRef,
   isCapturing,
   onStartCamera,
   onCapturePhoto,
-  onCancelCapture
+  onCancelCapture,
+  onFileUpload,
+  fileInputRef
 }: CameraCaptureProps) => {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   return (
     <>
       {isCapturing && (
@@ -67,6 +68,7 @@ const CameraCapture = ({
         ref={fileInputRef}
         type="file"
         accept="image/*,video/*"
+        onChange={onFileUpload}
         className="hidden"
       />
     </>

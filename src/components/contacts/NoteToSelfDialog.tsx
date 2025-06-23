@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -50,11 +51,11 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
       if (existingData) {
         setNote(existingData.note);
         setSavedMedia(existingData.media);
-        setIsEditingNote(!existingData.note.trim()); // Edit if no note exists
+        setIsEditingNote(!existingData.note.trim());
       } else {
         setNote('');
         setSavedMedia([]);
-        setIsEditingNote(true); // Always start editing for new notes
+        setIsEditingNote(true);
       }
       setIsCapturing(false);
     }
@@ -143,14 +144,7 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
   const handleSave = () => {
     if (!contact) return;
 
-    // Save to persistent storage
     saveContactData(contact.id, note, savedMedia);
-
-    console.log('Saving note and media for contact:', contact.id, {
-      note,
-      media: savedMedia,
-      timestamp: new Date().toISOString()
-    });
 
     toast({
       title: "Note Saved",
@@ -194,7 +188,6 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
               onFinishEdit={() => setIsEditingNote(false)}
               onCancelEdit={() => {
                 setIsEditingNote(false);
-                // Reset to original note if canceling
                 if (contact) {
                   const existingData = getContactData(contact.id);
                   setNote(existingData?.note || '');
@@ -215,6 +208,8 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
                   streamRef.current = null;
                 }
               }}
+              onFileUpload={handleFileUpload}
+              fileInputRef={fileInputRef}
             />
 
             <MediaGrid
@@ -231,14 +226,6 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
               Save Note & Media
             </Button>
           </div>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,video/*"
-            onChange={handleFileUpload}
-            className="hidden"
-          />
         </DialogContent>
       </Dialog>
 
