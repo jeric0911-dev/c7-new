@@ -1,5 +1,4 @@
-
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Save } from 'lucide-react';
@@ -46,8 +45,11 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
 
   // Load existing data when dialog opens
   useEffect(() => {
+    console.log('Dialog opened:', { isOpen, contactId: contact?.id });
     if (isOpen && contact) {
       const existingData = getContactData(contact.id);
+      console.log('Existing data:', existingData);
+      
       if (existingData) {
         setNote(existingData.note);
         setSavedMedia(existingData.media);
@@ -60,6 +62,31 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
       setIsCapturing(false);
     }
   }, [isOpen, contact, getContactData]);
+
+  // Memoized handlers to prevent unnecessary re-renders
+  const handleNoteChange = useCallback((newNote: string) => {
+    console.log('Note updated:', newNote.length);
+    setNote(newNote);
+  }, []);
+
+  const handleStartEdit = useCallback(() => {
+    console.log('Start editing');
+    setIsEditingNote(true);
+  }, []);
+
+  const handleFinishEdit = useCallback(() => {
+    console.log('Finish editing');
+    setIsEditingNote(false);
+  }, []);
+
+  const handleCancelEdit = useCallback(() => {
+    console.log('Cancel editing');
+    setIsEditingNote(false);
+    if (contact) {
+      const existingData = getContactData(contact.id);
+      setNote(existingData?.note || '');
+    }
+  }, [contact, getContactData]);
 
   const startCamera = async () => {
     try {
@@ -169,6 +196,8 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
 
   if (!contact) return null;
 
+  console.log('Rendering dialog:', { contactId: contact.id, noteLength: note.length, isEditingNote });
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -183,16 +212,10 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
             <NoteEditor
               note={note}
               isEditingNote={isEditingNote}
-              onNoteChange={setNote}
-              onStartEdit={() => setIsEditingNote(true)}
-              onFinishEdit={() => setIsEditingNote(false)}
-              onCancelEdit={() => {
-                setIsEditingNote(false);
-                if (contact) {
-                  const existingData = getContactData(contact.id);
-                  setNote(existingData?.note || '');
-                }
-              }}
+              onNoteChange={handleNoteChange}
+              onStartEdit={handleStartEdit}
+              onFinishEdit={handleFinishEdit}
+              onCancelEdit={handleCancelEdit}
             />
 
             <CameraCapture
