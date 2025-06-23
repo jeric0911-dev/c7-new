@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import ContactsHeader from '@/components/contacts/ContactsHeader';
 import ContactsGrid from '@/components/contacts/ContactsGrid';
@@ -6,6 +5,7 @@ import ContactProfileDialog from '@/components/contacts/ContactProfileDialog';
 import NoteToSelfDialog from '@/components/contacts/NoteToSelfDialog';
 import FooterNavigation from '@/components/FooterNavigation';
 import { useContactActions } from '@/hooks/useContactActions';
+import { useNotesAndMedia } from '@/hooks/useNotesAndMedia';
 import { contactsData } from '@/data/contactsData';
 
 const Contacts = () => {
@@ -14,6 +14,9 @@ const Contacts = () => {
   const [favoriteContacts, setFavoriteContacts] = useState<Set<string>>(
     new Set(contactsData.map(contact => contact.id))
   );
+
+  // Initialize the notes and media hook to ensure localStorage is ready
+  useNotesAndMedia();
 
   const {
     selectedContact,

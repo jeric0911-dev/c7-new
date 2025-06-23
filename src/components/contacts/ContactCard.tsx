@@ -2,6 +2,7 @@
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { User, Eye, MessageCircle, Calendar, Heart, Link, Pen, Camera, Image } from 'lucide-react';
+import { useNotesAndMedia } from '@/hooks/useNotesAndMedia';
 
 interface Contact {
   id: string;
@@ -34,15 +35,17 @@ const ContactCard = ({
   onNoteToSelf,
   onCameraCapture
 }: ContactCardProps) => {
+  const { hasNotes, hasMedia } = useNotesAndMedia();
+
   const handleLinkClick = () => {
     if (contact.link) {
       window.open(contact.link, '_blank', 'noopener,noreferrer');
     }
   };
 
-  // Mock data for demonstration - in a real app, this would come from saved notes/photos
-  const hasNotes = Math.random() > 0.5; // Random for demo
-  const hasPhotos = Math.random() > 0.3; // Random for demo
+  // Get real data from persistent storage
+  const contactHasNotes = hasNotes(contact.id);
+  const contactHasPhotos = hasMedia(contact.id);
 
   return (
     <div className="flex flex-col gap-3 p-3 bg-secondary/20 rounded-lg border border-purple-500/30 hover:bg-secondary/30 transition-colors">
@@ -118,26 +121,18 @@ const ContactCard = ({
           </div>
           
           <div className="flex items-center justify-center mt-2 gap-2">
-            <div className="relative">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onNoteToSelf(contact)}
-                className="text-gray-400 hover:text-yellow-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
-                title="Note to self"
-              >
-                <Pen size={16} />
-                <span className="text-sm">Note to self</span>
-              </Button>
-              {/* Visual indicators positioned next to the button */}
-              {hasNotes && (
-                <div className="absolute -top-1 -right-1 text-yellow-400 animate-pulse" title="Has notes">
-                  <Pen size={12} />
-                </div>
-              )}
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onNoteToSelf(contact)}
+              className="text-gray-400 hover:text-yellow-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
+              title="Note to self"
+            >
+              <Pen size={16} />
+              <span className="text-sm">Note to self</span>
+            </Button>
             
-            <div className="relative">
+            <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="sm"
@@ -148,12 +143,20 @@ const ContactCard = ({
                 <Camera size={16} />
                 <span className="text-sm">Photo</span>
               </Button>
-              {/* Visual indicators positioned next to the button */}
-              {hasPhotos && (
-                <div className="absolute -top-1 -right-1 text-blue-400" title="Has photos/videos">
-                  <Image size={12} />
-                </div>
-              )}
+              
+              {/* Visual indicators positioned next to the Photo button */}
+              <div className="flex gap-1 ml-1">
+                {contactHasNotes && (
+                  <div className="text-yellow-400 animate-pulse" title="Has notes">
+                    <Pen size={12} />
+                  </div>
+                )}
+                {contactHasPhotos && (
+                  <div className="text-blue-400" title="Has photos/videos">
+                    <Image size={12} />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </>

@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useNotesAndMedia } from '@/hooks/useNotesAndMedia';
 import NoteEditor from './NoteEditor';
 import CameraCapture from './CameraCapture';
 import MediaGrid from './MediaGrid';
@@ -32,7 +33,7 @@ interface SavedMedia {
 
 const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) => {
   const [note, setNote] = useState('');
-  const [isEditingNote, setIsEditingNote] = useState(true); // Start in editing mode for new notes
+  const [isEditingNote, setIsEditingNote] = useState(false);
   const [savedMedia, setSavedMedia] = useState<SavedMedia[]>([]);
   const [isCapturing, setIsCapturing] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -40,16 +41,24 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const { saveContactData, getContactData } = useNotesAndMedia();
 
-  // Reset state when dialog opens/closes
+  // Load existing data when dialog opens
   useEffect(() => {
-    if (isOpen) {
-      setNote('');
-      setIsEditingNote(true); // Always start in editing mode for new notes
-      setSavedMedia([]);
+    if (isOpen && contact) {
+      const existingData = getContactData(contact.id);
+      if (existingData) {
+        setNote(existingData.note);
+        setSavedMedia(existingData.media);
+        setIsEditingNote(!existingData.note.trim()); // Edit if no note exists
+      } else {
+        setNote('');
+        setSavedMedia([]);
+        setIsEditingNote(true); // Always start editing for new notes
+      }
       setIsCapturing(false);
     }
-  }, [isOpen]);
+  }, [isOpen, contact, getContactData]);
 
   const startCamera = async () => {
     try {
@@ -134,6 +143,9 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
   const handleSave = () => {
     if (!contact) return;
 
+    // Save to persistent storage
+    saveContactData(contact.id, note, savedMedia);
+
     console.log('Saving note and media for contact:', contact.id, {
       note,
       media: savedMedia,
@@ -144,11 +156,6 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
       title: "Note Saved",
       description: `Private note and media saved for ${contact.name}`
     });
-
-    setNote('');
-    setSavedMedia([]);
-    setIsCapturing(false);
-    setIsEditingNote(true); // Reset to editing mode for next time
 
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
@@ -162,10 +169,7 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
     }
-    setNote('');
-    setSavedMedia([]);
     setIsCapturing(false);
-    setIsEditingNote(true); // Reset for next time
     onClose();
   };
 
@@ -190,7 +194,11 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
               onFinishEdit={() => setIsEditingNote(false)}
               onCancelEdit={() => {
                 setIsEditingNote(false);
-                setNote('');
+                // Reset to original note if canceling
+                if (contact) {
+                  const existingData = getContactData(contact.id);
+                  setNote(existingData?.note || '');
+                }
               }}
             />
 
