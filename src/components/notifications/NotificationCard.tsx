@@ -59,6 +59,21 @@ const NotificationCard = ({
     return `${diffInDays}d ago`;
   };
 
+  const getNotificationTitle = (type: string) => {
+    switch (type) {
+      case 'meetup':
+        return 'Meetup';
+      case 'message':
+        return 'Message';
+      case 'ai-match':
+        return 'A.I Match Update';
+      case 'event-news':
+        return 'Event News';
+      default:
+        return 'Notification';
+    }
+  };
+
   const truncateMission = (mission: string, maxLength: number = 80) => {
     if (mission.length <= maxLength) return mission;
     return mission.substring(0, maxLength) + '...';
@@ -118,6 +133,9 @@ const NotificationCard = ({
               <h3 className="font-semibold text-white text-sm">{notification.name}</h3>
             </div>
             <div className="flex items-center gap-2">
+              <span className="text-xs text-purple-400 font-medium">
+                {getNotificationTitle(notification.type)}
+              </span>
               <span className="text-xs text-purple-300 flex-shrink-0">
                 {formatTimestamp(notification.timestamp)}
               </span>
