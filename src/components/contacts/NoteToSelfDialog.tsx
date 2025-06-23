@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Save } from 'lucide-react';
@@ -32,7 +32,7 @@ interface SavedMedia {
 
 const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) => {
   const [note, setNote] = useState('');
-  const [isEditingNote, setIsEditingNote] = useState(false);
+  const [isEditingNote, setIsEditingNote] = useState(true); // Start in editing mode for new notes
   const [savedMedia, setSavedMedia] = useState<SavedMedia[]>([]);
   const [isCapturing, setIsCapturing] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -40,6 +40,16 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  // Reset state when dialog opens/closes
+  useEffect(() => {
+    if (isOpen) {
+      setNote('');
+      setIsEditingNote(true); // Always start in editing mode for new notes
+      setSavedMedia([]);
+      setIsCapturing(false);
+    }
+  }, [isOpen]);
 
   const startCamera = async () => {
     try {
@@ -138,7 +148,7 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
     setNote('');
     setSavedMedia([]);
     setIsCapturing(false);
-    setIsEditingNote(false);
+    setIsEditingNote(true); // Reset to editing mode for next time
 
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop());
@@ -155,7 +165,7 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
     setNote('');
     setSavedMedia([]);
     setIsCapturing(false);
-    setIsEditingNote(false);
+    setIsEditingNote(true); // Reset for next time
     onClose();
   };
 

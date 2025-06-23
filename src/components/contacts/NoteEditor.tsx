@@ -1,4 +1,5 @@
 
+import { useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Edit } from 'lucide-react';
@@ -20,6 +21,15 @@ const NoteEditor = ({
   onFinishEdit,
   onCancelEdit
 }: NoteEditorProps) => {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Auto-focus the textarea when editing starts
+  useEffect(() => {
+    if (isEditingNote && textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  }, [isEditingNote]);
+
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
@@ -38,6 +48,7 @@ const NoteEditor = ({
       
       {isEditingNote || !note ? (
         <Textarea
+          ref={textareaRef}
           placeholder="Add your private note about this contact..."
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
@@ -49,7 +60,7 @@ const NoteEditor = ({
         </div>
       )}
       
-      {isEditingNote && (
+      {isEditingNote && note && (
         <div className="flex gap-2 mt-2">
           <Button
             onClick={onFinishEdit}
