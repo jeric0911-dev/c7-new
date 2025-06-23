@@ -43,12 +43,12 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
   const { toast } = useToast();
   const { saveContactData, getContactData } = useNotesAndMedia();
 
-  // Load existing data when dialog opens
+  // Load existing data when dialog opens - now with stable getContactData
   useEffect(() => {
-    console.log('Dialog opened:', { isOpen, contactId: contact?.id });
+    console.log('Dialog state changed:', { isOpen, contactId: contact?.id });
     if (isOpen && contact) {
       const existingData = getContactData(contact.id);
-      console.log('Existing data:', existingData);
+      console.log('Loading existing data:', existingData);
       
       if (existingData) {
         setNote(existingData.note);
@@ -60,8 +60,14 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
         setIsEditingNote(true);
       }
       setIsCapturing(false);
+    } else if (!isOpen) {
+      // Reset state when dialog closes
+      setNote('');
+      setSavedMedia([]);
+      setIsEditingNote(false);
+      setIsCapturing(false);
     }
-  }, [isOpen, contact, getContactData]);
+  }, [isOpen, contact?.id, getContactData]);
 
   // Memoized handlers to prevent unnecessary re-renders
   const handleNoteChange = useCallback((newNote: string) => {
@@ -196,7 +202,7 @@ const NoteToSelfDialog = ({ isOpen, onClose, contact }: NoteToSelfDialogProps) =
 
   if (!contact) return null;
 
-  console.log('Rendering dialog:', { contactId: contact.id, noteLength: note.length, isEditingNote });
+  console.log('Rendering dialog - stable:', { contactId: contact.id, noteLength: note.length, isEditingNote });
 
   return (
     <>

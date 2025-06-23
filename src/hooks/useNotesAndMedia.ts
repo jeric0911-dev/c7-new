@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 interface SavedMedia {
   id: string;
@@ -36,7 +36,7 @@ export const useNotesAndMedia = () => {
     localStorage.setItem('contactsNotesAndMedia', JSON.stringify(contactsData));
   }, [contactsData]);
 
-  const saveContactData = (contactId: string, note: string, media: SavedMedia[]) => {
+  const saveContactData = useCallback((contactId: string, note: string, media: SavedMedia[]) => {
     setContactsData(prev => ({
       ...prev,
       [contactId]: {
@@ -45,21 +45,21 @@ export const useNotesAndMedia = () => {
         timestamp: new Date().toISOString()
       }
     }));
-  };
+  }, []);
 
-  const getContactData = (contactId: string): ContactData | null => {
+  const getContactData = useCallback((contactId: string): ContactData | null => {
     return contactsData[contactId] || null;
-  };
+  }, [contactsData]);
 
-  const hasNotes = (contactId: string): boolean => {
+  const hasNotes = useCallback((contactId: string): boolean => {
     const data = contactsData[contactId];
     return Boolean(data?.note?.trim());
-  };
+  }, [contactsData]);
 
-  const hasMedia = (contactId: string): boolean => {
+  const hasMedia = useCallback((contactId: string): boolean => {
     const data = contactsData[contactId];
     return Boolean(data?.media?.length > 0);
-  };
+  }, [contactsData]);
 
   return {
     saveContactData,
