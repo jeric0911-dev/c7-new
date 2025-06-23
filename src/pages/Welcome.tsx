@@ -62,17 +62,6 @@ const Welcome = () => {
             unless you're invited to join by link or QR code.
           </p>
         </div>
-
-        {/* Additional Navigation */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate('/browse-events')}
-            className="text-purple-300 hover:text-white hover:bg-purple-600/30"
-          >
-            Browse Events
-          </Button>
-        </div>
       </div>
     </div>
   );

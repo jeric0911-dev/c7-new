@@ -10,18 +10,14 @@ const CreateCrowdButton = () => {
   const { toast } = useToast();
   const [isCreating, setIsCreating] = useState(false);
 
-  // Mock authentication and profile check - in real app this would come from auth context
-  const isAuthenticated = true;
+  // Mock authentication check - in real app this would come from auth context
+  const isAuthenticated = false; // Changed to false to simulate unauthenticated user
   const hasCompleteProfile = true;
 
   const handleCreateCrowd = async () => {
     if (!isAuthenticated) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to create an event.",
-        variant: "destructive"
-      });
-      navigate('/login');
+      // Navigate to signup page for unauthenticated users
+      navigate('/signup');
       return;
     }
 
