@@ -1,6 +1,7 @@
+
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, Eye, MessageCircle, Calendar, Heart, Link, Pen } from 'lucide-react';
+import { User, Eye, MessageCircle, Calendar, Heart, Link, Pen, Camera, Image } from 'lucide-react';
 
 interface Contact {
   id: string;
@@ -20,6 +21,7 @@ interface ContactCardProps {
   onMeetupRequest: (contact: Contact) => void;
   onRemoveFromContacts: (contact: Contact) => void;
   onNoteToSelf: (contact: Contact) => void;
+  onCameraCapture: (contact: Contact) => void;
 }
 
 const ContactCard = ({
@@ -29,13 +31,18 @@ const ContactCard = ({
   onDirectMessage,
   onMeetupRequest,
   onRemoveFromContacts,
-  onNoteToSelf
+  onNoteToSelf,
+  onCameraCapture
 }: ContactCardProps) => {
   const handleLinkClick = () => {
     if (contact.link) {
       window.open(contact.link, '_blank', 'noopener,noreferrer');
     }
   };
+
+  // Mock data for demonstration - in a real app, this would come from saved notes/photos
+  const hasNotes = Math.random() > 0.5; // Random for demo
+  const hasPhotos = Math.random() > 0.3; // Random for demo
 
   return (
     <div className="flex flex-col gap-3 p-3 bg-secondary/20 rounded-lg border border-purple-500/30 hover:bg-secondary/30 transition-colors">
@@ -51,6 +58,20 @@ const ContactCard = ({
           <p className="text-muted-foreground text-sm truncate">{contact.profession}</p>
           {contact.eventTitle && (
             <p className="text-purple-400 text-xs truncate">{contact.eventTitle}</p>
+          )}
+        </div>
+        
+        {/* Visual indicators */}
+        <div className="flex gap-1">
+          {hasPhotos && (
+            <div className="text-blue-400" title="Has photos">
+              <Image size={16} />
+            </div>
+          )}
+          {hasNotes && (
+            <div className="text-yellow-400 animate-pulse" title="Has notes">
+              <Pen size={16} />
+            </div>
           )}
         </div>
       </div>
@@ -110,16 +131,27 @@ const ContactCard = ({
             </Button>
           </div>
           
-          <div className="flex items-center justify-center mt-2">
+          <div className="flex items-center justify-center mt-2 gap-2">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => onNoteToSelf(contact)}
-              className="text-gray-400 hover:text-yellow-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
+              className={`text-gray-400 hover:text-yellow-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2 ${hasNotes ? 'text-yellow-400 animate-pulse' : ''}`}
               title="Note to self"
             >
               <Pen size={16} />
               <span className="text-sm">Note to self</span>
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onCameraCapture(contact)}
+              className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
+              title="Take photo"
+            >
+              <Camera size={16} />
+              <span className="text-sm">Photo</span>
             </Button>
           </div>
         </>

@@ -151,6 +151,17 @@ const Contacts = () => {
     setIsNoteDialogOpen(true);
   };
 
+  const handleCameraCapture = (contact: Contact) => {
+    console.log('Camera capture for:', contact.name);
+    // For now, we'll use the same dialog since it already has camera functionality
+    setNoteContact(contact);
+    setIsNoteDialogOpen(true);
+    toast({
+      title: "Camera Ready",
+      description: `Take a photo for ${contact.name}. You can also add a note.`
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-20">
       <ContactsHeader
@@ -170,6 +181,7 @@ const Contacts = () => {
           onMeetupRequest={handleMeetupRequest}
           onRemoveFromContacts={handleRemoveFromContacts}
           onNoteToSelf={handleNoteToSelf}
+          onCameraCapture={handleCameraCapture}
         />
       </div>
 
