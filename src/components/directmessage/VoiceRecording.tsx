@@ -1,7 +1,7 @@
 
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff, Square, Speaker } from 'lucide-react';
+import { Mic, MicOff } from 'lucide-react';
 
 interface VoiceRecordingProps {
   onTranscriptUpdate: (transcript: string) => void;
@@ -9,8 +9,6 @@ interface VoiceRecordingProps {
 
 const VoiceRecording = ({ onTranscriptUpdate }: VoiceRecordingProps) => {
   const [isListening, setIsListening] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<any>(null);
 
   const startVoiceToText = () => {
@@ -61,41 +59,6 @@ const VoiceRecording = ({ onTranscriptUpdate }: VoiceRecordingProps) => {
     }
   };
 
-  const startAudioRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      const audioChunks: BlobPart[] = [];
-
-      mediaRecorder.ondataavailable = (event) => {
-        audioChunks.push(event.data);
-      };
-
-      mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-        console.log('Audio recorded:', audioBlob);
-        // TODO: Handle audio message sending
-        stream.getTracks().forEach(track => track.stop());
-      };
-
-      mediaRecorderRef.current = mediaRecorder;
-      mediaRecorder.start();
-      setIsRecording(true);
-      console.log('Audio recording started');
-    } catch (error) {
-      console.error('Error starting audio recording:', error);
-      alert('Could not access microphone');
-    }
-  };
-
-  const stopAudioRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-      console.log('Audio recording stopped');
-    }
-  };
-
   return (
     <div className="flex flex-col items-end gap-2">
       <div className="flex gap-2">
@@ -108,21 +71,12 @@ const VoiceRecording = ({ onTranscriptUpdate }: VoiceRecordingProps) => {
         >
           {isListening ? <MicOff size={16} /> : <Mic size={16} />}
         </Button>
-        <Button
-          onClick={isRecording ? stopAudioRecording : startAudioRecording}
-          variant="ghost"
-          size="sm"
-          className={`p-2 ${isRecording ? 'bg-purple-800 hover:bg-purple-900 animate-pulse' : 'bg-purple-600 hover:bg-purple-700'} text-white`}
-          title={isRecording ? "Stop audio recording" : "Record audio message"}
-        >
-          {isRecording ? <Square size={16} /> : <Speaker size={16} />}
-        </Button>
       </div>
       
-      {(isListening || isRecording) && (
+      {isListening && (
         <div className="text-xs text-purple-400 flex items-center gap-2">
           <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
-          {isListening ? 'Listening... Speak now' : 'Recording audio message...'}
+          Listening... Speak now
         </div>
       )}
     </div>

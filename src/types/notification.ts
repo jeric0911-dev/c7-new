@@ -8,6 +8,4 @@ export interface Notification {
   image: string;
   timestamp: Date;
   isRead: boolean;
-  hasAudio?: boolean;
-  audioUrl?: string;
 }

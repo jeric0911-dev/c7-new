@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -16,7 +15,6 @@ const Notifications = () => {
   const [activeTab, setActiveTab] = useState<string>('all');
   const [expandedMissions, setExpandedMissions] = useState<string[]>([]);
   const [declinedMeetups, setDeclinedMeetups] = useState<string[]>([]);
-  const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [profileModalState, setProfileModalState] = useState<{
     isOpen: boolean;
     imageSrc?: string;
@@ -46,9 +44,7 @@ const Notifications = () => {
       mission: 'Dedicated to crafting user experiences that are both beautiful and functional. I focus on understanding user needs and translating them into intuitive design solutions that drive engagement.',
       image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
       timestamp: new Date(Date.now() - 30 * 60 * 1000), // 30 minutes ago
-      isRead: false,
-      hasAudio: true,
-      audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav'
+      isRead: false
     },
     {
       id: '3',
@@ -88,9 +84,7 @@ const Notifications = () => {
       mission: 'Learn the fundamentals of modern UI/UX design in this hands-on workshop. Perfect for beginners and intermediate designers looking to enhance their skills.',
       image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=150&h=150&fit=crop&crop=face',
       timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000), // 8 hours ago
-      isRead: true,
-      hasAudio: true,
-      audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav'
+      isRead: true
     }
   ];
 
@@ -108,37 +102,6 @@ const Notifications = () => {
       imageSrc,
       name
     });
-  };
-
-  const handlePlayAudio = (notificationId: string, audioUrl?: string) => {
-    if (!audioUrl) return;
-    
-    console.log('Playing audio for notification:', notificationId);
-    setPlayingAudio(notificationId);
-    
-    // Create audio element and play
-    const audio = new Audio(audioUrl);
-    audio.play().catch(error => {
-      console.error('Error playing audio:', error);
-      toast({
-        title: "Audio Error",
-        description: "Could not play the audio message",
-        variant: "destructive"
-      });
-    });
-    
-    audio.onended = () => {
-      setPlayingAudio(null);
-    };
-    
-    audio.onerror = () => {
-      setPlayingAudio(null);
-      toast({
-        title: "Audio Error",
-        description: "Could not play the audio message",
-        variant: "destructive"
-      });
-    };
   };
 
   const handleAcceptMeetup = (notificationId: string, name: string) => {
@@ -189,11 +152,11 @@ const Notifications = () => {
         selectedNotifications={selectedNotifications}
         expandedMissions={expandedMissions}
         declinedMeetups={declinedMeetups}
-        playingAudio={playingAudio}
+        playingAudio={null}
         onNotificationTap={handleNotificationTap}
         onProfileClick={handleProfileClick}
         onToggleExpansion={toggleMissionExpansion}
-        onPlayAudio={handlePlayAudio}
+        onPlayAudio={() => {}}
         onAcceptMeetup={handleAcceptMeetup}
         onDeclineMeetup={handleDeclineMeetup}
       />
