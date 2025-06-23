@@ -18,7 +18,8 @@ import {
   LogOut,
   Menu,
   Flag,
-  PenTool
+  PenTool,
+  UserPlus
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -50,6 +51,15 @@ const HamburgerMenu = () => {
       label: 'Notifications',
       action: () => {
         navigate('/notifications');
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200'
+    },
+    {
+      icon: UserPlus,
+      label: 'Contacts',
+      action: () => {
+        navigate('/contacts');
         setIsOpen(false);
       },
       className: 'text-white hover:text-gray-200'

@@ -1,7 +1,7 @@
 
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { User, Eye, MessageCircle, Calendar, Heart, Link } from 'lucide-react';
+import { User, Eye, MessageCircle, Calendar, Heart, Link, Pen } from 'lucide-react';
 
 interface Contact {
   id: string;
@@ -36,6 +36,11 @@ const ContactCard = ({
     }
   };
 
+  const handleNoteToSelf = () => {
+    console.log('Note to self for:', contact.name);
+    // Add note to self logic here
+  };
+
   return (
     <div className="flex flex-col gap-3 p-3 bg-secondary/20 rounded-lg border border-purple-500/30 hover:bg-secondary/30 transition-colors">
       <div className="flex items-center gap-3">
@@ -55,58 +60,73 @@ const ContactCard = ({
       </div>
       
       {contact.eventTitle && (
-        <div className="flex gap-4 justify-center">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onRemoveFromContacts(contact)}
-            className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 p-3"
-            title="Remove from contacts"
-          >
-            <Heart 
-              size={40} 
-              fill="currentColor"
-            />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onDirectMessage(contact)}
-            className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 border border-purple-400 p-3 font-bold"
-            title="Send direct message"
-          >
-            <MessageCircle size={40} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onMeetupRequest(contact)}
-            className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 border border-purple-400 p-3 font-bold"
-            title="Request meetup"
-          >
-            <Calendar size={40} />
-          </Button>
-          {contact.link && (
+        <>
+          <div className="flex gap-4 justify-center">
             <Button
               variant="ghost"
               size="sm"
-              onClick={handleLinkClick}
-              className="text-gray-400 hover:text-orange-400 hover:bg-gray-800/30 border border-purple-400 p-3"
-              title="Visit personal link"
+              onClick={() => onRemoveFromContacts(contact)}
+              className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 p-3"
+              title="Remove from contacts"
             >
-              <Link size={40} />
+              <Heart 
+                size={40} 
+                fill="currentColor"
+              />
             </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onViewProfile(contact)}
-            className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 border border-purple-400 p-3"
-            title="View profile"
-          >
-            <Eye size={40} />
-          </Button>
-        </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onDirectMessage(contact)}
+              className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 border border-purple-400 p-3 font-bold"
+              title="Send direct message"
+            >
+              <MessageCircle size={40} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onMeetupRequest(contact)}
+              className="text-gray-400 hover:text-green-400 hover:bg-gray-800/30 border border-purple-400 p-3 font-bold"
+              title="Request meetup"
+            >
+              <Calendar size={40} />
+            </Button>
+            {contact.link && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLinkClick}
+                className="text-gray-400 hover:text-orange-400 hover:bg-gray-800/30 border border-purple-400 p-3"
+                title="Visit personal link"
+              >
+                <Link size={40} />
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onViewProfile(contact)}
+              className="text-gray-400 hover:text-gray-200 hover:bg-gray-800/30 border border-purple-400 p-3"
+              title="View profile"
+            >
+              <Eye size={40} />
+            </Button>
+          </div>
+          
+          <div className="flex items-center justify-center mt-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleNoteToSelf}
+              className="text-gray-400 hover:text-yellow-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
+              title="Note to self"
+            >
+              <Pen size={16} />
+              <span className="text-sm">Note to self</span>
+            </Button>
+          </div>
+        </>
       )}
       
       {showMissions && (
