@@ -93,9 +93,14 @@ const ProfileFormFields = ({ formData, onInputChange }: ProfileFormFieldsProps) 
 
       {/* Who are you looking to meet? Field */}
       <div className="space-y-2">
-        <Label htmlFor="intro" className="text-foreground">
-          Who are you looking to meet?
-        </Label>
+        <div className="flex flex-col space-y-1">
+          <Label htmlFor="intro" className="text-foreground">
+            Who are you looking to meet?
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            (Will not be made public. You're informing A.I how to search for you)
+          </p>
+        </div>
         <Textarea 
           id="intro" 
           value={formData.intro} 
