@@ -6,9 +6,11 @@ import ProfilePictureModal from '@/components/ProfilePictureModal';
 import PresetMessages from '@/components/meetup/PresetMessages';
 import ContactInfo from '@/components/directmessage/ContactInfo';
 import CustomMessageForm from '@/components/directmessage/CustomMessageForm';
+import { useToast } from '@/hooks/use-toast';
 
 const DirectMessage = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
   const [customMessage, setCustomMessage] = useState('');
@@ -34,6 +36,14 @@ const DirectMessage = () => {
     }
   };
 
+  const handleDeleteSavedMessage = () => {
+    setSavedMessage('');
+    toast({
+      title: "Message Deleted",
+      description: "Your saved message has been removed.",
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header */}
@@ -49,6 +59,7 @@ const DirectMessage = () => {
           onPresetMessage={handlePresetMessage}
           onQuickMessage={handleQuickMessage}
           savedMessage={savedMessage}
+          onDeleteSavedMessage={handleDeleteSavedMessage}
         />
 
         {/* Custom Message */}

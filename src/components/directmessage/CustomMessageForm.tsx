@@ -30,14 +30,21 @@ const CustomMessageForm = ({
   const handleCustomMessage = () => {
     if (!customMessage.trim()) return;
     
-    // Save the custom message if checkbox is checked
-    if (saveCustomMessage && customMessage.trim()) {
+    // Save the custom message if checkbox is checked and within character limit
+    if (saveCustomMessage && customMessage.trim() && customMessage.length <= 200) {
       onSavedMessageUpdate(customMessage);
       console.log('Saved custom message:', customMessage);
       toast({
         title: "Message Saved",
         description: "Your custom message has been saved for quick access.",
       });
+    } else if (saveCustomMessage && customMessage.length > 200) {
+      toast({
+        title: "Message Too Long",
+        description: "Custom messages must be 200 characters or less to save.",
+        variant: "destructive"
+      });
+      return;
     }
     
     console.log('Sending custom message:', customMessage, 'to:', contactName);
@@ -75,12 +82,13 @@ const CustomMessageForm = ({
             checked={saveCustomMessage}
             onCheckedChange={(checked) => setSaveCustomMessage(checked as boolean)}
             className="data-[state=checked]:bg-purple-600 data-[state=checked]:border-purple-600"
+            disabled={customMessage.length > 200}
           />
           <label
             htmlFor="save-message"
-            className="text-sm font-medium text-foreground cursor-pointer"
+            className={`text-sm font-medium cursor-pointer ${customMessage.length > 200 ? 'text-muted-foreground' : 'text-foreground'}`}
           >
-            Save this custom message for quick access
+            Save this custom message for quick access {customMessage.length > 200 && '(message too long)'}
           </label>
         </div>
         

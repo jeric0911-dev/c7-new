@@ -1,15 +1,16 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Clock, Zap } from 'lucide-react';
+import { MessageCircle, Zap, X } from 'lucide-react';
 
 interface PresetMessagesProps {
   onPresetMessage: (message: string) => void;
   onQuickMessage: () => void;
   savedMessage: string;
+  onDeleteSavedMessage?: () => void;
 }
 
-const PresetMessages = ({ onPresetMessage, onQuickMessage, savedMessage }: PresetMessagesProps) => {
+const PresetMessages = ({ onPresetMessage, onQuickMessage, savedMessage, onDeleteSavedMessage }: PresetMessagesProps) => {
   const presetMessages = [
     "Do you have time to meet now?",
     "Can we meet some time today?",
@@ -38,17 +39,29 @@ const PresetMessages = ({ onPresetMessage, onQuickMessage, savedMessage }: Prese
         
         {savedMessage && (
           <div className="pt-2 border-t border-border/30">
-            <Button
-              variant="outline"
-              onClick={onQuickMessage}
-              className="justify-start h-auto p-3 text-left whitespace-normal bg-purple-600/10 border-2 border-purple-500 text-foreground hover:bg-purple-700/20 hover:border-purple-400 transition-all duration-200 w-full"
-            >
-              <Zap size={16} className="mr-2 flex-shrink-0" />
-              <div>
-                <div className="font-medium text-xs text-purple-400 mb-1">Your Saved Message:</div>
-                <div className="text-sm">{savedMessage}</div>
-              </div>
-            </Button>
+            <div className="relative">
+              <Button
+                variant="outline"
+                onClick={onQuickMessage}
+                className="justify-start h-auto p-3 pr-10 text-left whitespace-normal bg-purple-600/10 border-2 border-purple-500 text-foreground hover:bg-purple-700/20 hover:border-purple-400 transition-all duration-200 w-full"
+              >
+                <Zap size={16} className="mr-2 flex-shrink-0" />
+                <div>
+                  <div className="font-medium text-xs text-purple-400 mb-1">Your Saved Message:</div>
+                  <div className="text-sm">{savedMessage}</div>
+                </div>
+              </Button>
+              {onDeleteSavedMessage && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onDeleteSavedMessage}
+                  className="absolute top-2 right-2 p-1 h-6 w-6 text-muted-foreground hover:text-red-400 hover:bg-red-400/10"
+                >
+                  <X size={12} />
+                </Button>
+              )}
+            </div>
           </div>
         )}
       </CardContent>
