@@ -1,4 +1,3 @@
-
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { User, Eye, MessageCircle, Calendar, Heart, Link, Pen } from 'lucide-react';
@@ -20,6 +19,7 @@ interface ContactCardProps {
   onDirectMessage: (contact: Contact) => void;
   onMeetupRequest: (contact: Contact) => void;
   onRemoveFromContacts: (contact: Contact) => void;
+  onNoteToSelf: (contact: Contact) => void;
 }
 
 const ContactCard = ({
@@ -28,17 +28,13 @@ const ContactCard = ({
   onViewProfile,
   onDirectMessage,
   onMeetupRequest,
-  onRemoveFromContacts
+  onRemoveFromContacts,
+  onNoteToSelf
 }: ContactCardProps) => {
   const handleLinkClick = () => {
     if (contact.link) {
       window.open(contact.link, '_blank', 'noopener,noreferrer');
     }
-  };
-
-  const handleNoteToSelf = () => {
-    console.log('Note to self for:', contact.name);
-    // Add note to self logic here
   };
 
   return (
@@ -118,7 +114,7 @@ const ContactCard = ({
             <Button
               variant="ghost"
               size="sm"
-              onClick={handleNoteToSelf}
+              onClick={() => onNoteToSelf(contact)}
               className="text-gray-400 hover:text-yellow-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
               title="Note to self"
             >

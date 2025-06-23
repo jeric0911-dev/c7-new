@@ -23,6 +23,7 @@ interface ContactsGridProps {
   onDirectMessage: (contact: Contact) => void;
   onMeetupRequest: (contact: Contact) => void;
   onRemoveFromContacts: (contact: Contact) => void;
+  onNoteToSelf: (contact: Contact) => void;
 }
 
 const ContactsGrid = ({
@@ -31,7 +32,8 @@ const ContactsGrid = ({
   onViewProfile,
   onDirectMessage,
   onMeetupRequest,
-  onRemoveFromContacts
+  onRemoveFromContacts,
+  onNoteToSelf
 }: ContactsGridProps) => {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [selectedProfession, setSelectedProfession] = useState('');
@@ -102,6 +104,7 @@ const ContactsGrid = ({
                   onDirectMessage={onDirectMessage}
                   onMeetupRequest={onMeetupRequest}
                   onRemoveFromContacts={onRemoveFromContacts}
+                  onNoteToSelf={onNoteToSelf}
                 />
               ))}
             </div>

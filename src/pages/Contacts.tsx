@@ -4,6 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import ContactsHeader from '@/components/contacts/ContactsHeader';
 import ContactsGrid from '@/components/contacts/ContactsGrid';
 import ContactProfileDialog from '@/components/contacts/ContactProfileDialog';
+import NoteToSelfDialog from '@/components/contacts/NoteToSelfDialog';
 import FooterNavigation from '@/components/FooterNavigation';
 
 interface Contact {
@@ -101,6 +102,8 @@ const Contacts = () => {
   const [favoriteContacts, setFavoriteContacts] = useState<Set<string>>(
     new Set(contactsData.map(contact => contact.id)) // All contacts are in favorites by default
   );
+  const [isNoteDialogOpen, setIsNoteDialogOpen] = useState(false);
+  const [noteContact, setNoteContact] = useState<Contact | null>(null);
 
   const filteredContacts = contactsData.filter(contact =>
     favoriteContacts.has(contact.id) && (
@@ -143,6 +146,11 @@ const Contacts = () => {
     });
   };
 
+  const handleNoteToSelf = (contact: Contact) => {
+    setNoteContact(contact);
+    setIsNoteDialogOpen(true);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-20">
       <ContactsHeader
@@ -161,6 +169,7 @@ const Contacts = () => {
           onDirectMessage={handleDirectMessage}
           onMeetupRequest={handleMeetupRequest}
           onRemoveFromContacts={handleRemoveFromContacts}
+          onNoteToSelf={handleNoteToSelf}
         />
       </div>
 
@@ -171,6 +180,15 @@ const Contacts = () => {
           setSelectedContact(null);
         }}
         contact={selectedContact}
+      />
+
+      <NoteToSelfDialog
+        isOpen={isNoteDialogOpen}
+        onClose={() => {
+          setIsNoteDialogOpen(false);
+          setNoteContact(null);
+        }}
+        contact={noteContact}
       />
 
       <FooterNavigation />
