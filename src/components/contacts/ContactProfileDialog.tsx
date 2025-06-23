@@ -1,7 +1,9 @@
 
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { User, Link, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -22,6 +24,8 @@ interface ContactProfileDialogProps {
 }
 
 const ContactProfileDialog = ({ isOpen, onClose, contact }: ContactProfileDialogProps) => {
+  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [shareRecipient, setShareRecipient] = useState('');
   const { toast } = useToast();
 
   if (!contact) return null;
@@ -33,16 +37,77 @@ const ContactProfileDialog = ({ isOpen, onClose, contact }: ContactProfileDialog
   };
 
   const handleShareContact = () => {
+    setShowShareDialog(true);
+  };
+
+  const handleConfirmShare = () => {
+    if (!shareRecipient.trim()) {
+      toast({
+        title: "Enter Recipient",
+        description: "Please enter the name of the person you want to share this contact with.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     toast({
       title: "Contact Shared",
-      description: `${contact.name}'s contact information has been shared to the C7Link network.`
+      description: `${contact.name}'s contact information has been shared with ${shareRecipient}.`
     });
-    console.log('Sharing contact:', contact.name);
+    
+    console.log('Sharing contact:', contact.name, 'with:', shareRecipient);
+    setShowShareDialog(false);
+    setShareRecipient('');
   };
 
   // Generate user's profile QR code URL
   const userProfileUrl = `${window.location.origin}/profile/${contact.id}`;
   const userQRCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(userProfileUrl)}`;
+
+  if (showShareDialog) {
+    return (
+      <Dialog open={isOpen} onOpenChange={() => {
+        setShowShareDialog(false);
+        setShareRecipient('');
+        onClose();
+      }}>
+        <DialogContent className="bg-gray-900 border-gray-700 backdrop-blur-sm max-w-md text-white">
+          <DialogHeader>
+            <DialogTitle className="text-white text-center">Share Contact</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-gray-300 text-center">
+              Enter the name of the person you want to share {contact.name}'s contact information with:
+            </p>
+            <Input
+              value={shareRecipient}
+              onChange={(e) => setShareRecipient(e.target.value)}
+              placeholder="Enter recipient's name..."
+              className="bg-gray-800 border-gray-600 text-white"
+            />
+            <div className="flex gap-2">
+              <Button
+                onClick={handleConfirmShare}
+                className="flex-1 bg-blue-600 hover:bg-blue-700"
+              >
+                Share
+              </Button>
+              <Button
+                onClick={() => {
+                  setShowShareDialog(false);
+                  setShareRecipient('');
+                }}
+                variant="outline"
+                className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-800"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

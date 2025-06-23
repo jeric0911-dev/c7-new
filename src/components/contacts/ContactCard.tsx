@@ -60,20 +60,6 @@ const ContactCard = ({
             <p className="text-purple-400 text-xs truncate">{contact.eventTitle}</p>
           )}
         </div>
-        
-        {/* Visual indicators */}
-        <div className="flex gap-1">
-          {hasPhotos && (
-            <div className="text-blue-400" title="Has photos">
-              <Image size={16} />
-            </div>
-          )}
-          {hasNotes && (
-            <div className="text-yellow-400 animate-pulse" title="Has notes">
-              <Pen size={16} />
-            </div>
-          )}
-        </div>
       </div>
       
       {contact.eventTitle && (
@@ -132,27 +118,43 @@ const ContactCard = ({
           </div>
           
           <div className="flex items-center justify-center mt-2 gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onNoteToSelf(contact)}
-              className={`text-gray-400 hover:text-yellow-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2 ${hasNotes ? 'text-yellow-400 animate-pulse' : ''}`}
-              title="Note to self"
-            >
-              <Pen size={16} />
-              <span className="text-sm">Note to self</span>
-            </Button>
+            <div className="relative">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onNoteToSelf(contact)}
+                className="text-gray-400 hover:text-yellow-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
+                title="Note to self"
+              >
+                <Pen size={16} />
+                <span className="text-sm">Note to self</span>
+              </Button>
+              {/* Visual indicators positioned next to the button */}
+              {hasNotes && (
+                <div className="absolute -top-1 -right-1 text-yellow-400 animate-pulse" title="Has notes">
+                  <Pen size={12} />
+                </div>
+              )}
+            </div>
             
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onCameraCapture(contact)}
-              className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
-              title="Take photo"
-            >
-              <Camera size={16} />
-              <span className="text-sm">Photo</span>
-            </Button>
+            <div className="relative">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onCameraCapture(contact)}
+                className="text-gray-400 hover:text-blue-400 hover:bg-gray-800/30 border border-purple-400 p-2 flex items-center gap-2"
+                title="Take photo/video"
+              >
+                <Camera size={16} />
+                <span className="text-sm">Photo</span>
+              </Button>
+              {/* Visual indicators positioned next to the button */}
+              {hasPhotos && (
+                <div className="absolute -top-1 -right-1 text-blue-400" title="Has photos/videos">
+                  <Image size={12} />
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}
