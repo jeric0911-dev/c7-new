@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import ScannerViewfinder from '@/components/ScannerViewfinder';
 
 interface QRScannerModalProps {
@@ -13,6 +14,7 @@ interface QRScannerModalProps {
 const QRScannerModal = ({ isOpen, onClose }: QRScannerModalProps) => {
   const [isScanning, setIsScanning] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   if (!isOpen) return null;
 
@@ -36,8 +38,8 @@ const QRScannerModal = ({ isOpen, onClose }: QRScannerModalProps) => {
     setIsScanning(false);
   };
 
-  // Generate user's profile QR code URL
-  const userProfileUrl = `${window.location.origin}/profile/user-123`;
+  // Generate user's unique profile QR code URL using their user ID
+  const userProfileUrl = `${window.location.origin}/profile/${user?.id || 'anonymous'}`;
   const userQRCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(userProfileUrl)}`;
 
   return (
@@ -79,20 +81,23 @@ const QRScannerModal = ({ isOpen, onClose }: QRScannerModalProps) => {
           </div>
         </div>
 
-        {/* User's QR Code Section */}
+        {/* User's Unique Profile QR Code Section */}
         <div className="border-t border-gray-700 pt-6">
-          <h3 className="text-lg font-medium text-white mb-4 text-center">Your Profile QR Code</h3>
+          <h3 className="text-lg font-medium text-white mb-4 text-center">Your Unique Profile QR Code</h3>
           <div className="flex justify-center mb-4">
             <div className="bg-white p-4 rounded-lg">
               <img 
                 src={userQRCodeUrl} 
-                alt="Your Profile QR Code" 
+                alt="Your Unique Profile QR Code" 
                 className="w-48 h-48"
               />
             </div>
           </div>
-          <p className="text-sm text-gray-400 text-center">
-            Others can scan this code to add you to their contacts
+          <p className="text-sm text-gray-400 text-center mb-2">
+            Others can scan this code to view your profile
+          </p>
+          <p className="text-xs text-gray-500 text-center">
+            Profile ID: {user?.id || 'Not logged in'}
           </p>
         </div>
       </div>

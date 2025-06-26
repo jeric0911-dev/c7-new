@@ -205,6 +205,10 @@ export const useProfileUpload = () => {
         }
       }
 
+      // Generate unique QR code for the user's profile
+      const userProfileUrl = `${window.location.origin}/profile/${user.id}`;
+      const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(userProfileUrl)}`;
+
       const profileData = {
         name: formData.name,
         profession: formData.profession,
@@ -216,12 +220,14 @@ export const useProfileUpload = () => {
         allow_dm: settings.allowDirectMessages,
         allow_meetup_requests: settings.allowMeetupRequests,
         allow_add_to_contacts: settings.allowAddToContacts,
-        email: user.email,
+        email: user.email, // Ensure email is saved
+        qr_code_url: qrCodeUrl, // Save the unique QR code URL
         updated_at: new Date().toISOString()
       };
 
       console.log('Profile data to save:', profileData);
       console.log('Video URL being saved:', videoUrl);
+      console.log('QR Code URL being saved:', qrCodeUrl);
 
       const { data, error } = await supabase
         .from('profiles')
@@ -243,10 +249,11 @@ export const useProfileUpload = () => {
 
       console.log('Profile updated successfully:', data);
       console.log('Saved video_url in database:', (data?.[0] as any)?.video_url);
+      console.log('Saved qr_code_url in database:', (data?.[0] as any)?.qr_code_url);
 
       toast({
         title: "Profile Saved Successfully!",
-        description: "Your profile has been updated.",
+        description: "Your profile has been updated with a unique QR code.",
       });
 
       setProfileVideo(null);
