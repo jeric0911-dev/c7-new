@@ -46,6 +46,34 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
     });
   };
 
+  const handleMessage = () => {
+    navigate('/direct-message', {
+      state: { 
+        contact: {
+          id: profile.id,
+          name: profile.name,
+          profession: profile.profession,
+          image: profile.image,
+          mission: profile.mission
+        }
+      }
+    });
+  };
+
+  const handleMeetupRequest = () => {
+    navigate('/meetup-request', {
+      state: { 
+        contact: {
+          id: profile.id,
+          name: profile.name,
+          profession: profile.profession,
+          image: profile.image,
+          mission: profile.mission
+        }
+      }
+    });
+  };
+
   return (
     <Card className="bg-card border-border backdrop-blur-sm max-w-md mx-auto">
       <CardContent className="p-4">
@@ -107,10 +135,10 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
         </div>
         
         <div className="flex gap-4 justify-center">
-          <Button size="sm" variant="outline" className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold">
+          <Button size="sm" variant="outline" className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold" onClick={handleMessage}>
             Message
           </Button>
-          <Button size="sm" variant="outline" className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold">
+          <Button size="sm" variant="outline" className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold" onClick={handleMeetupRequest}>
             Meetup Request
           </Button>
           <Button size="sm" variant="outline" className="bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent px-2" onClick={() => onToggleFavorite(profile.id, profile.name)}>

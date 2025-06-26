@@ -1,6 +1,6 @@
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
 import PresetMessages from '@/components/meetup/PresetMessages';
@@ -10,13 +10,15 @@ import { useToast } from '@/hooks/use-toast';
 
 const DirectMessage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
   const [customMessage, setCustomMessage] = useState('');
 
-  // Example contact data - in real app this would come from props/routing
-  const contact = {
+  // Get contact data from navigation state or use default
+  const contactFromState = location.state?.contact;
+  const contact = contactFromState || {
     id: '1',
     name: 'Sarah Chen',
     profession: 'Software Developer',

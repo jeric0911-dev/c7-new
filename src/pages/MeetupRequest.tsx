@@ -1,5 +1,6 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import FooterNavigation from '@/components/FooterNavigation';
 import ContactHeader from '@/components/meetup/ContactHeader';
@@ -9,6 +10,7 @@ import MeetupDetailsForm from '@/components/meetup/MeetupDetailsForm';
 import CustomMessageForm from '@/components/meetup/CustomMessageForm';
 
 const MeetupRequest = () => {
+  const location = useLocation();
   const { toast } = useToast();
   const [customMessage, setCustomMessage] = useState('');
   const [selectedDate, setSelectedDate] = useState<Date>();
@@ -17,8 +19,9 @@ const MeetupRequest = () => {
   const [saveCustomMessage, setSaveCustomMessage] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
 
-  // Example contact data - in real app this would come from props/routing
-  const contact = {
+  // Get contact data from navigation state or use default
+  const contactFromState = location.state?.contact;
+  const contact = contactFromState || {
     id: '1',
     name: 'Sarah Chen',
     profession: 'Software Developer',

@@ -48,6 +48,34 @@ const ProfileCard = ({
     });
   };
 
+  const handleMessage = () => {
+    navigate('/direct-message', {
+      state: { 
+        contact: {
+          id: profile.id,
+          name: profile.name,
+          profession: profile.profession,
+          image: profile.image,
+          mission: profile.mission
+        }
+      }
+    });
+  };
+
+  const handleMeetupRequest = () => {
+    navigate('/meetup-request', {
+      state: { 
+        contact: {
+          id: profile.id,
+          name: profile.name,
+          profession: profile.profession,
+          image: profile.image,
+          mission: profile.mission
+        }
+      }
+    });
+  };
+
   const handleBlock = () => {
     toast({
       title: "User Blocked",
@@ -134,7 +162,7 @@ const ProfileCard = ({
             size="sm" 
             variant="outline" 
             className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold" 
-            onClick={() => onMessage(profile.name)}
+            onClick={handleMessage}
           >
             Message
           </Button>
@@ -142,7 +170,7 @@ const ProfileCard = ({
             size="sm" 
             variant="outline" 
             className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold" 
-            onClick={() => onMeetupRequest(profile.name)}
+            onClick={handleMeetupRequest}
           >
             Meetup Request
           </Button>
