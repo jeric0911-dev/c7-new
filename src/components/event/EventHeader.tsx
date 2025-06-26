@@ -1,5 +1,5 @@
 
-import { Newspaper, MessageSquare, MoreHorizontal } from 'lucide-react';
+import { Newspaper, MessageSquare, MoreHorizontal, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -30,6 +30,13 @@ const EventHeader = ({
     console.log('Opening direct message with admin');
   };
 
+  const handleMapsClick = () => {
+    const address = "2130 SW 5th Ave, Portland, OR";
+    const encodedAddress = encodeURIComponent(address);
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}&travelmode=driving`;
+    window.open(mapsUrl, '_blank');
+  };
+
   return (
     <>
       {/* Header Image */}
@@ -46,13 +53,18 @@ const EventHeader = ({
             <h1 className="text-xl font-medium text-white">Demolicious July 2025</h1>
           </div>
           <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
-            <p>North Plains, OR 97133</p>
-            <p>Starts: July 4, 2025</p>
+            <p>2130 SW 5th Ave · Portland, OR</p>
+            <p>Starts: July 24, 2025</p>
           </div>
         </div>
         
-        {/* News Button with 3 dots menu - Centered */}
+        {/* Maps Button and News Button with 3 dots menu - Centered */}
         <div className="flex justify-center items-center gap-2">
+          <Button variant="outline" onClick={handleMapsClick} className="bg-transparent border-blue-400 text-white hover:bg-blue-950/20 rounded-full px-6 py-2 flex items-center gap-2">
+            <MapPin size={16} />
+            Maps
+          </Button>
+          
           <Button variant="outline" onClick={handleNewsClick} className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-6 py-2 flex items-center gap-2">
             <Newspaper size={16} />
             News and Event Information
