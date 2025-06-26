@@ -23,50 +23,38 @@ const News = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState<Post[]>([]);
 
-  // Load posts - in a real app, this would fetch from an API or shared state
+  // Load posts - replace with new Demolicious event post
   useEffect(() => {
-    // Sample posts that would typically come from the live news stream
-    const samplePosts: Post[] = [
-      {
-        id: 'welcome-post',
-        content: 'Welcome to Surge 2025! 🎉\n\nWe\'re excited to have you here. Connect with fellow attendees, share updates, and make the most of this amazing event!',
-        files: [{
-          url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=300&fit=crop',
-          type: 'image' as const,
-          name: 'event-header.jpg'
-        }],
-        timestamp: new Date('2025-06-03T10:00:00'),
-        isWelcomePost: true
-      },
-      {
-        id: 'pdf-test-post',
-        content: 'Event Program & Speaker Bios 📋\n\nDownload the complete event program with detailed speaker biographies and session descriptions.',
-        files: [{
-          url: 'data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCgoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovS2lkcyBbMyAwIFJdCi9Db3VudCAxCj4+CmVuZG9iagoKMyAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDIgMCBSCi9NZWRpYUJveCBbMCAwIDYxMiA3OTJdCi9Db250ZW50cyA0IDAgUgovUmVzb3VyY2VzIDw8Ci9Gb250IDw8Ci9GMSA1IDAgUgo+Pgo+Pgo+PgplbmRvYmoKCjQgMCBvYmoKPDwKL0xlbmd0aCA0NAo+PgpzdHJlYW0KQlQKL0YxIDEyIFRmCjEwMCA3MDBUZAooU3VyZ2UgMjAyNSBFdmVudCBQcm9ncmFtKSBUagpFVAplbmRzdHJlYW0KZW5kb2JqCgo1IDAgb2JqCjw8Ci9UeXBlIC9Gb250Ci9TdWJ0eXBlIC9UeXBlMQovQmFzZUZvbnQgL0hlbHZldGljYQo+PgplbmRvYmoKCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMTUgMDAwMDAgbiAKMDAwMDAwMDI1NCAwMDAwMCBuIAowMDAwMDAwMzQ4IDAwMDAwIG4gCnRyYWlsZXIKPDwKL1NpemUgNgovUm9vdCAxIDAgUgo+PgpzdGFydHhyZWYKNDQ1CiUlRU9G',
-          type: 'pdf' as const,
-          name: 'surge-2025-program.pdf'
-        }],
-        timestamp: new Date('2025-06-03T09:00:00')
-      },
-      {
-        id: 'schedule-update',
-        content: 'Schedule Update 📅\n\nPlease note that the afternoon keynote has been moved to the main auditorium. All other sessions remain as planned.',
-        files: [],
-        timestamp: new Date('2025-06-03T11:30:00')
-      },
-      {
-        id: 'networking-reminder',
-        content: 'Don\'t forget about tonight\'s networking mixer! 🍹\n\nJoin us at 7 PM in the Sky Lounge for drinks, conversation, and great connections.',
-        files: [{
-          url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&h=400&fit=crop',
-          type: 'image' as const,
-          name: 'networking-event.jpg'
-        }],
-        timestamp: new Date('2025-06-03T15:00:00')
-      }
-    ];
+    const demoliciousPost: Post = {
+      id: 'demolicious-event',
+      content: `Join us at the next Demolicious!
+
+Details
+AUGUST Demolicious will be at the westside UpStart Collective location!
+
+::::::: Please use the form below to apply to pitch for 2025!:::::::::
+
+Demolicious is back! This monthly pitch event brings together founders and the community to learn about what is being built here and around Portland.
+
+How this all works: If you are a founder, you will apply to pitch here. Don't worry. "Apply" simply means you want to pitch, but there's no real competitive process to be accepted. We just want to see what you're working on before we put you in front of a room full of people.
+
+You will be given 3 minutes to pitch at the event.
+
+The audience will be given a QR code to vote for their favorite pitch. The one with the most votes will go home with the Demolicious Championship belt.
+
+Teams Pitching:
+TBD
+
+Will you be the next founder to pitch!?!`,
+      files: [{
+        url: '/lovable-uploads/4c532dd0-1e42-430c-9b95-3e471050ed96.png',
+        type: 'image' as const,
+        name: 'demolicious-event-header.png'
+      }],
+      timestamp: new Date()
+    };
     
-    setPosts(samplePosts);
+    setPosts([demoliciousPost]);
   }, []);
 
   return (
