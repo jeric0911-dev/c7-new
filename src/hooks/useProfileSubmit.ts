@@ -12,7 +12,8 @@ export const useProfileSubmit = (
   profileVideo: File | null,
   profileVideoUrl: string | null,
   formData: FormData,
-  settings: Settings
+  settings: Settings,
+  clearDraft?: () => void
 ) => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -60,7 +61,6 @@ export const useProfileSubmit = (
             description: "Failed to upload video. Please try again.",
             variant: "destructive"
           });
-          setIsLoading(false);
           return;
         }
       }
@@ -110,6 +110,11 @@ export const useProfileSubmit = (
       console.log('Profile updated successfully:', data);
       console.log('Saved video_url in database:', (data?.[0] as any)?.video_url);
       console.log('Saved qr_code_url in database:', (data?.[0] as any)?.qr_code_url);
+
+      // Clear the draft from localStorage after successful save
+      if (clearDraft) {
+        clearDraft();
+      }
 
       toast({
         title: "Profile Saved Successfully!",

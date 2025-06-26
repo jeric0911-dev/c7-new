@@ -23,6 +23,7 @@ const ProfileUpload = () => {
     isLoadingProfile,
     formData,
     settings,
+    hasUnsavedChanges,
     handleImageUpload,
     handleVideoUpload,
     handleVideoDelete,
@@ -51,8 +52,12 @@ const ProfileUpload = () => {
             <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
               My Profile
             </h1>
-            <div className="">
-          </div>
+            {hasUnsavedChanges && (
+              <div className="flex items-center gap-2 mt-1">
+                <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                <span className="text-yellow-400 text-xs">Unsaved changes</span>
+              </div>
+            )}
             <p className="text-gray-400 text-sm">
               Update your C7Llnk profile information
             </p>

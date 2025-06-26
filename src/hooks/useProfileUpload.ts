@@ -14,7 +14,9 @@ export const useProfileUpload = () => {
     profileImage,
     setProfileImage,
     profileVideoUrl,
-    setProfileVideoUrl
+    setProfileVideoUrl,
+    hasUnsavedChanges,
+    clearDraft
   } = useProfileData();
 
   const { handleInputChange, handleSettingChange } = useProfileForm(
@@ -41,7 +43,8 @@ export const useProfileUpload = () => {
     profileVideo,
     profileVideoUrl,
     formData,
-    settings
+    settings,
+    clearDraft
   );
 
   return {
@@ -52,6 +55,7 @@ export const useProfileUpload = () => {
     isLoadingProfile,
     formData,
     settings,
+    hasUnsavedChanges,
     handleImageUpload,
     handleVideoUpload,
     handleVideoDelete,

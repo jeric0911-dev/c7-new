@@ -2,7 +2,7 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 
 interface FormData {
   name: string;
@@ -20,26 +20,26 @@ interface ProfileFormFieldsProps {
 const ProfileFormFields = ({ formData, onInputChange }: ProfileFormFieldsProps) => {
   const [showFullMission, setShowFullMission] = useState(false);
 
-  const handleLinkChange = (value: string) => {
+  const handleLinkChange = useCallback((value: string) => {
     // If user enters a value and it doesn't already start with http:// or https://
     if (value && !value.startsWith('http://') && !value.startsWith('https://')) {
       onInputChange('link', `https://www.${value}`);
     } else {
       onInputChange('link', value);
     }
-  };
+  }, [onInputChange]);
 
-  const handleIntroChange = (value: string) => {
+  const handleIntroChange = useCallback((value: string) => {
     if (value.length <= 300) {
       onInputChange('intro', value);
     }
-  };
+  }, [onInputChange]);
 
-  const handleMissionChange = (value: string) => {
+  const handleMissionChange = useCallback((value: string) => {
     if (value.length <= 500) {
       onInputChange('mission', value);
     }
-  };
+  }, [onInputChange]);
 
   const truncateMission = (text: string) => {
     if (text.length <= 100) return text;
@@ -47,6 +47,10 @@ const ProfileFormFields = ({ formData, onInputChange }: ProfileFormFieldsProps) 
     const lastSpace = truncated.lastIndexOf(' ');
     return lastSpace > 0 ? truncated.substring(0, lastSpace) + '...more' : truncated + '...more';
   };
+
+  const toggleMissionView = useCallback(() => {
+    setShowFullMission(prev => !prev);
+  }, []);
 
   return (
     <>
@@ -112,7 +116,7 @@ const ProfileFormFields = ({ formData, onInputChange }: ProfileFormFieldsProps) 
         ) : (
           <div 
             className="bg-input border border-border text-foreground placeholder-muted-foreground min-h-[100px] rounded-md px-3 py-2 text-sm cursor-pointer"
-            onClick={() => setShowFullMission(true)}
+            onClick={toggleMissionView}
           >
             {formData.mission ? (
               <div className="whitespace-pre-wrap">
