@@ -34,7 +34,7 @@ const EventHeader = ({
     <>
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
-        <img src="/lovable-uploads/9359bb19-ba66-4b35-87d5-b965e5d9c566.png" alt="Event Header" className="w-full h-full object-cover" />
+        <img src="/lovable-uploads/48370437-8a03-4375-8ebe-320697997e4d.png" alt="Event Header" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/30"></div>
       </div>
 
@@ -43,7 +43,7 @@ const EventHeader = ({
         {/* Event Title */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-xl font-medium text-white">C7LInk User Test 4th of July Party!</h1>
+            <h1 className="text-xl font-medium text-white">Demolicious July 2025</h1>
           </div>
           <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
             <p>North Plains, OR 97133</p>
