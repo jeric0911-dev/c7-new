@@ -6,7 +6,7 @@ import FooterNavigation from '@/components/FooterNavigation';
 import AIMatchesHeader from '@/components/ai-matches/AIMatchesHeader';
 import SearchCriteriaEditor from '@/components/ai-matches/SearchCriteriaEditor';
 import ProfileMatchCounter from '@/components/ai-matches/ProfileMatchCounter';
-import ProfileGrid from '@/components/ai-matches/ProfileGrid';
+import ProfileCard from '@/components/ai-matches/ProfileCard';
 
 const AIMatches = () => {
   const { toast } = useToast();
@@ -116,22 +116,24 @@ const AIMatches = () => {
       <AIMatchesHeader />
 
       {/* Search Criteria Editor */}
-      <SearchCriteriaEditor 
-        criteria={searchCriteria}
-        onUpdate={handleSearchUpdate}
-      />
+      <SearchCriteriaEditor matchedProfilesCount={profiles.length} />
 
       {/* Match Counter */}
       <ProfileMatchCounter count={profiles.length} />
 
       {/* Profile Grid */}
-      <ProfileGrid
-        profiles={profiles}
-        favoriteProfiles={favoriteProfiles}
-        onToggleFavorite={handleToggleFavorite}
-        onMessage={handleMessage}
-        onMeetupRequest={handleMeetupRequest}
-      />
+      <div className="px-6 space-y-4">
+        {profiles.map(profile => (
+          <ProfileCard
+            key={profile.id}
+            profile={profile}
+            isFavorite={favoriteProfiles.has(profile.id)}
+            onToggleFavorite={handleToggleFavorite}
+            onMessage={handleMessage}
+            onMeetupRequest={handleMeetupRequest}
+          />
+        ))}
+      </div>
 
       {/* Footer Navigation */}
       <FooterNavigation />
