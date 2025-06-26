@@ -17,11 +17,18 @@ const FooterNavigation = () => {
   };
 
   const handleBack = () => {
-    window.history.back();
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      // If no history, navigate to a default page
+      navigate('/welcome');
+    }
   };
 
   const handleForward = () => {
-    window.history.forward();
+    if (window.history.length > 1) {
+      window.history.forward();
+    }
   };
 
   const handleNotifications = () => {
@@ -43,7 +50,8 @@ const FooterNavigation = () => {
           variant="ghost"
           size="icon"
           onClick={handleBack}
-          className="text-gray-400 hover:text-white"
+          className="text-gray-400 hover:text-white transition-colors"
+          title="Go Back"
         >
           <ArrowLeft size={25} />
         </Button>
@@ -52,7 +60,8 @@ const FooterNavigation = () => {
           variant="ghost"
           size="icon"
           onClick={handleForward}
-          className="text-gray-400 hover:text-white"
+          className="text-gray-400 hover:text-white transition-colors"
+          title="Go Forward"
         >
           <ArrowRight size={25} />
         </Button>
@@ -63,10 +72,11 @@ const FooterNavigation = () => {
             size="icon"
             onClick={handleNotifications}
             className={cn(
-              "text-gray-400 hover:text-white",
+              "text-gray-400 hover:text-white transition-colors",
               location.pathname === '/notifications' && "text-purple-400",
               hasUnreadNotifications() && location.pathname !== '/notifications' && "text-purple-400 animate-pulse"
             )}
+            title="Notifications"
           >
             <Bell size={25} />
           </Button>
@@ -80,9 +90,10 @@ const FooterNavigation = () => {
           size="icon"
           onClick={handleProfile}
           className={cn(
-            "text-gray-400 hover:text-white",
+            "text-gray-400 hover:text-white transition-colors",
             location.pathname === '/profile' && "text-purple-400"
           )}
+          title="My Profile"
         >
           <User size={25} />
         </Button>
@@ -92,9 +103,10 @@ const FooterNavigation = () => {
           size="icon"
           onClick={handleMenu}
           className={cn(
-            "text-gray-400 hover:text-white",
-            location.pathname === '/' && "text-purple-400"
+            "text-gray-400 hover:text-white transition-colors",
+            location.pathname === '/menu' && "text-purple-400"
           )}
+          title="Menu"
         >
           <Menu size={25} />
         </Button>

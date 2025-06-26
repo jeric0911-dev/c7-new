@@ -1,67 +1,129 @@
 
-import { Button } from '@/components/ui/button';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import C7LinkLogo from '@/components/C7LinkLogo';
-import CreateCrowdButton from '@/components/CreateCrowdButton';
-import { QrCode } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Sparkles, Users, Calendar, MessageSquare } from 'lucide-react';
+import FooterNavigation from '@/components/FooterNavigation';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Welcome = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [currentStep, setCurrentStep] = useState(0);
+
+  const steps = [
+    {
+      icon: <Sparkles className="w-16 h-16 text-purple-400" />,
+      title: "Welcome to C7Link",
+      description: "Connect with like-minded professionals and build meaningful relationships at events.",
+      action: "Get Started"
+    },
+    {
+      icon: <Users className="w-16 h-16 text-purple-400" />,
+      title: "Build Your Network",
+      description: "Discover people who share your interests and professional goals through AI-powered matching.",
+      action: "Continue"
+    },
+    {
+      icon: <MessageSquare className="w-16 h-16 text-purple-400" />,
+      title: "Start Conversations",
+      description: "Send messages and meetup requests to connect with interesting people at events.",
+      action: "Continue"
+    },
+    {
+      icon: <Calendar className="w-16 h-16 text-purple-400" />,
+      title: "Attend Events",
+      description: "Join events, scan QR codes, and make the most of your networking opportunities.",
+      action: "Complete Setup"
+    }
+  ];
+
+  const handleNext = () => {
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      // Complete onboarding
+      navigate('/profile');
+    }
+  };
+
+  const handleSkip = () => {
+    navigate('/browse-events');
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white flex items-center justify-center px-4 pb-24">
+      <div className="max-w-md w-full space-y-8">
+        {/* Welcome Card */}
+        <Card className="bg-card/80 backdrop-blur-sm border-border">
+          <CardContent className="p-8 text-center space-y-6">
+            {/* Icon */}
+            <div className="flex justify-center">
+              {steps[currentStep].icon}
+            </div>
+
+            {/* Title */}
+            <h1 className="text-2xl font-bold text-card-foreground">
+              {steps[currentStep].title}
+            </h1>
+
+            {/* Description */}
+            <p className="text-muted-foreground leading-relaxed">
+              {steps[currentStep].description}
+            </p>
+
+            {/* Progress Dots */}
+            <div className="flex justify-center space-x-2">
+              {steps.map((_, index) => (
+                <div
+                  key={index}
+                  className={`w-2 h-2 rounded-full transition-colors ${
+                    index === currentStep ? 'bg-purple-400' : 'bg-gray-600'
+                  }`}
+                />
+              ))}
+            </div>
+
+            {/* Actions */}
+            <div className="space-y-3">
+              <Button
+                onClick={handleNext}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
+                {steps[currentStep].action}
+              </Button>
+              
+              {currentStep < steps.length - 1 && (
+                <Button
+                  variant="ghost"
+                  onClick={handleSkip}
+                  className="w-full text-muted-foreground hover:text-card-foreground"
+                >
+                  Skip Tour
+                </Button>
+              )}
+            </div>
+
+            {/* User Info */}
+            {user && (
+              <div className="pt-4 border-t border-border">
+                <p className="text-sm text-muted-foreground">
+                  Welcome, {user.email}
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Footer Navigation */}
+      <FooterNavigation />
+
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
-      </div>
-
-      <div className="w-full max-w-2xl relative z-10 text-center space-y-8">
-        {/* Centered Logo */}
-        <div className="flex justify-center">
-          <C7LinkLogo size="xl" />
-        </div>
-
-        {/* Welcome Message */}
-        <div className="space-y-6">
-          <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-            Welcome to C7Link
-          </h1>
-          
-          <div className="space-y-4">
-            <p className="text-xl text-purple-200 leading-relaxed">
-              <strong>Thank you for signing up! Please scan the QR code for your event now.</strong>
-            </p>
-            
-            {/* QR Code Scanner Button */}
-            <div className="py-4">
-              <Button 
-                onClick={() => navigate('/qr-scanner')}
-                className="bg-purple-600 hover:bg-purple-700 text-white font-bold px-8 py-4 text-lg rounded-lg flex items-center gap-3 mx-auto"
-              >
-                <QrCode size={24} />
-                Scan QR Code
-              </Button>
-            </div>
-
-            <p className="text-lg text-purple-200 leading-relaxed">
-              <strong>If you don't have a crowd or event to join, consider starting one!</strong>
-            </p>
-          </div>
-        </div>
-
-        {/* Start a Crowd Button */}
-        <div className="py-6">
-          <CreateCrowdButton />
-        </div>
-
-        {/* Instructions */}
-        <div className="bg-secondary/10 border border-purple-400/30 rounded-lg p-6 text-left">
-          <p className="text-purple-200 leading-relaxed">
-            Unlike other social media sites, our event networking pages are always kept private 
-            unless you're invited to join by link or QR code.
-          </p>
-        </div>
       </div>
     </div>
   );
