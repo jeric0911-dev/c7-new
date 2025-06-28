@@ -18,3 +18,23 @@ const Index = () => {
 };
 
 export default Index;
+import { useUser } from "@supabase/auth-helpers-react";
+
+const AuthPrompt = () => {
+  const user = useUser();
+
+  if (user) return null;
+
+  return (
+    <div className="p-6 text-center bg-indigo-900 rounded-xl shadow-lg max-w-xl mx-auto mt-10">
+      <h2 className="text-2xl font-semibold mb-4">Join the Event</h2>
+      <p className="mb-6">Sign up or log in to interact with the event content.</p>
+      <a
+        href="/login"
+        className="bg-white text-indigo-900 font-semibold px-6 py-2 rounded-lg hover:bg-slate-200 transition"
+      >
+        Get Started
+      </a>
+    </div>
+  );
+};
