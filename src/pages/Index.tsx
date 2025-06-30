@@ -38,3 +38,4 @@ const AuthPrompt = () => {
     </div>
   );
 };
+https://supabase.com/dashboard/project/gbfwnukabbwqiqbbzvsq/settings/general
