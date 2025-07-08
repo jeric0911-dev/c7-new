@@ -11,11 +11,14 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
+  // Development mode - bypass authentication
+  const isDevelopment = import.meta.env.DEV;
+
   useEffect(() => {
-    if (!loading && !user) {
+    if (!isDevelopment && !loading && !user) {
       navigate('/login');
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, isDevelopment]);
 
   if (loading) {
     return (
@@ -25,7 +28,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     );
   }
 
-  if (!user) {
+  if (!isDevelopment && !user) {
     return null;
   }
 
