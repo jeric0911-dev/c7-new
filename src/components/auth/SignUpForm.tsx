@@ -8,6 +8,29 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import SignUpFormFields from './SignUpFormFields';
 
+/**
+ * SignUpForm Component
+ * 
+ * Handles user registration with the following flow:
+ * 1. Creates auth user in Supabase Auth
+ * 2. Signs in the user to ensure proper authentication
+ * 3. Creates user record in the 'users' table with retry mechanism
+ * 4. Navigates to welcome page on success
+ * 
+ * Note: RLS (Row Level Security) should be disabled on the users table
+ * to allow new user registration. If RLS is enabled, appropriate policies
+ * need to be configured to allow authenticated users to insert their own records.
+ * 
+ * Foreign Key Constraint Issue:
+ * If the users table has a foreign key constraint referencing auth.users,
+ * there might be a timing issue where the auth user isn't immediately available.
+ * The retry mechanism handles this by waiting and retrying up to 3 times.
+ * 
+ * Alternative Solution:
+ * Consider creating a database trigger or function that automatically creates
+ * a user record when a new auth user is created, eliminating the need for
+ * client-side user record creation.
+ */
 const SignUpForm = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,7 +44,7 @@ const SignUpForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (password !== confirmPassword) {
       toast({
         title: "Password Mismatch",
@@ -30,7 +53,7 @@ const SignUpForm = () => {
       });
       return;
     }
-    
+
     if (!agreedToTerms) {
       toast({
         title: "Terms Required",
@@ -43,44 +66,24 @@ const SignUpForm = () => {
     setIsLoading(true);
 
     try {
-      console.log('Creating user account without email confirmation:', { email });
+      console.log('Creating user account:', { email });
 
-      // First, try to sign up with email confirmation disabled
+      // First, create the auth user
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: undefined, // Explicitly disable email redirect
+          emailRedirectTo: undefined,
           data: {
             email: email,
-            email_confirm: false // Custom flag to indicate no email confirmation needed
+            email_confirm: false
           }
         }
       });
 
-      // If signup still tries to send email, we'll handle it differently
-      if (signUpError && signUpError.message.includes('confirmation')) {
-        console.log('Email confirmation required by Supabase, trying alternative approach');
-        
-        // Alternative: Create account and immediately try to sign in
-        // This works if email confirmation is disabled in Supabase settings
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+      console.log('Signup data:', signUpData);
 
-        if (signInError) {
-          // If sign in fails, the account might not exist, so we show a helpful message
-          toast({
-            title: "Account Setup Required",
-            description: "Please check your Supabase settings to disable email confirmation.",
-            variant: "destructive"
-          });
-          return;
-        }
-
-        console.log('Sign in successful:', signInData);
-      } else if (signUpError) {
+      if (signUpError) {
         console.error('Signup error:', signUpError);
         toast({
           title: "Sign Up Failed",
@@ -90,15 +93,109 @@ const SignUpForm = () => {
         return;
       }
 
-      console.log('Account creation process completed successfully');
+      // If signup is successful, create a user record in the users table
+      if (signUpData.user) {
+        console.log('Auth user created successfully, creating user record in database');
 
-      toast({
-        title: "Account Created Successfully!",
-        description: "Welcome to C7Link!",
-      });
+        // Try to sign in the user first to ensure proper authentication
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
 
-      // Navigate to welcome page
-      navigate('/welcome');
+        if (signInError) {
+          console.error('Error signing in after signup:', signInError);
+          // Continue anyway, the auth user was created
+        } else {
+          console.log('User signed in successfully after signup');
+        }
+
+        // Add a small delay to ensure the auth user is fully committed
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        // Create user record in the users table with retry mechanism
+        let userData = null;
+        let userError = null;
+        let retryCount = 0;
+        const maxRetries = 3;
+
+        while (retryCount < maxRetries && !userData) {
+          try {
+            const result = await supabase
+              .from('users')
+              .insert({
+                id: signUpData.user.id,
+                email: email,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+                status: 'active',
+                account_type: 'user'
+              })
+              .select();
+
+            userData = result.data;
+            userError = result.error;
+
+            if (!userError) {
+              break; // Success, exit retry loop
+            }
+
+            // If it's a foreign key constraint error, wait and retry
+            if (userError.code === '23503') {
+              console.log(`Foreign key constraint error, retrying... (attempt ${retryCount + 1}/${maxRetries})`);
+              await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds before retry
+              retryCount++;
+            } else {
+              break; // Other error, don't retry
+            }
+          } catch (error) {
+            console.error('Unexpected error during user record creation:', error);
+            userError = error as any;
+            break;
+          }
+        }
+
+        if (userError) {
+          console.error('Error creating user record after retries:', userError);
+
+          // Check if it's a permission/RLS issue
+          if (userError.code === '42501' || userError.message.includes('permission') || userError.message.includes('policy')) {
+            toast({
+              title: "Account Created with Warning",
+              description: "Your account was created but there was an issue with database permissions. Please contact support.",
+              variant: "destructive"
+            });
+          } else if (userError.code === '23503') {
+            toast({
+              title: "Account Created with Warning",
+              description: "Your account was created but there was an issue with users setup. Please contact support.",
+              variant: "destructive"
+            });
+          } else {
+            toast({
+              title: "Account Created with Warning",
+              description: "Your account was created but there was an issue with users setup. Please contact support.",
+              variant: "destructive"
+            });
+          }
+        } else {
+          console.log('User record created successfully:', userData);
+          toast({
+            title: "Account Created Successfully!",
+            description: "Welcome to C7Link!",
+          });
+        }
+
+        // Navigate to welcome page
+        navigate('/welcome');
+      } else {
+        // Handle case where signup didn't create a user
+        toast({
+          title: "Sign Up Failed",
+          description: "Unable to create account. Please try again.",
+          variant: "destructive"
+        });
+      }
 
     } catch (error) {
       console.error('Unexpected error during signup:', error);
@@ -128,25 +225,25 @@ const SignUpForm = () => {
       />
 
       <div className="flex items-center space-x-2">
-        <Checkbox 
-          id="terms" 
-          checked={agreedToTerms} 
-          onCheckedChange={checked => setAgreedToTerms(checked as boolean)} 
-          className="border-purple-400" 
+        <Checkbox
+          id="terms"
+          checked={agreedToTerms}
+          onCheckedChange={checked => setAgreedToTerms(checked as boolean)}
+          className="border-purple-400"
         />
         <Label htmlFor="terms" className="text-sm">
           I agree to the{' '}
-          <button 
-            type="button" 
-            onClick={() => navigate('/user-agreement')} 
+          <button
+            type="button"
+            onClick={() => navigate('/user-agreement')}
             className="text-purple-400 hover:text-purple-300 underline"
           >
             User Agreement
           </button>
           {' '}and{' '}
-          <button 
-            type="button" 
-            onClick={() => navigate('/user-agreement')} 
+          <button
+            type="button"
+            onClick={() => navigate('/user-agreement')}
             className="text-purple-400 hover:text-purple-300 underline"
           >
             Privacy Policy
@@ -154,8 +251,8 @@ const SignUpForm = () => {
         </Label>
       </div>
 
-      <Button 
-        type="submit" 
+      <Button
+        type="submit"
         className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold"
         disabled={isLoading}
       >

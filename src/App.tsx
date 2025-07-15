@@ -67,13 +67,13 @@ const App = () => {
               <Route path="/signup" element={<SignUp />} />
               <Route path="/check-your-email" element={<CheckYourEmail />} />
               <Route path="/user-agreement" element={<UserAgreement />} />
-              
+
               {/* Admin Routes - NO authentication required for development */}
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/events" element={<AdminDashboard />} />
               <Route path="/admin/users" element={<AdminDashboard />} />
-              
+
               {/* Protected routes - authentication required */}
               <Route path="/welcome" element={
                 <ProtectedRoute>
@@ -180,7 +180,7 @@ const App = () => {
                   <YourEvents />
                 </ProtectedRoute>
               } />
-              
+
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
