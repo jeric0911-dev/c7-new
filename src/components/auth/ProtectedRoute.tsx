@@ -18,6 +18,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     if (!isDevelopment && !loading && !user) {
       navigate('/login');
     }
+    // In development, redirect away from login/signup pages to main app
+    if (isDevelopment && (window.location.pathname === '/login' || window.location.pathname === '/signup')) {
+      navigate('/');
+    }
   }, [user, loading, navigate, isDevelopment]);
 
   if (loading) {
