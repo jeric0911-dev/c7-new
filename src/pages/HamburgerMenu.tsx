@@ -1,20 +1,20 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { 
-  Sheet, 
-  SheetContent, 
-  SheetHeader, 
-  SheetTitle, 
-  SheetTrigger 
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger
 } from '@/components/ui/sheet';
-import { 
-  User, 
-  Bell, 
-  Users, 
-  FileText, 
-  MessageCircle, 
-  Trash2, 
-  PauseCircle, 
+import {
+  User,
+  Bell,
+  Users,
+  FileText,
+  MessageCircle,
+  Trash2,
+  PauseCircle,
   LogOut,
   Menu,
   Flag,
@@ -24,10 +24,14 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import FooterNavigation from '@/components/FooterNavigation';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
 
 const HamburgerMenu = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const { signOut } = useAuth();
+  const { toast } = useToast();
 
   // Mock function to check if user is event creator/admin
   // In a real app, this would check user permissions from your auth system
@@ -143,9 +147,22 @@ const HamburgerMenu = () => {
     {
       icon: LogOut,
       label: 'Log Out',
-      action: () => {
-        // Add logout logic here
-        console.log('Log out clicked');
+      action: async () => {
+        try {
+          await signOut();
+          toast({
+            title: "Logged Out",
+            description: "You have been successfully logged out."
+          });
+          navigate('/login');
+        } catch (error) {
+          console.error('Logout error:', error);
+          toast({
+            title: "Logout Failed",
+            description: "There was an error logging out. Please try again.",
+            variant: "destructive"
+          });
+        }
         setIsOpen(false);
       },
       className: 'text-white hover:text-gray-200'
@@ -166,8 +183,8 @@ const HamburgerMenu = () => {
                 <Menu size={24} />
               </Button>
             </SheetTrigger>
-            <SheetContent 
-              side="right" 
+            <SheetContent
+              side="right"
               className="w-80 bg-gradient-to-b from-purple-950 to-indigo-950 border-l border-purple-800/50"
             >
               <SheetHeader>

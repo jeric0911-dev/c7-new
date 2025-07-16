@@ -143,9 +143,9 @@ const Login = () => {
           <CardContent className="space-y-6 bg-zinc-950">
             {/* Social Login Buttons */}
             <div className="space-y-3 bg-gray-950">
-              <Button 
-                variant="outline" 
-                onClick={handleGoogleLogin} 
+              <Button
+                variant="outline"
+                onClick={handleGoogleLogin}
                 className="w-full border-purple-400 font-bold text-stone-50 bg-slate-950 hover:bg-slate-800"
                 disabled={isLoading}
               >
@@ -170,32 +170,32 @@ const Login = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="Enter your email" 
-                  value={email} 
-                  onChange={e => setEmail(e.target.value)} 
-                  required 
-                  className="border-purple-400 text-secondary-foreground bg-gray-950" 
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                  className="border-purple-400 text-secondary-foreground bg-gray-950"
                 />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
-                  <Input 
-                    id="password" 
-                    type={showPassword ? "text" : "password"} 
-                    placeholder="Enter your password" 
-                    value={password} 
-                    onChange={e => setPassword(e.target.value)} 
-                    required 
-                    className="border-purple-400 text-secondary-foreground pr-10 bg-gray-950" 
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    required
+                    className="border-purple-400 text-secondary-foreground pr-10 bg-gray-950"
                   />
-                  <button 
-                    type="button" 
-                    onClick={() => setShowPassword(!showPassword)} 
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-300"
                   >
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -203,8 +203,8 @@ const Login = () => {
                 </div>
               </div>
 
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold"
                 disabled={isLoading}
               >
@@ -213,9 +213,9 @@ const Login = () => {
             </form>
 
             <div className="text-center">
-              <button 
-                type="button" 
-                onClick={handleForgotPassword} 
+              <button
+                type="button"
+                onClick={handleForgotPassword}
                 className="text-purple-400 hover:text-purple-300 text-sm underline"
                 disabled={isLoading}
               >
@@ -227,9 +227,9 @@ const Login = () => {
               <span className="text-sm text-muted-foreground">
                 Don't have an account?
               </span>
-              <button 
-                type="button" 
-                onClick={() => navigate('/signup')} 
+              <button
+                type="button"
+                onClick={() => navigate('/signup')}
                 className="ml-2 text-purple-400 hover:text-purple-300 text-sm font-medium underline"
               >
                 Sign Up
