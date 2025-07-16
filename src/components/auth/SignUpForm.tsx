@@ -68,6 +68,32 @@ const SignUpForm = () => {
     try {
       console.log('Creating user account:', { email });
 
+      // Check if email already exists
+      const { data: existingUsers, error: checkError } = await supabase
+        .from('users')
+        .select('email')
+        .eq('email', email)
+        .limit(1);
+
+      if (checkError) {
+        console.error('Error checking existing email:', checkError);
+        toast({
+          title: "Validation Error",
+          description: "Unable to validate email. Please try again.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      if (existingUsers && existingUsers.length > 0) {
+        toast({
+          title: "Email Already Exists",
+          description: "An account with this email already exists. Please sign in instead.",
+          variant: "destructive"
+        });
+        return;
+      }
+
       // First, create the auth user
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
