@@ -12,7 +12,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const navigate = useNavigate();
 
   // Development mode - bypass authentication
-  const isDevelopment = false; // Changed to test authentication in development
+  const isDevelopment = true; // Bypass authentication for development
 
   useEffect(() => {
     if (!isDevelopment && !loading && !user) {
