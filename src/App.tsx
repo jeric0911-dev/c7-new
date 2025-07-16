@@ -35,9 +35,6 @@ import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import YourEvents from "./pages/YourEvents";
-import Welcome from "./pages/Welcome";
-import BrowseEvents from "./pages/BrowseEvents";
-import EventPreview from "./pages/EventPreview";
 import CheckYourEmail from "./pages/CheckYourEmail";
 
 const App = () => {
@@ -75,21 +72,6 @@ const App = () => {
               <Route path="/admin/users" element={<AdminDashboard />} />
 
               {/* Protected routes - authentication required */}
-              <Route path="/welcome" element={
-                <ProtectedRoute>
-                  <Welcome />
-                </ProtectedRoute>
-              } />
-              <Route path="/browse-events" element={
-                <ProtectedRoute>
-                  <BrowseEvents />
-                </ProtectedRoute>
-              } />
-              <Route path="/event-preview/:eventId" element={
-                <ProtectedRoute>
-                  <EventPreview />
-                </ProtectedRoute>
-              } />
               <Route path="/profile" element={
                 <ProtectedRoute>
                   <ProfileUpload />

@@ -212,8 +212,8 @@ const SignUpForm = () => {
           });
         }
 
-        // Navigate to welcome page
-        navigate('/welcome');
+        // Navigate to profile page
+        navigate('/profile');
       } else {
         // Handle case where signup didn't create a user
         toast({

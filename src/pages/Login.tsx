@@ -43,7 +43,7 @@ const Login = () => {
           title: "Welcome Back!",
           description: "You have been signed in successfully."
         });
-        navigate('/welcome');
+        navigate('/profile');
       }
     } catch (error) {
       console.error('Login error:', error);

@@ -21,7 +21,7 @@ const FooterNavigation = () => {
       window.history.back();
     } else {
       // If no history, navigate to a default page
-      navigate('/welcome');
+      navigate('/profile');
     }
   };
 

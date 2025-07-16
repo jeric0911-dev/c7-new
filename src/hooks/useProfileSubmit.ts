@@ -121,7 +121,7 @@ export const useProfileSubmit = (
         description: "Your profile has been updated with a unique QR code.",
       });
 
-      navigate('/browse-events');
+      navigate('/your-events');
 
     } catch (error) {
       console.error('Unexpected error updating profile:', error);
