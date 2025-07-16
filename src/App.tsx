@@ -34,7 +34,7 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
-import YourEvents from "./pages/YourEvents";
+
 import CheckYourEmail from "./pages/CheckYourEmail";
 
 const App = () => {
@@ -155,11 +155,6 @@ const App = () => {
               <Route path="/report-abuse/:profileId" element={
                 <ProtectedRoute>
                   <ReportAbuse />
-                </ProtectedRoute>
-              } />
-              <Route path="/your-events" element={
-                <ProtectedRoute>
-                  <YourEvents />
                 </ProtectedRoute>
               } />
 

@@ -68,15 +68,6 @@ const HamburgerMenu = () => {
       },
       className: 'text-white hover:text-gray-200'
     },
-    {
-      icon: Users,
-      label: 'Your Events',
-      action: () => {
-        navigate('/your-events');
-        setIsOpen(false);
-      },
-      className: 'text-white hover:text-gray-200'
-    },
     // Conditionally add Event Post button for event creators only
     ...(isEventCreator() ? [{
       icon: PenTool,
