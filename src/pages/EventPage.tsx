@@ -7,19 +7,28 @@ import EventAdminContact from '@/components/event/EventAdminContact';
 import EventActionButtons from '@/components/event/EventActionButtons';
 import EventProfileCard from '@/components/event/EventProfileCard';
 import FloatingQRButton from '@/components/FloatingQRButton';
+import { useCurrentUserProfile } from '@/hooks/useCurrentUserProfile';
+import { useAllProfiles } from '@/hooks/useAllProfiles';
+import { useFavoriteContacts } from '@/hooks/useFavoriteContacts';
 
 const EventPage = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const eventId = searchParams.get('id');
-  
-  const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
+
+  const { favoriteContacts, toggleFavorite, isFavorite } = useFavoriteContacts();
   const [activeButton, setActiveButton] = useState<'crowd' | 'ai-match'>('crowd');
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [eventData, setEventData] = useState<any>(null);
-  
+
+  // Fetch current user's profile
+  const { profile: currentUserProfile, isLoading: isLoadingCurrentProfile } = useCurrentUserProfile();
+
+  // Fetch all other user profiles
+  const { profiles: otherProfiles, isLoading: isLoadingOtherProfiles } = useAllProfiles();
+
   useEffect(() => {
     if (eventId) {
       // Load event data from localStorage (in real app this would be from database)
@@ -30,11 +39,11 @@ const EventPage = () => {
       }
     }
   }, [eventId]);
-  
+
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      
+
       // Show header when scrolling up or at the top
       if (currentScrollY < lastScrollY || currentScrollY < 100) {
         setIsHeaderVisible(true);
@@ -42,37 +51,22 @@ const EventPage = () => {
         // Hide header when scrolling down past 200px
         setIsHeaderVisible(false);
       }
-      
+
       setLastScrollY(currentScrollY);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [lastScrollY]);
-  
+
   const handleToggleFavorite = (profileId: string, profileName: string) => {
-    const newFavorites = new Set(favoriteProfiles);
-    if (favoriteProfiles.has(profileId)) {
-      newFavorites.delete(profileId);
-      setFavoriteProfiles(newFavorites);
-      toast({
-        title: "Contact Removed",
-        description: `${profileName} has been removed from your contacts.`
-      });
-    } else {
-      newFavorites.add(profileId);
-      setFavoriteProfiles(newFavorites);
-      toast({
-        title: "Contact Added",
-        description: `${profileName} has been added to your contacts.`
-      });
-    }
+    toggleFavorite(profileId, profileName);
   };
-  
+
   const handleCrowdClick = () => {
     setActiveButton('crowd');
   };
-  
+
   const handleAiMatchClick = () => {
     setActiveButton('ai-match');
     navigate('/ai-matches');
@@ -81,35 +75,33 @@ const EventPage = () => {
   // Check if current user is admin (this would normally come from authentication)
   const isCurrentUserAdmin = true; // This should be determined by actual auth state
 
-  // Sample profile data
-  const profiles = [
-    {
-      id: 'jane-smith',
-      name: 'Jane Smith',
-      profession: 'Software Engineer',
-      mission: 'Building innovative tech solutions to connect people and transform communities through code.',
-      image: 'https://images.unsplash.com/photo-1535268647677-300dbf3d78d1?w=100&h=100&fit=crop'
-    },
-    {
-      id: 'michael-johnson',
-      name: 'Michael Johnson',
-      profession: 'Creative Director',
-      mission: 'Passionate about visual storytelling and creating meaningful brand experiences that inspire.',
-      image: 'https://images.unsplash.com/photo-1485833077593-4278bba3f11f?w=100&h=100&fit=crop'
-    },
-    {
-      id: 'sarah-davis',
-      name: 'Sarah Davis',
-      profession: 'Data Scientist',
-      mission: 'Using data insights to solve complex problems and drive positive change in healthcare and beyond.',
-      image: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=100&h=100&fit=crop'
-    }
+  // Transform current user profile to match the expected Profile interface
+  const transformedCurrentUserProfile = currentUserProfile ? {
+    id: currentUserProfile.id,
+    name: currentUserProfile.name || 'Your Profile',
+    profession: currentUserProfile.profession || 'Professional',
+    mission: currentUserProfile.mission || 'Share your mission with the community.',
+    image: currentUserProfile.photo || '/placeholder.svg'
+  } : null;
+
+  // Combine all profiles
+  const allProfiles = [
+    ...(transformedCurrentUserProfile ? [transformedCurrentUserProfile] : []),
+    ...otherProfiles.map(profile => ({
+      id: profile.id,
+      name: profile.name || 'Anonymous User',
+      profession: profile.profession || 'Professional',
+      mission: profile.mission || 'No mission shared yet.',
+      image: profile.photo || '/placeholder.svg'
+    }))
   ];
 
   // Use event data if available, otherwise fall back to defaults
   const eventTitle = eventData?.name || "Startup Founders: Where are they... now?";
   const eventLocation = eventData?.location || "Portland, OR";
   const eventHeaderImage = eventData?.headerImage || "/lovable-uploads/85a194e8-78e1-4225-a7c4-53a08ba977c7.png";
+
+  const isLoading = isLoadingCurrentProfile || isLoadingOtherProfiles;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
@@ -158,13 +150,37 @@ const EventPage = () => {
         </div>
       )}
 
+      {/* Loading State */}
+      {isLoading && (
+        <div className="px-6 mb-4">
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg p-4">
+            <div className="flex items-center justify-center">
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-400 mr-3"></div>
+              <p className="text-purple-300">Loading profiles...</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Empty state when no profiles */}
+      {!isLoading && allProfiles.length === 0 && (
+        <div className="px-6 mb-4">
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg p-4">
+            <div className="text-center">
+              <p className="text-purple-300">No profiles found</p>
+              <p className="text-gray-400 text-sm mt-1">Be the first to create a profile!</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Profile Cards */}
       <div className="space-y-4 px-6">
-        {profiles.map((profile) => (
+        {allProfiles.map((profile) => (
           <EventProfileCard
             key={profile.id}
             profile={profile}
-            isFavorite={favoriteProfiles.has(profile.id)}
+            isFavorite={isFavorite(profile.id)}
             onToggleFavorite={handleToggleFavorite}
             isAdmin={isCurrentUserAdmin}
           />

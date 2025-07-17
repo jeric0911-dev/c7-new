@@ -17,6 +17,7 @@ interface Contact {
 interface ContactCardProps {
   contact: Contact;
   showMissions: boolean;
+  isFavorite: boolean;
   onViewProfile: (contact: Contact) => void;
   onDirectMessage: (contact: Contact) => void;
   onMeetupRequest: (contact: Contact) => void;
@@ -28,6 +29,7 @@ interface ContactCardProps {
 const ContactCard = ({
   contact,
   showMissions,
+  isFavorite,
   onViewProfile,
   onDirectMessage,
   onMeetupRequest,
@@ -64,7 +66,7 @@ const ContactCard = ({
           )}
         </div>
       </div>
-      
+
       {contact.eventTitle && (
         <>
           <div className="flex gap-4 justify-center">
@@ -72,12 +74,13 @@ const ContactCard = ({
               variant="ghost"
               size="sm"
               onClick={() => onRemoveFromContacts(contact)}
-              className="text-purple-400 hover:text-purple-300 hover:bg-purple-800/30 border border-purple-400 p-3"
-              title="Remove from contacts"
+              className={`${isFavorite ? 'text-purple-400 hover:text-purple-300 hover:bg-purple-800/30' : 'text-gray-400 hover:text-purple-400 hover:bg-purple-800/30'} border border-purple-400 p-3`}
+              title={isFavorite ? "Remove from contacts" : "Add to contacts"}
             >
-              <Heart 
-                size={40} 
-                fill="currentColor"
+              <Heart
+                size={40}
+                fill={isFavorite ? 'currentColor' : 'none'}
+                className={isFavorite ? 'text-purple-500' : ''}
               />
             </Button>
             <Button
@@ -119,7 +122,7 @@ const ContactCard = ({
               <Eye size={40} />
             </Button>
           </div>
-          
+
           <div className="flex items-center justify-center mt-2 gap-2">
             <Button
               variant="ghost"
@@ -131,7 +134,7 @@ const ContactCard = ({
               <Pen size={16} />
               <span className="text-sm">Note to self</span>
             </Button>
-            
+
             <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
@@ -143,7 +146,7 @@ const ContactCard = ({
                 <Camera size={16} />
                 <span className="text-sm">Photo</span>
               </Button>
-              
+
               {/* Visual indicators positioned next to the Photo button */}
               <div className="flex gap-1 ml-1">
                 {contactHasNotes && (
@@ -161,7 +164,7 @@ const ContactCard = ({
           </div>
         </>
       )}
-      
+
       {showMissions && (
         <div className="mt-2 pt-2 border-t border-border/30">
           <p className="text-white text-2xl leading-relaxed">

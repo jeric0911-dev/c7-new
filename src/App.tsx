@@ -34,6 +34,7 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import UserProfile from "./pages/UserProfile";
 
 import CheckYourEmail from "./pages/CheckYourEmail";
 
@@ -75,6 +76,11 @@ const App = () => {
               <Route path="/profile" element={
                 <ProtectedRoute>
                   <ProfileUpload />
+                </ProtectedRoute>
+              } />
+              <Route path="/profile/:userId" element={
+                <ProtectedRoute>
+                  <UserProfile />
                 </ProtectedRoute>
               } />
               <Route path="/event" element={
@@ -152,7 +158,7 @@ const App = () => {
                   <AIMatches />
                 </ProtectedRoute>
               } />
-              <Route path="/report-abuse/:profileId" element={
+              <Route path="/report-abuse/:userId" element={
                 <ProtectedRoute>
                   <ReportAbuse />
                 </ProtectedRoute>

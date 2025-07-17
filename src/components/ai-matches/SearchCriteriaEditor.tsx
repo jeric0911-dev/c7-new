@@ -8,9 +8,10 @@ import ProfileMatchCounter from './ProfileMatchCounter';
 
 interface SearchCriteriaEditorProps {
   matchedProfilesCount: number;
+  onSearchUpdate: (criteria: string) => void;
 }
 
-const SearchCriteriaEditor = ({ matchedProfilesCount }: SearchCriteriaEditorProps) => {
+const SearchCriteriaEditor = ({ matchedProfilesCount, onSearchUpdate }: SearchCriteriaEditorProps) => {
   const { toast } = useToast();
   const [isEditingCriteria, setIsEditingCriteria] = useState(false);
   const [searchCriteria, setSearchCriteria] = useState("designer, creative, AI, technology, entrepreneur, product strategy");
@@ -19,6 +20,8 @@ const SearchCriteriaEditor = ({ matchedProfilesCount }: SearchCriteriaEditorProp
 
   const handleUpdateCriteria = () => {
     setIsEditingCriteria(false);
+    // Call the parent's search update function
+    onSearchUpdate(searchCriteria);
     toast({
       title: "Search Updated",
       description: "Your AI matching criteria has been updated successfully."
@@ -27,6 +30,8 @@ const SearchCriteriaEditor = ({ matchedProfilesCount }: SearchCriteriaEditorProp
 
   const handleCancelEdit = () => {
     setIsEditingCriteria(false);
+    // Reset to the last applied criteria
+    setSearchCriteria("designer, creative, AI, technology, entrepreneur, product strategy");
   };
 
   const startVoiceToText = () => {
@@ -41,7 +46,7 @@ const SearchCriteriaEditor = ({ matchedProfilesCount }: SearchCriteriaEditorProp
 
     const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
     const recognition = new SpeechRecognition();
-    
+
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'en-US';
@@ -89,27 +94,27 @@ const SearchCriteriaEditor = ({ matchedProfilesCount }: SearchCriteriaEditorProp
     <>
       {!isEditingCriteria ? (
         <div className="mb-6">
-          <Button 
-            onClick={() => setIsEditingCriteria(true)} 
+          <Button
+            onClick={() => setIsEditingCriteria(true)}
             className="bg-purple-800 hover:bg-purple-700 text-white rounded-full px-6 py-2"
           >
             <Edit3 size={14} className="mr-2" />
             Update Who are you looking to meet
           </Button>
-          
+
           <ProfileMatchCounter count={matchedProfilesCount} />
         </div>
       ) : (
         <div className="bg-card/20 border border-border rounded-lg p-4 mb-6">
           <div className="space-y-2">
             <div className="relative">
-              <Textarea 
-                value={searchCriteria} 
-                onChange={e => setSearchCriteria(e.target.value)} 
-                placeholder="Enter keywords, skills, or passions you're looking for..." 
-                className="bg-input border-border text-foreground placeholder-muted-foreground text-xs min-h-[60px] pr-12" 
+              <Textarea
+                value={searchCriteria}
+                onChange={e => setSearchCriteria(e.target.value)}
+                placeholder="Enter keywords, skills, or passions you're looking for..."
+                className="bg-input border-border text-foreground placeholder-muted-foreground text-xs min-h-[60px] pr-12"
               />
-              <Button 
+              {/* <Button 
                 onClick={isListening ? stopVoiceToText : startVoiceToText} 
                 variant="ghost" 
                 size="sm" 
@@ -117,7 +122,7 @@ const SearchCriteriaEditor = ({ matchedProfilesCount }: SearchCriteriaEditorProp
                 title={isListening ? "Stop voice to text" : "Start voice to text"}
               >
                 {isListening ? <MicOff size={12} /> : <Mic size={12} />}
-              </Button>
+              </Button> */}
             </div>
             {isListening && (
               <div className="text-xs text-purple-400 flex items-center gap-2">
@@ -126,18 +131,18 @@ const SearchCriteriaEditor = ({ matchedProfilesCount }: SearchCriteriaEditorProp
               </div>
             )}
             <div className="flex gap-2">
-              <Button 
-                size="sm" 
-                onClick={handleUpdateCriteria} 
+              <Button
+                size="sm"
+                onClick={handleUpdateCriteria}
                 className="bg-purple-600 hover:bg-purple-700 text-white"
               >
                 <Check size={12} className="mr-1" />
                 Update
               </Button>
-              <Button 
-                size="sm" 
-                variant="outline" 
-                onClick={handleCancelEdit} 
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleCancelEdit}
                 className="bg-secondary border-border text-secondary-foreground hover:bg-accent"
               >
                 <X size={12} className="mr-1" />

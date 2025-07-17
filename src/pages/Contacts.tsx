@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ContactsHeader from '@/components/contacts/ContactsHeader';
 import ContactsGrid from '@/components/contacts/ContactsGrid';
 import ContactProfileDialog from '@/components/contacts/ContactProfileDialog';
@@ -6,17 +6,28 @@ import NoteToSelfDialog from '@/components/contacts/NoteToSelfDialog';
 import FooterNavigation from '@/components/FooterNavigation';
 import { useContactActions } from '@/hooks/useContactActions';
 import { useNotesAndMedia } from '@/hooks/useNotesAndMedia';
-import { contactsData } from '@/data/contactsData';
+import { useFavoriteContacts } from '@/hooks/useFavoriteContacts';
+import { getContactsData, syncContactsFromProfiles } from '@/services/contactsService';
+import { useAllProfiles } from '@/hooks/useAllProfiles';
 
 const Contacts = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showMissions, setShowMissions] = useState(false);
-  const [favoriteContacts, setFavoriteContacts] = useState<Set<string>>(
-    new Set(contactsData.map(contact => contact.id))
-  );
+  const [contacts, setContacts] = useState(getContactsData());
+
+  const { favoriteContacts, toggleFavorite, isFavorite } = useFavoriteContacts();
+  const { profiles: allProfiles } = useAllProfiles();
 
   // Initialize the notes and media hook to ensure localStorage is ready
   useNotesAndMedia();
+
+  // Sync contacts from profiles when profiles are loaded
+  useEffect(() => {
+    if (allProfiles.length > 0) {
+      syncContactsFromProfiles(allProfiles);
+      setContacts(getContactsData());
+    }
+  }, [allProfiles]);
 
   const {
     selectedContact,
@@ -33,8 +44,8 @@ const Contacts = () => {
     closeNoteDialog
   } = useContactActions();
 
-  const filteredContacts = contactsData.filter(contact =>
-    favoriteContacts.has(contact.id) && (
+  const filteredContacts = contacts.filter(contact =>
+    isFavorite(contact.id) && (
       contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       contact.profession.toLowerCase().includes(searchTerm.toLowerCase())
     )
@@ -47,7 +58,11 @@ const Contacts = () => {
     }
     acc[profession].push(contact);
     return acc;
-  }, {} as Record<string, typeof contactsData>);
+  }, {} as Record<string, typeof contacts>);
+
+  const handleRemoveFromContactsWrapper = (contact: any) => {
+    toggleFavorite(contact.id, contact.name);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-20">
@@ -63,10 +78,11 @@ const Contacts = () => {
         <ContactsGrid
           groupedContacts={groupedContacts}
           showMissions={showMissions}
+          isFavorite={isFavorite}
           onViewProfile={handleViewProfile}
           onDirectMessage={handleDirectMessage}
           onMeetupRequest={handleMeetupRequest}
-          onRemoveFromContacts={(contact) => handleRemoveFromContacts(contact, favoriteContacts, setFavoriteContacts)}
+          onRemoveFromContacts={handleRemoveFromContactsWrapper}
           onNoteToSelf={handleNoteToSelf}
           onCameraCapture={handleCameraCapture}
         />

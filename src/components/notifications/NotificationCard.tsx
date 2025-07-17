@@ -48,13 +48,13 @@ const NotificationCard = ({
   const formatTimestamp = (timestamp: Date) => {
     const now = new Date();
     const diffInMinutes = Math.floor((now.getTime() - timestamp.getTime()) / (1000 * 60));
-    
+
     if (diffInMinutes < 1) return 'Just now';
     if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
-    
+
     const diffInHours = Math.floor(diffInMinutes / 60);
     if (diffInHours < 24) return `${diffInHours}h ago`;
-    
+
     const diffInDays = Math.floor(diffInHours / 24);
     return `${diffInDays}d ago`;
   };
@@ -115,8 +115,8 @@ const NotificationCard = ({
       )}
     >
       <div className="flex items-start gap-3">
-        <Avatar 
-          className="w-10 h-10 flex-shrink-0 cursor-pointer" 
+        <Avatar
+          className="w-10 h-10 flex-shrink-0 cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             onProfileClick(notification.image, notification.name);
@@ -151,21 +151,21 @@ const NotificationCard = ({
                   </Button>
                 </ContextMenuTrigger>
                 <ContextMenuContent className="bg-black border-purple-800/50 z-50">
-                  <ContextMenuItem 
+                  <ContextMenuItem
                     onClick={handleReport}
                     className="text-purple-200 hover:bg-purple-900/50 cursor-pointer"
                   >
                     <Flag size={14} className="mr-2" />
                     Report
                   </ContextMenuItem>
-                  <ContextMenuItem 
+                  <ContextMenuItem
                     onClick={handleBlock}
                     className="text-purple-200 hover:bg-purple-900/50 cursor-pointer"
                   >
                     <UserX size={14} className="mr-2" />
                     Block
                   </ContextMenuItem>
-                  <ContextMenuItem 
+                  <ContextMenuItem
                     onClick={handleDelete}
                     className="text-red-400 hover:bg-red-900/50 cursor-pointer"
                   >
@@ -179,7 +179,7 @@ const NotificationCard = ({
           <p className="font-medium mb-1 text-purple-200 text-sm">
             {notification.profession}
           </p>
-          <div 
+          <div
             className="text-white leading-relaxed text-sm cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
@@ -212,8 +212,8 @@ const NotificationCard = ({
                 disabled={isDeclined}
                 className={cn(
                   "flex-1",
-                  isDeclined 
-                    ? "bg-black/50 hover:bg-black/50 text-purple-500/50 cursor-not-allowed" 
+                  isDeclined
+                    ? "bg-black/50 hover:bg-black/50 text-purple-500/50 cursor-not-allowed"
                     : "bg-purple-700 hover:bg-purple-800 text-white"
                 )}
               >
@@ -229,7 +229,7 @@ const NotificationCard = ({
                 disabled={isDeclined}
                 className={cn(
                   "flex-1",
-                  isDeclined 
+                  isDeclined
                     ? "bg-black/50 hover:bg-black/50 text-purple-500/50 cursor-not-allowed"
                     : "bg-purple-900 hover:bg-purple-950 text-white"
                 )}

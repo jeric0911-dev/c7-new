@@ -49,7 +49,7 @@ const DirectMessage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
       {/* Header */}
-      <ContactInfo 
+      <ContactInfo
         contact={contact}
         onProfileClick={() => setIsProfileModalOpen(true)}
       />
@@ -71,6 +71,7 @@ const DirectMessage = () => {
           onSavedMessageUpdate={setSavedMessage}
           customMessage={customMessage}
           onCustomMessageUpdate={setCustomMessage}
+          contactId={contact.id}
         />
       </div>
 

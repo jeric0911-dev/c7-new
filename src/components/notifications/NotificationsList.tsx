@@ -16,6 +16,7 @@ interface NotificationsListProps {
   onPlayAudio: (id: string, audioUrl?: string) => void;
   onAcceptMeetup: (id: string, name: string) => void;
   onDeclineMeetup: (id: string, name: string) => void;
+  onMarkAsRead?: (id: string) => void;
 }
 
 const NotificationsList = ({

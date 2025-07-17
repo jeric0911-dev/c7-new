@@ -1,20 +1,432 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
-import NotificationHeader from '@/components/notifications/NotificationHeader';
-import NotificationTabs from '@/components/notifications/NotificationTabs';
-import NotificationsList from '@/components/notifications/NotificationsList';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { ArrowLeft, User, Check, X, MoreHorizontal, Flag, UserX, Trash2, RefreshCcw } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Notification } from '@/types/notification';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
 
+// NotificationHeader Component
+const NotificationHeader = () => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="p-4 sm:p-6 pb-4">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" onClick={() => navigate('/')} className="text-gray-400 hover:text-white p-2">
+          <ArrowLeft size={24} />
+        </Button>
+        <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+          Notifications
+        </h1>
+      </div>
+    </div>
+  );
+};
+
+// NotificationTabs Component
+interface NotificationTabsProps {
+  activeTab: string;
+  onTabChange: (value: string) => void;
+  notifications: Notification[];
+  onAIMatchUpdate: () => void;
+}
+
+const NotificationTabs = ({ activeTab, onTabChange, notifications, onAIMatchUpdate }: NotificationTabsProps) => {
+  const getUnreadCount = (type: string) => {
+    if (type === 'all') return notifications.filter(n => !n.isRead).length;
+    return notifications.filter(n => n.type === type && !n.isRead).length;
+  };
+
+  // Mock count for new AI matches - in real app this would come from your match service
+  const newAIMatchesCount = 3;
+
+  return (
+    <div className="px-4 sm:px-6">
+      <Tabs value={activeTab} onValueChange={onTabChange} className="w-full">
+        <TabsList className="grid w-full grid-cols-3 gap-2 p-1 bg-secondary/20 rounded-lg">
+          <TabsTrigger
+            value="all"
+            className="text-base font-semibold border border-purple-400/60 rounded-lg px-3 py-2 data-[state=active]:bg-purple-600 data-[state=active]:text-purple-300 data-[state=active]:border-purple-400">
+            All
+          </TabsTrigger>
+          <TabsTrigger
+            value="meetup"
+            className="text-base font-semibold rounded-lg px-4 py-2 data-[state=active]:bg-purple-600 data-[state=active]:text-purple-300">
+            Meetup
+            {getUnreadCount('meetup') > 0 && (
+              <Badge className="ml-1 text-xs px-1 py-0 bg-purple-600 text-white hover:bg-purple-700">
+                {getUnreadCount('meetup')}
+              </Badge>
+            )}
+          </TabsTrigger>
+          <TabsTrigger
+            value="message"
+            className="text-base font-semibold rounded-lg px-4 py-2 data-[state=active]:bg-purple-600 data-[state=active]:text-purple-300">
+            Messages
+            {getUnreadCount('message') > 0 && (
+              <Badge className="ml-1 text-xs px-1 py-0 bg-purple-600 text-white hover:bg-purple-700">
+                {getUnreadCount('message')}
+              </Badge>
+            )}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {/* A.I Match Update Button */}
+      <div className="mt-6">
+        <Button
+          onClick={onAIMatchUpdate}
+          variant="outline"
+          className="w-full bg-gradient-to-r from-purple-900/40 to-indigo-900/40 border-purple-500 text-white hover:bg-gradient-to-r hover:from-purple-800/50 to-indigo-800/50 hover:border-purple-400 flex items-center gap-3 py-3 text-base font-semibold rounded-xl shadow-lg shadow-purple-500/10 transition-all duration-300">
+          <RefreshCcw size={18} />
+          A.I Match Update
+          {newAIMatchesCount > 0 && (
+            <Badge className="ml-auto text-xs px-2 py-1 bg-purple-600 text-white hover:bg-purple-700">
+              {newAIMatchesCount}
+            </Badge>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+// NotificationCard Component
+interface NotificationCardProps {
+  notification: Notification;
+  isSelected: boolean;
+  isExpanded: boolean;
+  isDeclined: boolean;
+  playingAudio: string | null;
+  onTap: (id: string) => void;
+  onProfileClick: (imageSrc: string, name: string) => void;
+  onToggleExpansion: (id: string) => void;
+  onPlayAudio: (id: string, audioUrl?: string) => void;
+  onAcceptMeetup: (id: string, name: string) => void;
+  onDeclineMeetup: (id: string, name: string) => void;
+}
+
+const NotificationCard = ({
+  notification,
+  isSelected,
+  isExpanded,
+  isDeclined,
+  playingAudio,
+  onTap,
+  onProfileClick,
+  onToggleExpansion,
+  onPlayAudio,
+  onAcceptMeetup,
+  onDeclineMeetup
+}: NotificationCardProps) => {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  const formatTimestamp = (timestamp: Date) => {
+    const now = new Date();
+    const diffInMinutes = Math.floor((now.getTime() - timestamp.getTime()) / (1000 * 60));
+
+    if (diffInMinutes < 1) return 'Just now';
+    if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    if (diffInHours < 24) return `${diffInHours}h ago`;
+
+    const diffInDays = Math.floor(diffInHours / 24);
+    return `${diffInDays}d ago`;
+  };
+
+  const getNotificationTitle = (type: string) => {
+    switch (type) {
+      case 'meetup':
+        return 'Meetup';
+      case 'message':
+        return 'Message';
+      case 'ai-match':
+        return 'A.I Match Update';
+      case 'event-news':
+        return 'Event News';
+      default:
+        return 'Notification';
+    }
+  };
+
+  const truncateMission = (mission: string, maxLength: number = 80) => {
+    if (mission.length <= maxLength) return mission;
+    return mission.substring(0, maxLength) + '...';
+  };
+
+  const handleReport = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toast({
+      title: "User Reported",
+      description: `${notification.name} has been reported`,
+    });
+  };
+
+  const handleBlock = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toast({
+      title: "User Blocked",
+      description: `${notification.name} has been blocked`,
+    });
+  };
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toast({
+      title: "Notification Deleted",
+      description: `Notification from ${notification.name} has been deleted`,
+    });
+  };
+
+  return (
+    <div
+      onClick={() => onTap(notification.id)}
+      className={cn(
+        "p-3 rounded-lg border cursor-pointer transition-colors",
+        isSelected
+          ? "bg-purple-900/30 border-purple-50/50"
+          : "bg-black/40 border-purple-800/30 hover:bg-purple-900",
+        !notification.isRead && "border-l-4 border-purple-400"
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <Avatar
+          className="w-10 h-10 flex-shrink-0pointer"
+          onClick={(e) => {
+            e.stopPropagation();
+            onProfileClick(notification.image, notification.name);
+          }}
+        >
+          <AvatarImage src={notification.image} alt={notification.name} />
+          <AvatarFallback className="bg-purple-800 text-purple-200">
+            <User size={16} />
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center gap-2">
+              <h3 className="font-semibold text-white text-sm">{notification.name}</h3>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-purple-400">
+                {getNotificationTitle(notification.type)}
+              </span>
+              <span className="text-xs text-purple-300">
+                {formatTimestamp(notification.timestamp)}
+              </span>
+              <ContextMenu>
+                <ContextMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={(e) => e.stopPropagation()}
+                    className="h-6 w-6 text-purple-400 hover:text-purple-200 hover:bg-purple-800/50"
+                  >
+                    <MoreHorizontal size={14} />
+                  </Button>
+                </ContextMenuTrigger>
+                <ContextMenuContent className="bg-black border-purple-800/50 z-50">
+                  <ContextMenuItem
+                    onClick={handleReport}
+                    className="text-purple-200 hover:bg-purple-900/50"
+                  >
+                    <Flag size={14} className="mr-2" />
+                    Report
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    onClick={handleBlock}
+                    className="text-purple-200 hover:bg-purple-900/50"
+                  >
+                    <UserX size={14} className="mr-2" />
+                    Block
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    onClick={handleDelete}
+                    className="text-red-400 hover:bg-red-900/50"
+                  >
+                    <Trash2 size={14} className="mr-2" />
+                    Delete
+                  </ContextMenuItem>
+                </ContextMenuContent>
+              </ContextMenu>
+            </div>
+          </div>
+          <p className="font-medium mb-1 text-purple-200 text-sm">
+            {notification.profession}
+          </p>
+          <div
+            className="text-white leading-relaxed text-sm cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (notification.mission.length > 80) {
+                onToggleExpansion(notification.id);
+              }
+            }}
+          >
+            {isExpanded ? (
+              <span>{notification.mission}</span>
+            ) : (
+              <span>
+                {truncateMission(notification.mission)}
+                {notification.mission.length > 80 && (
+                  <span className="text-purple-400 hover:underline ml-1">
+                    ...
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+
+          {/* Accept/Decline buttons for meetup requests */}
+          {notification.type === 'meetup' && (
+            <div className="flex gap-2 mt-3">
+              <Button
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAcceptMeetup(notification.id, notification.name);
+                }}
+                disabled={isDeclined}
+                className={cn(
+                  "flex-1",
+                  isDeclined
+                    ? "bg-black/50 hover:bg-black/50 text-purple-500/50 cursor-not-allowed"
+                    : "bg-purple-700 hover:bg-purple-800 text-white"
+                )}
+              >
+                <Check size={14} className="mr-1" />
+                Accept
+              </Button>
+              <Button
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDeclineMeetup(notification.id, notification.name);
+                }}
+                disabled={isDeclined}
+                className={cn(
+                  "flex-1",
+                  isDeclined
+                    ? "bg-black/50 hover:bg-black/50 text-purple-500/50 cursor-not-allowed"
+                    : "bg-purple-900 hover:bg-purple-950 text-white"
+                )}
+              >
+                <X size={14} className="mr-1" />
+                Decline
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// NotificationsList Component
+interface NotificationsListProps {
+  activeTab: string;
+  notifications: Notification[];
+  selectedNotifications: string[];
+  expandedMissions: string[];
+  declinedMeetups: string[];
+  playingAudio: string | null;
+  onNotificationTap: (id: string) => void;
+  onProfileClick: (imageSrc: string, name: string) => void;
+  onToggleExpansion: (id: string) => void;
+  onPlayAudio: (id: string, audioUrl?: string) => void;
+  onAcceptMeetup: (id: string, name: string) => void;
+  onDeclineMeetup: (id: string, name: string) => void;
+  onMarkAsRead?: (id: string) => void;
+}
+
+const NotificationsList = ({
+  activeTab,
+  notifications,
+  selectedNotifications,
+  expandedMissions,
+  declinedMeetups,
+  playingAudio,
+  onNotificationTap,
+  onProfileClick,
+  onToggleExpansion,
+  onPlayAudio,
+  onAcceptMeetup,
+  onDeclineMeetup
+}: NotificationsListProps) => {
+  const getFilteredNotifications = () => {
+    if (activeTab === 'all') return notifications;
+    return notifications.filter(notification => notification.type === activeTab);
+  };
+
+  const renderNotificationCard = (notification: Notification) => {
+    return (
+      <NotificationCard
+        key={notification.id}
+        notification={notification}
+        isSelected={selectedNotifications.includes(notification.id)}
+        isExpanded={expandedMissions.includes(notification.id)}
+        isDeclined={declinedMeetups.includes(notification.id)}
+        playingAudio={playingAudio}
+        onTap={onNotificationTap}
+        onProfileClick={onProfileClick}
+        onToggleExpansion={onToggleExpansion}
+        onPlayAudio={onPlayAudio}
+        onAcceptMeetup={onAcceptMeetup}
+        onDeclineMeetup={onDeclineMeetup}
+      />
+    );
+  };
+
+  return (
+    <div className="px-4 sm:px-6 pb-6">
+      <Tabs value={activeTab}>
+        <TabsContent value="all" className="space-y-3">
+          {getFilteredNotifications().map(renderNotificationCard)}
+        </TabsContent>
+        <TabsContent value="meetup" className="space-y-3">
+          {getFilteredNotifications().map(renderNotificationCard)}
+        </TabsContent>
+        <TabsContent value="message" className="space-y-3">
+          {getFilteredNotifications().map(renderNotificationCard)}
+        </TabsContent>
+        <TabsContent value="ai-match" className="space-y-3">
+          {getFilteredNotifications().map(renderNotificationCard)}
+        </TabsContent>
+        <TabsContent value="event-news" className="space-y-3">
+          {getFilteredNotifications().map(renderNotificationCard)}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+// Main Notifications Component
 const Notifications = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [selectedNotifications, setSelectedNotifications] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<string>('all');
   const [expandedMissions, setExpandedMissions] = useState<string[]>([]);
   const [declinedMeetups, setDeclinedMeetups] = useState<string[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [profileModalState, setProfileModalState] = useState<{
     isOpen: boolean;
     imageSrc?: string;
@@ -24,8 +436,86 @@ const Notifications = () => {
     name: ''
   });
 
-  // Mock notification data
-  const notifications: Notification[] = [
+  //Load notifications from localStorage
+  useEffect(() => {
+    if (!user) return;
+
+    const loadNotifications = async () => {
+      try {
+        const storedNotifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+
+        // Filter notifications for current user and transform to Notification format
+        const userNotifications = await Promise.all(
+          storedNotifications
+            .filter((notification: any) => notification.user_id === user.id)
+            .map(async (notification: any) => {
+              let userImage = notification.data?.sender_image || notification.image || '/placeholder.svg';
+              // If it's a message or meetup request notification and we don't have an image, try to fetch it
+              if ((notification.type === 'new_message' || notification.type === 'new_meetup_request') && notification.data?.sender_id && (!userImage || userImage === '/placeholder.svg')) {
+                try {
+                  const { data: profileData } = await supabase
+                    .from('profiles')
+                    .select('photo')
+                    .eq('id', notification.data.sender_id)
+                    .single();
+
+                  if (profileData?.photo) {
+                    userImage = profileData.photo;
+                  }
+                } catch (error) {
+                  console.log('Could not fetch user image for notification:', error);
+                }
+              }
+
+              // Map notification type for display
+              let displayType = notification.type;
+              if (notification.type === 'new_message') displayType = 'message';
+              if (notification.type === 'new_meetup_request') displayType = 'meetup';
+
+              const transformedNotification: Notification = {
+                id: notification.id,
+                type: displayType,
+                name: notification.data?.sender_name || notification.title || 'Unknown User',
+                profession: notification.data?.sender_profession || 'Professional',
+                mission: notification.message || notification.data?.full_message || 'No message content',
+                image: userImage,
+                timestamp: new Date(notification.created_at),
+                isRead: notification.read || false,
+                // Add additional data for message notifications
+                messageData: notification.type === 'new_message'
+                  ? {
+                    sender_id: notification.data?.sender_id,
+                    sender_name: notification.data?.sender_name,
+                    message_id: notification.data?.message_id,
+                    full_message: notification.data?.full_message
+                  }
+                  : undefined
+              };
+
+              return transformedNotification;
+            })
+        );
+
+        // Sort by timestamp
+        const sortedNotifications = userNotifications.sort((a: Notification, b: Notification) => b.timestamp.getTime() - a.timestamp.getTime());
+        setNotifications(sortedNotifications);
+      } catch (error) {
+        console.error('Error loading notifications:', error);
+        // Fallback to mock data if there's an error
+        setNotifications(getMockNotifications());
+      }
+    };
+
+    loadNotifications();
+
+    // Set up interval to check for new notifications
+    const interval = setInterval(loadNotifications, 5000); // Check every 5 seconds
+
+    return () => clearInterval(interval);
+  }, [user]);
+
+  // Mock notifications as fallback
+  const getMockNotifications = (): Notification[] => [
     {
       id: '1',
       type: 'meetup',
@@ -55,42 +545,12 @@ const Notifications = () => {
       image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
       timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
       isRead: true
-    },
-    {
-      id: '4',
-      type: 'meetup',
-      name: 'David Kim',
-      profession: 'Marketing Manager',
-      mission: 'Building brand stories that resonate with audiences and drive meaningful connections. I believe in the power of authentic communication to create lasting relationships between brands and customers.',
-      image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-      timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
-      isRead: true
-    },
-    {
-      id: '5',
-      type: 'event-news',
-      name: 'Tech Conference 2024',
-      profession: 'Event Organizer',
-      mission: 'Join us for the biggest tech conference of the year! Network with industry leaders, attend cutting-edge workshops, and discover the latest innovations in technology.',
-      image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=150&h=150&fit=crop&crop=face',
-      timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
-      isRead: false
-    },
-    {
-      id: '6',
-      type: 'event-news',
-      name: 'Design Workshop',
-      profession: 'Workshop Host',
-      mission: 'Learn the fundamentals of modern UI/UX design in this hands-on workshop. Perfect for beginners and intermediate designers looking to enhance their skills.',
-      image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=150&h=150&fit=crop&crop=face',
-      timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000), // 8 hours ago
-      isRead: true
     }
   ];
 
   const handleNotificationTap = (notificationId: string) => {
-    setSelectedNotifications(prev => 
-      prev.includes(notificationId) 
+    setSelectedNotifications(prev =>
+      prev.includes(notificationId)
         ? prev.filter(id => id !== notificationId)
         : [...prev, notificationId]
     );
@@ -108,9 +568,9 @@ const Notifications = () => {
     console.log('Accepting meetup request from:', name);
     const notification = notifications.find(n => n.id === notificationId);
     if (notification) {
-      navigate('/meetup-confirmation', { 
-        state: { 
-          notification: notification 
+      navigate('/meetup-confirmation', {
+        state: {
+          notification: notification
         }
       });
     }
@@ -126,11 +586,61 @@ const Notifications = () => {
   };
 
   const toggleMissionExpansion = (notificationId: string) => {
-    setExpandedMissions(prev => 
+    setExpandedMissions(prev =>
       prev.includes(notificationId)
         ? prev.filter(id => id !== notificationId)
         : [...prev, notificationId]
     );
+  };
+
+  const handlePlayAudio = (notificationId: string, audioUrl?: string) => {
+    // Stop any currently playing audio
+    if (playingAudio) {
+      // This would stop the current audio
+      setPlayingAudio(null);
+    }
+
+    if (audioUrl) {
+      setPlayingAudio(notificationId);
+      // This would start playing the audio
+      console.log('Playing audio for notification:', notificationId, audioUrl);
+    }
+  };
+
+  const markNotificationAsRead = (notificationId: string) => {
+    // Update notification in localStorage
+    const storedNotifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+    const updatedNotifications = storedNotifications.map((notification: any) => {
+      if (notification.id === notificationId) {
+        return { ...notification, read: true };
+      }
+      return notification;
+    });
+    localStorage.setItem('notifications', JSON.stringify(updatedNotifications));
+
+    // Update local state
+    setNotifications(prev =>
+      prev.map(notification =>
+        notification.id === notificationId
+          ? { ...notification, isRead: true }
+          : notification
+      )
+    );
+  };
+
+  const handleTabChange = (newTab: string) => {
+    setActiveTab(newTab);
+    // Clear selections when changing tabs
+    setSelectedNotifications([]);
+  };
+
+  const handleAIMatchUpdate = () => {
+    toast({
+      title: "AI Match Update",
+      description: "Checking for new AI matches...",
+    });
+    // This would typically trigger a refresh of AI matches
+    console.log('Checking for new AI matches...');
   };
 
   return (
@@ -139,10 +649,11 @@ const Notifications = () => {
       <NotificationHeader />
 
       {/* Filter Tabs */}
-      <NotificationTabs 
+      <NotificationTabs
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={handleTabChange}
         notifications={notifications}
+        onAIMatchUpdate={handleAIMatchUpdate}
       />
 
       {/* Main Content */}
@@ -152,13 +663,14 @@ const Notifications = () => {
         selectedNotifications={selectedNotifications}
         expandedMissions={expandedMissions}
         declinedMeetups={declinedMeetups}
-        playingAudio={null}
+        playingAudio={playingAudio}
         onNotificationTap={handleNotificationTap}
         onProfileClick={handleProfileClick}
         onToggleExpansion={toggleMissionExpansion}
-        onPlayAudio={() => {}}
+        onPlayAudio={handlePlayAudio}
         onAcceptMeetup={handleAcceptMeetup}
         onDeclineMeetup={handleDeclineMeetup}
+        onMarkAsRead={markNotificationAsRead}
       />
 
       {/* Profile Picture Modal */}

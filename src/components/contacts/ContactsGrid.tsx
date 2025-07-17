@@ -19,6 +19,7 @@ interface Contact {
 interface ContactsGridProps {
   groupedContacts: Record<string, Contact[]>;
   showMissions: boolean;
+  isFavorite: (contactId: string) => boolean;
   onViewProfile: (contact: Contact) => void;
   onDirectMessage: (contact: Contact) => void;
   onMeetupRequest: (contact: Contact) => void;
@@ -30,6 +31,7 @@ interface ContactsGridProps {
 const ContactsGrid = ({
   groupedContacts,
   showMissions,
+  isFavorite,
   onViewProfile,
   onDirectMessage,
   onMeetupRequest,
@@ -40,7 +42,7 @@ const ContactsGrid = ({
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [selectedProfession, setSelectedProfession] = useState('');
   const { toast } = useToast();
-  
+
   const hasContacts = Object.keys(groupedContacts).length > 0;
 
   const handleVideoClick = (profession: string) => {
@@ -102,6 +104,7 @@ const ContactsGrid = ({
                   key={contact.id}
                   contact={contact}
                   showMissions={showMissions}
+                  isFavorite={isFavorite(contact.id)}
                   onViewProfile={onViewProfile}
                   onDirectMessage={onDirectMessage}
                   onMeetupRequest={onMeetupRequest}

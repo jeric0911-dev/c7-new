@@ -7,108 +7,76 @@ import AIMatchesHeader from '@/components/ai-matches/AIMatchesHeader';
 import SearchCriteriaEditor from '@/components/ai-matches/SearchCriteriaEditor';
 import ProfileMatchCounter from '@/components/ai-matches/ProfileMatchCounter';
 import ProfileCard from '@/components/ai-matches/ProfileCard';
+import { useAllProfiles } from '@/hooks/useAllProfiles';
+import { useCurrentUserProfile } from '@/hooks/useCurrentUserProfile';
+import { useFavoriteContacts } from '@/hooks/useFavoriteContacts';
 
 const AIMatches = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
-  const [searchCriteria, setSearchCriteria] = useState({
-    profession: '',
-    mission: '',
-    interests: ''
-  });
+  const { favoriteContacts, toggleFavorite, isFavorite } = useFavoriteContacts();
+  const [searchCriteria, setSearchCriteria] = useState('');
 
-  // Mock data for AI matches
-  const profiles = [
-    {
-      id: 'ai-match-1',
-      name: 'Emily Chen',
-      profession: 'UX Designer',
-      mission: 'Creating intuitive digital experiences that solve real user problems and make technology more accessible to everyone.',
-      image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face',
-      matchKeywords: ['Design Thinking', 'User Research', 'Prototyping']
-    },
-    {
-      id: 'ai-match-2',
-      name: 'Marcus Johnson',
-      profession: 'Data Scientist',
-      mission: 'Using machine learning and statistical analysis to uncover insights that drive business decisions and create positive social impact.',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-      matchKeywords: ['Machine Learning', 'Python', 'Analytics']
-    },
-    {
-      id: 'ai-match-3',
-      name: 'Sofia Rodriguez',
-      profession: 'Product Manager',
-      mission: 'Bridging the gap between technical teams and business goals to deliver products that truly matter to users and drive growth.',
-      image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
-      matchKeywords: ['Strategy', 'Agile', 'User Stories']
-    },
-    {
-      id: 'ai-match-4',
-      name: 'James Park',
-      profession: 'Full Stack Developer',
-      mission: 'Building scalable web applications with clean code and modern technologies that enhance user experience and business efficiency.',
-      image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-      matchKeywords: ['React', 'Node.js', 'TypeScript']
-    },
-    {
-      id: 'ai-match-5',
-      name: 'Aisha Patel',
-      profession: 'Marketing Strategist',
-      mission: 'Crafting compelling brand narratives and data-driven marketing campaigns that connect with audiences and drive meaningful engagement.',
-      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
-      matchKeywords: ['Brand Strategy', 'Digital Marketing', 'Content']
-    },
-    {
-      id: 'ai-match-6',
-      name: 'Robert Kim',
-      profession: 'DevOps Engineer',
-      mission: 'Streamlining development workflows and building reliable infrastructure that enables teams to deploy with confidence and scale effectively.',
-      image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&h=150&fit=crop&crop=face',
-      matchKeywords: ['AWS', 'Docker', 'CI/CD']
-    }
+  // Fetch all user profiles (excluding current user)
+  const { profiles: otherProfiles, isLoading: isLoadingOtherProfiles } = useAllProfiles();
+  // Fetch current user's profile
+  const { profile: currentUserProfile, isLoading: isLoadingCurrentProfile } = useCurrentUserProfile();
+
+  // Combine current user profile with other user profiles
+  const allProfiles = [
+    ...(currentUserProfile ? [currentUserProfile] : []),
+    ...otherProfiles
   ];
 
-  const handleToggleFavorite = (profileId: string, profileName: string) => {
-    const newFavorites = new Set(favoriteProfiles);
-    if (favoriteProfiles.has(profileId)) {
-      newFavorites.delete(profileId);
-      setFavoriteProfiles(newFavorites);
-      toast({
-        title: "Contact Removed",
-        description: `${profileName} has been removed from your contacts.`
-      });
-    } else {
-      newFavorites.add(profileId);
-      setFavoriteProfiles(newFavorites);
-      toast({
-        title: "Contact Added",
-        description: `${profileName} has been added to your contacts.`
-      });
-    }
+  // Map UserProfile to Profile for ProfileCard
+  const mappedProfiles = allProfiles.map((profile) => ({
+    id: profile.id,
+    name: profile.name || 'Anonymous User',
+    profession: profile.profession || 'Professional',
+    mission: profile.mission || 'No mission shared yet.',
+    image: profile.photo || '/placeholder.svg',
+  }));
+
+  // Filter profiles based on search criteria
+  const filteredProfiles = searchCriteria
+    ? mappedProfiles.filter(profile => {
+      const searchTerms = searchCriteria.toLowerCase().split(',').map(term => term.trim());
+      const profileText = `${profile.name} ${profile.profession} ${profile.mission}`.toLowerCase();
+
+      return searchTerms.some(term =>
+        term && profileText.includes(term)
+      );
+    })
+    : mappedProfiles;
+
+  const handleToggleFavorite = (profileId: string) => {
+    const profile = mappedProfiles.find((p) => p.id === profileId);
+    if (!profile) return;
+    toggleFavorite(profileId, profile.name);
   };
 
-  const handleMessage = (profileName: string) => {
-    console.log(`Messaging ${profileName}`);
+  const handleMessage = (profile) => {
+    console.log(`Messaging ${profile.name}`);
     toast({
       title: "Message Sent",
-      description: `Your message has been sent to ${profileName}.`
+      description: `Your message has been sent to ${profile.name}.`
     });
   };
 
-  const handleMeetupRequest = (profileName: string) => {
-    console.log(`Meetup request sent to ${profileName}`);
+  const handleMeetupRequest = (profile) => {
+    console.log(`Meetup request sent to ${profile.name}`);
     toast({
       title: "Meetup Request Sent",
-      description: `Your meetup request has been sent to ${profileName}.`
+      description: `Your meetup request has been sent to ${profile.name}.`
     });
   };
 
-  const handleSearchUpdate = (criteria: typeof searchCriteria) => {
+  const handleSearchUpdate = (criteria: string) => {
     setSearchCriteria(criteria);
     console.log('Updated search criteria:', criteria);
   };
+
+  const isLoading = isLoadingCurrentProfile || isLoadingOtherProfiles;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
@@ -116,18 +84,45 @@ const AIMatches = () => {
       <AIMatchesHeader />
 
       {/* Search Criteria Editor */}
-      <SearchCriteriaEditor matchedProfilesCount={profiles.length} />
+      <SearchCriteriaEditor
+        matchedProfilesCount={filteredProfiles.length}
+        onSearchUpdate={handleSearchUpdate}
+      />
 
       {/* Match Counter */}
-      <ProfileMatchCounter count={profiles.length} />
+      <ProfileMatchCounter count={filteredProfiles.length} />
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className="px-6 mb-4">
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg p-4">
+            <div className="flex items-center justify-center">
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-400 mr-3"></div>
+              <p className="text-purple-300">Loading profiles...</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* No results message */}
+      {!isLoading && searchCriteria && filteredProfiles.length === 0 && (
+        <div className="px-6 mb-4">
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg p-4">
+            <div className="text-center">
+              <p className="text-purple-300">No profiles match your search criteria</p>
+              <p className="text-gray-400 text-sm mt-1">Try adjusting your search terms</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Profile Grid */}
       <div className="px-6 space-y-4">
-        {profiles.map(profile => (
+        {filteredProfiles.map(profile => (
           <ProfileCard
             key={profile.id}
             profile={profile}
-            isFavorite={favoriteProfiles.has(profile.id)}
+            isFavorite={isFavorite(profile.id)}
             onToggleFavorite={handleToggleFavorite}
             onMessage={handleMessage}
             onMeetupRequest={handleMeetupRequest}

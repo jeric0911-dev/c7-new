@@ -8,4 +8,10 @@ export interface Notification {
   image: string;
   timestamp: Date;
   isRead: boolean;
+  messageData?: {
+    sender_id: string;
+    sender_name: string;
+    message_id: string;
+    full_message: string;
+  };
 }

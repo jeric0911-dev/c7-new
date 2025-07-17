@@ -22,18 +22,36 @@ export const useContactActions = () => {
   const [noteContact, setNoteContact] = useState<Contact | null>(null);
 
   const handleViewProfile = (contact: Contact) => {
-    setSelectedContact(contact);
-    setIsProfileOpen(true);
+    // Navigate to the user profile page
+    navigate(`/profile/${contact.id}`);
   };
 
   const handleDirectMessage = (contact: Contact) => {
-    console.log('Send direct message to:', contact.name);
-    navigate('/direct-message');
+    navigate('/direct-message', {
+      state: {
+        contact: {
+          id: contact.id,
+          name: contact.name,
+          profession: contact.profession,
+          image: contact.image,
+          mission: contact.mission
+        }
+      }
+    });
   };
 
   const handleMeetupRequest = (contact: Contact) => {
-    console.log('Send meetup request to:', contact.name);
-    navigate('/meetup-request');
+    navigate('/meetup-request', {
+      state: {
+        contact: {
+          id: contact.id,
+          name: contact.name,
+          profession: contact.profession,
+          image: contact.image,
+          mission: contact.mission
+        }
+      }
+    });
   };
 
   const handleRemoveFromContacts = (contact: Contact, favoriteContacts: Set<string>, setFavoriteContacts: (contacts: Set<string>) => void) => {

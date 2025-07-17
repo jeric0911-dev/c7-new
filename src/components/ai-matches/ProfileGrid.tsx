@@ -3,76 +3,75 @@ import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import ProfileCard from './ProfileCard';
+import { useFavoriteContacts } from '@/hooks/useFavoriteContacts';
 
-// Mock data for AI matched profiles based on keywords
-const matchedProfiles = [
+interface Profile {
+  id: string;
+  name: string;
+  profession: string;
+  mission: string;
+  image: string;
+}
+
+const matchedProfiles: Profile[] = [
   {
-    id: 'emma-wilson',
-    name: 'Emma Wilson',
-    profession: 'UX Designer',
-    mission: 'Creating user-centered designs that solve real problems and enhance digital experiences.',
-    image: 'https://images.unsplash.com/photo-1494790108755-2616b612b5fc?w=100&h=100&fit=crop',
-    matchKeywords: ['designer', 'creative', 'user experience']
+    id: '1',
+    name: 'Sarah Chen',
+    profession: 'Software Developer',
+    mission: 'Passionate about creating innovative solutions that bridge the gap between technology and human needs.',
+    image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face'
   },
   {
-    id: 'alex-chen',
-    name: 'Alex Chen',
-    profession: 'AI Researcher',
-    mission: 'Advancing artificial intelligence to create positive impact on society and human wellbeing.',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop',
-    matchKeywords: ['AI', 'machine learning', 'technology']
+    id: '2',
+    name: 'Marcus Johnson',
+    profession: 'Graphic Designer',
+    mission: 'Dedicated to visual storytelling that inspires and connects people.',
+    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face'
   },
   {
-    id: 'maria-garcia',
-    name: 'Maria Garcia',
-    profession: 'Entrepreneur',
-    mission: 'Building sustainable businesses that create meaningful impact in local communities.',
-    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop',
-    matchKeywords: ['entrepreneur', 'startup', 'business']
+    id: '3',
+    name: 'Elena Rodriguez',
+    profession: 'Artist',
+    mission: 'Through my art, I aim to explore the depths of human emotion and experience.',
+    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face'
   },
   {
-    id: 'david-kim',
+    id: '4',
     name: 'David Kim',
-    profession: 'Product Manager',
-    mission: 'Bridging the gap between technology and user needs to create products that matter.',
-    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop',
-    matchKeywords: ['product', 'strategy', 'innovation']
+    profession: 'Musician',
+    mission: 'Music is my universal language. I create melodies that transcend boundaries.',
+    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face'
+  },
+  {
+    id: '5',
+    name: 'Rachel Green',
+    profession: 'Writer',
+    mission: 'Words have the power to change the world. I write to give voice to the voiceless.',
+    image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=150&h=150&fit=crop&crop=face'
   }
 ];
 
 const ProfileGrid = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [favoriteProfiles, setFavoriteProfiles] = useState<Set<string>>(new Set());
+  const { favoriteContacts, toggleFavorite, isFavorite } = useFavoriteContacts();
 
-  const handleToggleFavorite = (profileId: string, profileName: string) => {
-    const newFavorites = new Set(favoriteProfiles);
-    if (favoriteProfiles.has(profileId)) {
-      newFavorites.delete(profileId);
-      setFavoriteProfiles(newFavorites);
-      toast({
-        title: "Contact Removed",
-        description: `${profileName} has been removed from your contacts.`
-      });
-    } else {
-      newFavorites.add(profileId);
-      setFavoriteProfiles(newFavorites);
-      toast({
-        title: "Contact Added",
-        description: `${profileName} has been added to your contacts.`
-      });
+  const handleToggleFavorite = (profileId: string) => {
+    const profile = matchedProfiles.find(p => p.id === profileId);
+    if (profile) {
+      toggleFavorite(profileId, profile.name);
     }
   };
 
-  const handleMessage = (profileName: string) => {
+  const handleMessage = (profile: Profile) => {
     navigate('/direct-message', {
-      state: { contactName: profileName }
+      state: { contactName: profile.name }
     });
   };
 
-  const handleMeetupRequest = (profileName: string) => {
+  const handleMeetupRequest = (profile: Profile) => {
     navigate('/meetup-request', {
-      state: { contactName: profileName }
+      state: { contactName: profile.name }
     });
   };
 
@@ -82,7 +81,7 @@ const ProfileGrid = () => {
         <ProfileCard
           key={profile.id}
           profile={profile}
-          isFavorite={favoriteProfiles.has(profile.id)}
+          isFavorite={isFavorite(profile.id)}
           onToggleFavorite={handleToggleFavorite}
           onMessage={handleMessage}
           onMeetupRequest={handleMeetupRequest}
@@ -92,5 +91,4 @@ const ProfileGrid = () => {
   );
 };
 
-export { matchedProfiles };
 export default ProfileGrid;
