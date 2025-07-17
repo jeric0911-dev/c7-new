@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import FooterNavigation from '@/components/FooterNavigation';
 import ContactHeader from '@/components/meetup/ContactHeader';
 import QuickMeetupButton from '@/components/meetup/QuickMeetupButton';
@@ -68,39 +69,32 @@ const MeetupRequest = () => {
         created_at: new Date().toISOString()
       };
 
-      // Get existing notifications from localStorage
-      const existingNotifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+      // Create notification for the recipient in Supabase
+      const { error: notificationError } = await supabase
+        .from('notifications')
+        .insert({
+          user_id: contact.id, // This should be the recipients ID
+          type: 'new_meetup_request',
+          title: 'New Meetup Request',
+          message: `${user.user_metadata?.full_name || 'Someone'} wants to meet up with you`,
+          data: {
+            sender_id: user.id,
+            sender_name: user.user_metadata?.full_name || 'Anonymous User',
+            sender_profession: user.user_metadata?.profession || 'Professional',
+            sender_image: user.user_metadata?.photo || '/placeholder.svg',
+            meetup_request_id: meetupRequest.id,
+            full_message: customMessage,
+            date: selectedDate ? selectedDate.toISOString() : null,
+            time: selectedTime,
+            location: selectedLocation
+          },
+          read: false
+        });
 
-      // Create notification for the recipient
-      const notification = {
-        id: `notification_${Date.now()}`,
-        user_id: contact.id, // This should be the recipients ID
-        type: 'new_meetup_request',
-        title: 'New Meetup Request',
-        message: `${user.user_metadata?.full_name || 'Someone'} wants to meet up with you`,
-        data: {
-          sender_id: user.id,
-          sender_name: user.user_metadata?.full_name || 'Anonymous User',
-          sender_profession: user.user_metadata?.profession || 'Professional',
-          sender_image: user.user_metadata?.photo || '/placeholder.svg',
-          meetup_request_id: meetupRequest.id,
-          full_message: customMessage,
-          date: selectedDate,
-          time: selectedTime,
-          location: selectedLocation
-        },
-        read: false,
-        created_at: new Date().toISOString()
-      };
-
-      // Add notification to localStorage
-      const updatedNotifications = [...existingNotifications, notification];
-      localStorage.setItem('notifications', JSON.stringify(updatedNotifications));
-
-      // Save meetup request to localStorage (for demo purposes)
-      const existingMeetupRequests = JSON.parse(localStorage.getItem('meetup_requests') || '[]');
-      const updatedMeetupRequests = [...existingMeetupRequests, meetupRequest];
-      localStorage.setItem('meetup_requests', JSON.stringify(updatedMeetupRequests));
+      if (notificationError) {
+        console.error('Error creating notification:', notificationError);
+        throw notificationError;
+      }
 
       // Save the custom message if checkbox is checked
       if (saveCustomMessage && customMessage.trim()) {
