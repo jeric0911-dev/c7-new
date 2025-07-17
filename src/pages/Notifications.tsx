@@ -442,14 +442,19 @@ const Notifications = () => {
 
     const loadNotifications = async () => {
       try {
-        const storedNotifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+        // Load notifications from Supabase database
+        const { data: storedNotifications, error } = await supabase
+          .from('notifications')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
 
-        // Filter notifications for current user and transform to Notification format
+        if (error) throw error;
+
+        // Transform notifications to Notification format
         const userNotifications = await Promise.all(
-          storedNotifications
-            .filter((notification: any) => notification.user_id === user.id)
-            .map(async (notification: any) => {
-              let userImage = notification.data?.sender_image || notification.image || '/placeholder.svg';
+          (storedNotifications || []).map(async (notification: any) => {
+              let userImage = notification.data?.sender_image || '/placeholder.svg';
               // If it's a message or meetup request notification and we don't have an image, try to fetch it
               if ((notification.type === 'new_message' || notification.type === 'new_meetup_request') && notification.data?.sender_id && (!userImage || userImage === '/placeholder.svg')) {
                 try {
@@ -607,25 +612,28 @@ const Notifications = () => {
     }
   };
 
-  const markNotificationAsRead = (notificationId: string) => {
-    // Update notification in localStorage
-    const storedNotifications = JSON.parse(localStorage.getItem('notifications') || '[]');
-    const updatedNotifications = storedNotifications.map((notification: any) => {
-      if (notification.id === notificationId) {
-        return { ...notification, read: true };
-      }
-      return notification;
-    });
-    localStorage.setItem('notifications', JSON.stringify(updatedNotifications));
+  const markNotificationAsRead = async (notificationId: string) => {
+    try {
+      // Update notification in Supabase database
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read: true })
+        .eq('id', notificationId)
+        .eq('user_id', user?.id);
 
-    // Update local state
-    setNotifications(prev =>
-      prev.map(notification =>
-        notification.id === notificationId
-          ? { ...notification, isRead: true }
-          : notification
-      )
-    );
+      if (error) throw error;
+
+      // Update local state
+      setNotifications(prev =>
+        prev.map(notification =>
+          notification.id === notificationId
+            ? { ...notification, isRead: true }
+            : notification
+        )
+      );
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+    }
   };
 
   const handleTabChange = (newTab: string) => {
