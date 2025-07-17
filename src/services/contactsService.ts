@@ -1,4 +1,5 @@
 import { contactsData } from '@/data/contactsData';
+import { supabase } from '@/integrations/supabase/client';
 
 export interface Contact {
   id: string;
@@ -10,17 +11,30 @@ export interface Contact {
   link?: string;
 }
 
-export const getContactsData = (): Contact[] => {
-  // First, try to get contacts from localStorage (dynamic data)
-  const savedContacts = localStorage.getItem('dynamicContacts');
-  if (savedContacts) {
+export const getContactsData = async (userId?: string): Promise<Contact[]> => {
+  if (userId) {
     try {
-      const parsed = JSON.parse(savedContacts);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+      // Get user's contacts from Supabase
+      const { data, error } = await supabase
+        .from('user_contacts')
+        .select('*')
+        .eq('user_id', userId);
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        return data.map(contact => ({
+          id: contact.contact_id,
+          name: contact.contact_name,
+          profession: contact.contact_profession || 'Professional',
+          image: contact.contact_photo || '/placeholder.svg',
+          mission: contact.contact_mission || 'No mission shared yet.',
+          eventTitle: contact.event_title || 'C7Link Event',
+          link: contact.contact_link || ''
+        }));
       }
     } catch (error) {
-      console.error('Error parsing saved contacts:', error);
+      console.error('Error fetching contacts from Supabase:', error);
     }
   }
 
@@ -28,51 +42,95 @@ export const getContactsData = (): Contact[] => {
   return contactsData;
 };
 
-export const saveContact = (contact: Contact) => {
-  const existingContacts = getContactsData();
-  const updatedContacts = existingContacts.map(c =>
-    c.id === contact.id ? contact : c
-  );
-  localStorage.setItem('dynamicContacts', JSON.stringify(updatedContacts));
+export const saveContact = async (contact: Contact, userId: string) => {
+  try {
+    const { error } = await supabase
+      .from('user_contacts')
+      .upsert({
+        user_id: userId,
+        contact_id: contact.id,
+        contact_name: contact.name,
+        contact_profession: contact.profession,
+        contact_photo: contact.image,
+        contact_mission: contact.mission,
+        contact_link: contact.link,
+        event_title: contact.eventTitle
+      });
+
+    if (error) throw error;
+  } catch (error) {
+    console.error('Error saving contact:', error);
+  }
 };
 
-export const addContact = (contact: Contact) => {
-  const existingContacts = getContactsData();
-  const updatedContacts = [...existingContacts, contact];
-  localStorage.setItem('dynamicContacts', JSON.stringify(updatedContacts));
+export const addContact = async (contact: Contact, userId: string) => {
+  try {
+    const { error } = await supabase
+      .from('user_contacts')
+      .insert({
+        user_id: userId,
+        contact_id: contact.id,
+        contact_name: contact.name,
+        contact_profession: contact.profession,
+        contact_photo: contact.image,
+        contact_mission: contact.mission,
+        contact_link: contact.link,
+        event_title: contact.eventTitle
+      });
+
+    if (error) throw error;
+  } catch (error) {
+    console.error('Error adding contact:', error);
+  }
 };
 
-export const removeContact = (contactId: string) => {
-  const existingContacts = getContactsData();
-  const updatedContacts = existingContacts.filter(c => c.id !== contactId);
-  localStorage.setItem('dynamicContacts', JSON.stringify(updatedContacts));
+export const removeContact = async (contactId: string, userId: string) => {
+  try {
+    const { error } = await supabase
+      .from('user_contacts')
+      .delete()
+      .eq('user_id', userId)
+      .eq('contact_id', contactId);
+
+    if (error) throw error;
+  } catch (error) {
+    console.error('Error removing contact:', error);
+  }
 };
 
-export const getContactById = (contactId: string): Contact | undefined => {
-  const contacts = getContactsData();
+export const getContactById = async (contactId: string, userId?: string): Promise<Contact | undefined> => {
+  const contacts = await getContactsData(userId);
   return contacts.find(c => c.id === contactId);
 };
 
 // Function to sync contacts from other parts of the app (like AI matches, events, etc.)
-export const syncContactsFromProfiles = (profiles: any[]) => {
-  const existingContacts = getContactsData();
-  const existingIds = new Set(existingContacts.map(c => c.id));
+export const syncContactsFromProfiles = async (profiles: any[], userId: string) => {
+  try {
+    const existingContacts = await getContactsData(userId);
+    const existingIds = new Set(existingContacts.map(c => c.id));
 
-  const newContacts = profiles
-    .filter(profile => !existingIds.has(profile.id))
-    .map(profile => ({
-      id: profile.id,
-      name: profile.name || 'Anonymous User',
-      profession: profile.profession || 'Professional',
-      image: profile.photo || '/placeholder.svg',
-      mission: profile.mission || 'No mission shared yet.',
-      eventTitle: profile.eventTitle || 'C7Link Event',
-      link: profile.link || ''
-    }));
+    const newContacts = profiles
+      .filter(profile => !existingIds.has(profile.id))
+      .map(profile => ({
+        user_id: userId,
+        contact_id: profile.id,
+        contact_name: profile.name || 'Anonymous User',
+        contact_profession: profile.profession || 'Professional',
+        contact_photo: profile.photo || '/placeholder.svg',
+        contact_mission: profile.mission || 'No mission shared yet.',
+        event_title: profile.eventTitle || 'C7Link Event',
+        contact_link: profile.link || ''
+      }));
 
-  if (newContacts.length > 0) {
-    const updatedContacts = [...existingContacts, ...newContacts];
-    localStorage.setItem('dynamicContacts', JSON.stringify(updatedContacts));
-    console.log(`Synced ${newContacts.length} new contacts`);
+    if (newContacts.length > 0) {
+      const { error } = await supabase
+        .from('user_contacts')
+        .insert(newContacts);
+
+      if (error) throw error;
+      console.log(`Synced ${newContacts.length} new contacts`);
+    }
+  } catch (error) {
+    console.error('Error syncing contacts:', error);
   }
-}; 
+};

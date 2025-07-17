@@ -74,46 +74,44 @@ const CustomMessageForm = ({
       // Simulate message sending with a delay
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      // Store message in localStorage for now (in a real app, this would go to database)
-      const messages = JSON.parse(localStorage.getItem('direct_messages') || '[]');
-      const newMessage = {
-        id: Date.now().toString(),
-        sender_id: user.id,
-        sender_name: senderName,
-        recipient_id: contactId,
-        content: messageContent,
-        message_type: 'direct_message',
-        status: 'sent',
-        created_at: new Date().toISOString(),
-        contact_name: contactName
-      };
-
-      messages.push(newMessage);
-      localStorage.setItem('direct_messages', JSON.stringify(messages));
-
-      console.log('Message sent successfully:', newMessage);
-
-      // Create notification in localStorage with sender's name
-      const notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
-      const newNotification = {
-        id: Date.now().toString(),
-        user_id: contactId,
-        type: 'new_message',
-        title: `New message from ${senderName}`,
-        message: `"${messageContent.substring(0, 50)}${messageContent.length > 50 ? '...' : ''}"`,
-        data: {
+      // Store message in Supabase
+      const { data: messageData, error: messageError } = await supabase
+        .from('direct_messages')
+        .insert({
           sender_id: user.id,
           sender_name: senderName,
-          message_id: newMessage.id,
-          contact_name: contactName,
-          full_message: messageContent
-        },
-        created_at: new Date().toISOString(),
-        read: false
-      };
+          recipient_id: contactId,
+          content: messageContent,
+          contact_name: contactName
+        })
+        .select()
+        .single();
 
-      notifications.push(newNotification);
-      localStorage.setItem('notifications', JSON.stringify(notifications));
+      if (messageError) throw messageError;
+
+      console.log('Message sent successfully:', messageData);
+
+      // Create notification in Supabase with sender's name
+      const { error: notificationError } = await supabase
+        .from('notifications')
+        .insert({
+          user_id: contactId,
+          type: 'new_message',
+          title: `New message from ${senderName}`,
+          message: `"${messageContent.substring(0, 50)}${messageContent.length > 50 ? '...' : ''}"`,
+          data: {
+            sender_id: user.id,
+            sender_name: senderName,
+            message_id: messageData.id,
+            contact_name: contactName,
+            full_message: messageContent
+          }
+        });
+
+      if (notificationError) {
+        console.error('Failed to create notification:', notificationError);
+        // Don't throw here, message was sent successfully
+      }
 
       toast({
         title: "Message Sent",

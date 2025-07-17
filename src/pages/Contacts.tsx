@@ -7,13 +7,15 @@ import FooterNavigation from '@/components/FooterNavigation';
 import { useContactActions } from '@/hooks/useContactActions';
 import { useNotesAndMedia } from '@/hooks/useNotesAndMedia';
 import { useFavoriteContacts } from '@/hooks/useFavoriteContacts';
-import { getContactsData, syncContactsFromProfiles } from '@/services/contactsService';
+import { getContactsData, syncContactsFromProfiles, Contact } from '@/services/contactsService';
 import { useAllProfiles } from '@/hooks/useAllProfiles';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Contacts = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showMissions, setShowMissions] = useState(false);
-  const [contacts, setContacts] = useState(getContactsData());
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const { user } = useAuth();
 
   const { favoriteContacts, toggleFavorite, isFavorite } = useFavoriteContacts();
   const { profiles: allProfiles } = useAllProfiles();
@@ -21,13 +23,20 @@ const Contacts = () => {
   // Initialize the notes and media hook to ensure localStorage is ready
   useNotesAndMedia();
 
-  // Sync contacts from profiles when profiles are loaded
+  // Load contacts and sync from profiles
   useEffect(() => {
-    if (allProfiles.length > 0) {
-      syncContactsFromProfiles(allProfiles);
-      setContacts(getContactsData());
-    }
-  }, [allProfiles]);
+    const loadContacts = async () => {
+      if (user) {
+        if (allProfiles.length > 0) {
+          await syncContactsFromProfiles(allProfiles, user.id);
+        }
+        const contactsData = await getContactsData(user.id);
+        setContacts(contactsData);
+      }
+    };
+    
+    loadContacts();
+  }, [allProfiles, user]);
 
   const {
     selectedContact,
