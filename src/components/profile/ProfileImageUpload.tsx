@@ -15,10 +15,10 @@ const ProfileImageUpload = ({ profileImage, onImageUpload, onImageClick }: Profi
     <div className="flex flex-col items-center space-y-4">
       <div className="relative">
         <Avatar 
-          className="w-48 h-48 cursor-pointer"
+          className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 cursor-pointer"
           onClick={() => profileImage && onImageClick()}
         >
-          <AvatarImage src={profileImage || undefined} />
+          <AvatarImage src={profileImage || undefined} className="object-cover" />
           <AvatarFallback className="bg-muted text-muted-foreground">
             <User size={64} />
           </AvatarFallback>

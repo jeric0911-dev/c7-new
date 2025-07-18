@@ -15,8 +15,8 @@ const ProfilePictureModal = ({ isOpen, onClose, imageSrc, name }: ProfilePicture
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="bg-transparent border-none shadow-none max-w-md">
         <div className="flex items-center justify-center">
-          <Avatar className="w-80 h-80 cursor-pointer" onClick={onClose}>
-            <AvatarImage src={imageSrc} alt={name} />
+          <Avatar className="w-[80vw] h-[80vw] max-w-80 max-h-80 cursor-pointer" onClick={onClose}>
+            <AvatarImage src={imageSrc} alt={name} className="object-cover" />
             <AvatarFallback className="bg-muted text-muted-foreground">
               <User size={120} />
             </AvatarFallback>

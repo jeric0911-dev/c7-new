@@ -218,10 +218,10 @@ const UserProfile = () => {
             <div className="flex flex-col items-center text-center mb-6">
               <div className="relative mb-4">
                 <Avatar
-                  className="w-32 h-32 cursor-pointer"
+                  className="w-24 h-24 sm:w-32 sm:h-32 cursor-pointer"
                   onClick={() => profile.photo && setIsProfileModalOpen(true)}
                 >
-                  <AvatarImage src={profile.photo || undefined} />
+                  <AvatarImage src={profile.photo || undefined} className="object-cover" />
                   <AvatarFallback className="bg-muted text-muted-foreground">
                     {profile.name?.split(' ').map(n => n[0]).join('') || 'U'}
                   </AvatarFallback>
