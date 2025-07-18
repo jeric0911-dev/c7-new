@@ -65,6 +65,11 @@ const App = () => {
               <Route path="/signup" element={<SignUp />} />
               <Route path="/check-your-email" element={<CheckYourEmail />} />
               <Route path="/user-agreement" element={<UserAgreement />} />
+              <Route path="/welcome" element={
+                <ProtectedRoute>
+                  <ProfileUpload />
+                </ProtectedRoute>
+              } />
 
               {/* Admin Routes - NO authentication required for development */}
               <Route path="/admin/login" element={<AdminLogin />} />
