@@ -54,6 +54,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const { error } = await supabase.auth.signOut();
     if (error) {
       console.error('Error signing out:', error);
+    } else {
+      // Clear any local storage or state that might persist
+      localStorage.removeItem('adminAuthenticated');
+      // Force redirect to login page
+      window.location.href = '/login';
     }
   };
 

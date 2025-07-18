@@ -175,7 +175,6 @@ const HamburgerMenu = () => {
             title: "Logged Out",
             description: "You have been successfully logged out."
           });
-          navigate('/login');
         } catch (error) {
           console.error('Logout error:', error);
           toast({

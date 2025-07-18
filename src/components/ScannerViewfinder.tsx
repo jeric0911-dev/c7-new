@@ -9,10 +9,12 @@ interface ScannerViewfinderProps {
 
 const ScannerViewfinder = ({ isScanning, onScanComplete }: ScannerViewfinderProps) => {
   const [scanLinePosition, setScanLinePosition] = useState(0);
+  const [scanAttempts, setScanAttempts] = useState(0);
 
   useEffect(() => {
     if (!isScanning) {
       setScanLinePosition(0);
+      setScanAttempts(0);
       return;
     }
 
@@ -22,6 +24,24 @@ const ScannerViewfinder = ({ isScanning, onScanComplete }: ScannerViewfinderProp
 
     return () => clearInterval(interval);
   }, [isScanning]);
+
+  // Simulate QR code detection after 3-5 seconds of scanning
+  useEffect(() => {
+    if (!isScanning) return;
+
+    const detectionTimeout = setTimeout(() => {
+      setScanAttempts(prev => prev + 1);
+
+      // Simulate successful scan after 2-3 attempts
+      if (scanAttempts >= 1) {
+        // Simulate scanning a user profile URL
+        const simulatedProfileUrl = `${window.location.origin}/profile/simulated-user-123`;
+        onScanComplete(simulatedProfileUrl);
+      }
+    }, 3000 + Math.random() * 2000); // Random delay between 3-5 seconds
+
+    return () => clearTimeout(detectionTimeout);
+  }, [isScanning, scanAttempts, onScanComplete]);
 
   return (
     <div className="relative aspect-square bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl overflow-hidden">
@@ -59,7 +79,7 @@ const ScannerViewfinder = ({ isScanning, onScanComplete }: ScannerViewfinderProp
 
         {/* Animated Scan Line */}
         {isScanning && (
-          <div 
+          <div
             className="absolute left-8 right-8 h-1 bg-gradient-to-r from-transparent via-blue-400 to-transparent shadow-lg shadow-blue-400/50 transition-all duration-75 ease-linear"
             style={{
               top: `${8 + (scanLinePosition / 100) * (100 - 16)}%`,
@@ -78,15 +98,14 @@ const ScannerViewfinder = ({ isScanning, onScanComplete }: ScannerViewfinderProp
 
       {/* Status Indicator */}
       <div className="absolute top-4 left-4 right-4 flex justify-center">
-        <div className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-300 ${
-          isScanning 
-            ? 'bg-blue-500/20 text-blue-300 border border-blue-400/30' 
-            : 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
-        }`}>
+        <div className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-300 ${isScanning
+          ? 'bg-blue-500/20 text-blue-300 border border-blue-400/30'
+          : 'bg-gray-700/50 text-gray-400 border border-gray-600/30'
+          }`}>
           {isScanning ? (
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-              Scanning...
+              Scanning... {scanAttempts > 0 && `(Attempt ${scanAttempts})`}
             </div>
           ) : (
             'Ready to scan'
