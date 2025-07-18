@@ -15,6 +15,7 @@ interface QRScannerModalProps {
 
 const QRScannerModal = ({ isOpen, onClose }: QRScannerModalProps) => {
   const [isScanning, setIsScanning] = useState(false);
+  const [userQRCodeUrl, setUserQRCodeUrl] = useState<string>('');
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -113,9 +114,6 @@ const QRScannerModal = ({ isOpen, onClose }: QRScannerModalProps) => {
   const stopScanning = () => {
     setIsScanning(false);
   };
-
-  // Get user's QR code URL from their profile
-  const [userQRCodeUrl, setUserQRCodeUrl] = useState<string>('');
 
   // Fetch user's QR code URL from their profile
   React.useEffect(() => {
