@@ -19,6 +19,38 @@ const QRScannerModal = ({ isOpen, onClose }: QRScannerModalProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
 
+  // Fetch user's QR code URL from their profile
+  React.useEffect(() => {
+    const fetchUserQRCode = async () => {
+      if (user?.id) {
+        try {
+          const { data: profileData, error } = await supabase
+            .from('profiles')
+            .select('qr_code_url')
+            .eq('id', user.id)
+            .single();
+
+          if (!error && profileData?.qr_code_url) {
+            setUserQRCodeUrl(profileData.qr_code_url);
+          } else {
+            // Fallback: generate QR code if not stored
+            const userProfileUrl = `${window.location.origin}/profile/${user.id}`;
+            const fallbackQRCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(userProfileUrl)}`;
+            setUserQRCodeUrl(fallbackQRCodeUrl);
+          }
+        } catch (error) {
+          console.error('Error fetching user QR code:', error);
+          // Fallback: generate QR code if error
+          const userProfileUrl = `${window.location.origin}/profile/${user.id}`;
+          const fallbackQRCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(userProfileUrl)}`;
+          setUserQRCodeUrl(fallbackQRCodeUrl);
+        }
+      }
+    };
+
+    fetchUserQRCode();
+  }, [user?.id]);
+
   if (!isOpen) return null;
 
   const handleScanComplete = async (data: string) => {
@@ -115,37 +147,6 @@ const QRScannerModal = ({ isOpen, onClose }: QRScannerModalProps) => {
     setIsScanning(false);
   };
 
-  // Fetch user's QR code URL from their profile
-  React.useEffect(() => {
-    const fetchUserQRCode = async () => {
-      if (user?.id) {
-        try {
-          const { data: profileData, error } = await supabase
-            .from('profiles')
-            .select('qr_code_url')
-            .eq('id', user.id)
-            .single();
-
-          if (!error && profileData?.qr_code_url) {
-            setUserQRCodeUrl(profileData.qr_code_url);
-          } else {
-            // Fallback: generate QR code if not stored
-            const userProfileUrl = `${window.location.origin}/profile/${user.id}`;
-            const fallbackQRCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(userProfileUrl)}`;
-            setUserQRCodeUrl(fallbackQRCodeUrl);
-          }
-        } catch (error) {
-          console.error('Error fetching user QR code:', error);
-          // Fallback: generate QR code if error
-          const userProfileUrl = `${window.location.origin}/profile/${user.id}`;
-          const fallbackQRCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(userProfileUrl)}`;
-          setUserQRCodeUrl(fallbackQRCodeUrl);
-        }
-      }
-    };
-
-    fetchUserQRCode();
-  }, [user?.id]);
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
