@@ -97,8 +97,8 @@ const SignUpForm = () => {
           description: "Welcome to C7Link!",
         });
 
-        // Navigate to profile upload page to create initial profile
-        navigate('/profile-upload');
+        // Navigate to profile page
+        navigate('/profile');
       } else {
         toast({
           title: "Sign Up Failed",
