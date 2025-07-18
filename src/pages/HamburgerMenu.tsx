@@ -19,7 +19,9 @@ import {
   Menu,
   Flag,
   PenTool,
-  UserPlus
+  UserPlus,
+  Calendar,
+  Shield
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -68,6 +70,34 @@ const HamburgerMenu = () => {
       },
       className: 'text-white hover:text-gray-200'
     },
+    {
+      icon: Calendar,
+      label: 'Calendar',
+      action: () => {
+        navigate('/meetup-calendar');
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200'
+    },
+    {
+      icon: Shield,
+      label: 'Admin Messaging',
+      action: () => {
+        navigate('/direct-message', {
+          state: {
+            contact: {
+              id: 'admin',
+              name: 'Event Admin',
+              profession: 'Event Administrator',
+              image: '/placeholder.svg',
+              mission: 'Event administration and support'
+            }
+          }
+        });
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200 bg-purple-600/20 hover:bg-purple-600/40'
+    },
     // Conditionally add Event Post button for event creators only
     ...(isEventCreator() ? [{
       icon: PenTool,
@@ -85,7 +115,7 @@ const HamburgerMenu = () => {
         navigate('/create-crowd');
         setIsOpen(false);
       },
-      className: 'text-white hover:text-gray-200'
+      className: 'text-white hover:text-gray-200 opacity-60'
     },
     {
       icon: FileText,
@@ -190,12 +220,15 @@ const HamburgerMenu = () => {
                     variant="ghost"
                     onClick={item.action}
                     className={cn(
-                      "w-full justify-start gap-3 h-12 text-left bg-black/60 hover:bg-black/80 border border-white/20",
+                      "w-full justify-start gap-3 h-12 text-left bg-black/60 hover:bg-black/80 border border-white/20 relative",
                       item.className
                     )}
                   >
                     <item.icon size={20} />
                     <span className="text-sm font-medium">{item.label}</span>
+                    {item.label === 'Create Crowd' && (
+                      <span className="absolute right-2 text-xs text-purple-400 font-medium">Coming soon</span>
+                    )}
                   </Button>
                 ))}
               </div>
@@ -213,12 +246,15 @@ const HamburgerMenu = () => {
               variant="ghost"
               onClick={item.action}
               className={cn(
-                "h-24 flex flex-col gap-2 bg-black/60 border border-white/20 hover:bg-black/80 transition-colors",
+                "h-24 flex flex-col gap-2 bg-black/60 border border-white/20 hover:bg-black/80 transition-colors relative",
                 item.className
               )}
             >
               <item.icon size={24} />
               <span className="text-xs font-medium text-center text-white">{item.label}</span>
+              {item.label === 'Create Crowd' && (
+                <span className="absolute top-2 right-2 text-xs text-purple-400 font-medium">Coming soon</span>
+              )}
             </Button>
           ))}
         </div>

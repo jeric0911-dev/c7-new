@@ -111,6 +111,7 @@ const EventPage = () => {
           title={eventTitle}
           location={eventLocation}
           headerImage={eventHeaderImage}
+          profiles={allProfiles}
         />
         <EventAdminContact />
       </div>

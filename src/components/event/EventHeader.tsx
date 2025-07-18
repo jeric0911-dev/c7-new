@@ -1,8 +1,11 @@
 
-import { Newspaper, MessageSquare, MoreHorizontal, MapPin } from 'lucide-react';
+import { Newspaper, MessageSquare, MoreHorizontal, MapPin, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
@@ -10,15 +13,26 @@ interface EventHeaderProps {
   title: string;
   location: string;
   headerImage: string;
+  profiles: Array<{
+    id: string;
+    name: string;
+    profession: string;
+    mission: string;
+    image: string;
+  }>;
 }
 
 const EventHeader = ({
   title,
   location,
-  headerImage
+  headerImage,
+  profiles
 }: EventHeaderProps) => {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<any[]>([]);
 
   const handleNewsClick = () => {
     navigate('/news');
@@ -37,12 +51,32 @@ const EventHeader = ({
     window.open(mapsUrl, '_blank');
   };
 
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query.trim()) {
+      // Search through actual user profiles
+      const results = profiles.filter(profile =>
+        profile.name.toLowerCase().includes(query.toLowerCase()) ||
+        profile.profession.toLowerCase().includes(query.toLowerCase()) ||
+        profile.mission.toLowerCase().includes(query.toLowerCase())
+      );
+      setSearchResults(results);
+    } else {
+      setSearchResults([]);
+    }
+  };
+
+  const handleProfileClick = (profileId: string) => {
+    navigate(`/profile/${profileId}`);
+    setIsSearchOpen(false);
+  };
+
   return (
     <>
       {/* Header Image */}
       <div className="relative h-48 w-full overflow-hidden">
-        <img src="/lovable-uploads/48370437-8a03-4375-8ebe-320697997e4d.png" alt="Event Header" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-black/30"></div>
+        <img src="/lovable-uploads/Demolicious banner_.png" alt="DEMOLICIOUS Event Banner" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-black/20"></div>
       </div>
 
       {/* Content */}
@@ -50,26 +84,93 @@ const EventHeader = ({
         {/* Event Title */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-xl font-medium text-white">Demolicious July 2025</h1>
+            <h1 className="text-xl font-medium text-white">DEMOLICIOUS</h1>
           </div>
           <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
-            <p>2130 SW 5th Ave · Portland, OR</p>
-            <p>Starts: July 24, 2025</p>
+            <p>PORTLAND'S MONTHLY PITCH EVENT</p>
+            <p>July 2025 · est. 2008</p>
           </div>
         </div>
-        
-        {/* Maps Button and News Button with 3 dots menu - Centered */}
+
+        {/* Maps Button, Search Button, News Button with 3 dots menu - Centered */}
         <div className="flex justify-center items-center gap-2">
           <Button variant="outline" onClick={handleMapsClick} className="bg-transparent border-blue-400 text-white hover:bg-blue-950/20 rounded-full px-6 py-2 flex items-center gap-2">
             <MapPin size={16} />
             Maps
           </Button>
-          
+
+          <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="bg-transparent border-green-400 text-white hover:bg-green-950/20 rounded-full px-6 py-2 flex items-center gap-2">
+                <Search size={16} />
+                Search Crowd
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-zinc-900 border-gray-700 text-white max-w-md">
+              <DialogHeader>
+                <DialogTitle className="text-white">Search the Crowd</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="search" className="text-gray-300">Search by name, profession, or skills</Label>
+                  <Input
+                    id="search"
+                    placeholder="e.g., Sarah, Developer, React..."
+                    value={searchQuery}
+                    onChange={(e) => handleSearch(e.target.value)}
+                    className="bg-zinc-800 border-gray-600 text-white placeholder-gray-400"
+                  />
+                </div>
+
+                {searchQuery && (
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-medium text-gray-300">Results ({searchResults.length})</h3>
+                    {searchResults.length > 0 ? (
+                      <div className="space-y-2 max-h-60 overflow-y-auto">
+                        {searchResults.map((person) => (
+                          <div
+                            key={person.id}
+                            onClick={() => handleProfileClick(person.id)}
+                            className="flex items-center gap-3 p-3 bg-zinc-800 rounded-lg cursor-pointer hover:bg-zinc-700 transition-colors"
+                          >
+                            <Avatar className="w-10 h-10">
+                              <AvatarImage src={person.image} />
+                              <AvatarFallback className="bg-purple-600 text-white">
+                                {person.name.split(' ').map(n => n[0]).join('')}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                              <div className="text-white font-medium">{person.name}</div>
+                              <div className="text-gray-400 text-sm">{person.profession}</div>
+                              <div className="text-gray-500 text-xs">
+                                {person.mission.length > 60 ? `${person.mission.substring(0, 60)}...` : person.mission}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-gray-400 text-sm text-center py-4">
+                        No results found for "{searchQuery}"
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!searchQuery && (
+                  <div className="text-gray-400 text-sm text-center py-4">
+                    Start typing to search for people by name, profession, or skills
+                  </div>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
+
           <Button variant="outline" onClick={handleNewsClick} className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-6 py-2 flex items-center gap-2">
             <Newspaper size={16} />
             News and Event Information
           </Button>
-          
+
           <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <PopoverTrigger asChild>
               <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2">

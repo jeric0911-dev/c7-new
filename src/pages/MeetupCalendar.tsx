@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -8,9 +8,13 @@ import { useNavigate } from 'react-router-dom';
 import { format, addDays, startOfWeek, addWeeks, subWeeks, isSameDay } from 'date-fns';
 import FooterNavigation from '@/components/FooterNavigation';
 import ProfilePictureModal from '@/components/ProfilePictureModal';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 interface MeetupEvent {
   id: string;
+  sender_id: string; // Add sender_id to store the actual user ID
   name: string;
   image: string;
   date: string;
@@ -22,12 +26,16 @@ interface MeetupEvent {
 
 const MeetupCalendar = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState<Date>(new Date());
   const [selectedMeetup, setSelectedMeetup] = useState<MeetupEvent | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showCancelBox, setShowCancelBox] = useState(false);
   const [cancelMessage, setCancelMessage] = useState('');
+  const [acceptedMeetups, setAcceptedMeetups] = useState<MeetupEvent[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Helper function to format time to am/pm
   const formatTimeAmPm = (time: string) => {
@@ -45,29 +53,75 @@ const MeetupCalendar = () => {
     window.open(mapsUrl, '_blank');
   };
 
-  // Mock accepted meetup data - in a real app this would come from a backend
-  const acceptedMeetups: MeetupEvent[] = [
-    {
-      id: '1',
-      name: 'Sarah Chen',
-      image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face',
-      date: format(new Date(), 'yyyy-MM-dd'),
-      time: '14:00',
-      profession: 'Software Developer',
-      location: 'Coffee Shop Downtown',
-      notes: 'Excited to discuss React development!'
-    },
-    {
-      id: '2',
-      name: 'David Kim',
-      image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-      date: format(addDays(new Date(), 2), 'yyyy-MM-dd'),
-      time: '10:30',
-      profession: 'Marketing Manager',
-      location: 'Central Park',
-      notes: 'Looking forward to our networking chat!'
-    }
-  ];
+  // Fetch accepted meetups from database
+  useEffect(() => {
+    const fetchAcceptedMeetups = async () => {
+      if (!user) return;
+
+      try {
+        setIsLoading(true);
+
+        // Fetch notifications that are meetup requests and have been accepted
+        const { data: notifications, error } = await supabase
+          .from('notifications')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('type', 'new_meetup_request')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        // Transform notifications to MeetupEvent format
+        const meetups: MeetupEvent[] = [];
+
+        for (const notification of notifications || []) {
+          const data = notification.data as any;
+          if (data && data.date && data.time) {
+            // Try to get sender's profile image
+            let senderImage = data.sender_image || '/placeholder.svg';
+            try {
+              const { data: profileData } = await supabase
+                .from('profiles')
+                .select('photo')
+                .eq('id', data.sender_id)
+                .single();
+
+              if (profileData?.photo) {
+                senderImage = profileData.photo;
+              }
+            } catch (error) {
+              console.log('Could not fetch sender profile image:', error);
+            }
+
+            meetups.push({
+              id: notification.id,
+              sender_id: data.sender_id, // Add the sender's user ID
+              name: data.sender_name || 'Unknown User',
+              image: senderImage,
+              date: data.date,
+              time: data.time,
+              profession: data.sender_profession || 'Professional',
+              location: data.location || undefined,
+              notes: data.full_message || undefined
+            });
+          }
+        }
+
+        setAcceptedMeetups(meetups);
+      } catch (error) {
+        console.error('Error fetching meetups:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load meetups. Please try again.",
+          variant: "destructive"
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchAcceptedMeetups();
+  }, [user, toast]);
 
   // Generate time slots (30-minute intervals from 8:00 AM to 8:00 PM)
   const generateTimeSlots = () => {
@@ -125,17 +179,64 @@ const MeetupCalendar = () => {
   };
 
   const handleMessageClick = (meetupId: string) => {
-    navigate('/direct-message', { state: { contactId: meetupId } });
+    // Find the meetup by ID to get the sender's information
+    const meetup = acceptedMeetups.find(m => m.id === meetupId);
+    if (meetup) {
+      navigate('/direct-message', {
+        state: {
+          contact: {
+            id: meetup.sender_id, // Use the actual sender's user ID
+            name: meetup.name,
+            profession: meetup.profession,
+            image: meetup.image,
+            mission: meetup.notes || 'No additional information available.'
+          }
+        }
+      });
+    } else {
+      toast({
+        title: "Error",
+        description: "Could not find meetup information.",
+        variant: "destructive"
+      });
+    }
   };
 
-  const handleCancelMeetup = () => {
-    if (selectedMeetup) {
-      console.log('Cancelling meetup with:', selectedMeetup.name);
-      if (cancelMessage.trim()) {
-        console.log('Cancel message:', cancelMessage);
+  const handleCancelMeetup = async () => {
+    if (selectedMeetup && user) {
+      try {
+        // Update the notification to mark it as cancelled
+        const { error } = await supabase
+          .from('notifications')
+          .update({
+            data: {
+              ...selectedMeetup,
+              status: 'cancelled',
+              cancel_message: cancelMessage.trim() || undefined
+            }
+          })
+          .eq('id', selectedMeetup.id)
+          .eq('user_id', user.id);
+
+        if (error) throw error;
+
+        // Remove from local state
+        setAcceptedMeetups(prev => prev.filter(meetup => meetup.id !== selectedMeetup.id));
+
+        toast({
+          title: "Meetup Cancelled",
+          description: `Your meetup with ${selectedMeetup.name} has been cancelled.`,
+        });
+
+        handleCloseModal();
+      } catch (error) {
+        console.error('Error cancelling meetup:', error);
+        toast({
+          title: "Error",
+          description: "Failed to cancel meetup. Please try again.",
+          variant: "destructive"
+        });
       }
-      // TODO: Implement actual cancel functionality
-      handleCloseModal();
     }
   };
 
@@ -159,34 +260,43 @@ const MeetupCalendar = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {acceptedMeetups.map((meetup) => (
-                <div key={meetup.id} className="flex items-center gap-3">
-                  <Avatar className="w-8 h-8">
-                    <AvatarImage src={meetup.image} alt={meetup.name} />
-                    <AvatarFallback className="bg-gray-700 text-gray-300">
-                      <User size={12} />
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <div className="text-sm text-white">{meetup.name}</div>
-                    <div className="text-xs text-gray-400">{meetup.profession}</div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="text-xs text-purple-400">
-                      {format(new Date(meetup.date), 'MMM d')} at {formatTimeAmPm(meetup.time)}
-                    </div>
-                    <Button
-                      onClick={() => handleMessageClick(meetup.id)}
-                      className="bg-black hover:bg-gray-800 text-white px-2 py-1 h-6"
-                      size="sm"
-                    >
-                      <MessageSquare size={12} />
-                    </Button>
-                  </div>
+              {isLoading ? (
+                <div className="flex items-center justify-center py-4">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-400 mr-3"></div>
+                  <p className="text-gray-400 text-sm">Loading meetups...</p>
                 </div>
-              ))}
-              {acceptedMeetups.length === 0 && (
-                <p className="text-gray-400 text-sm">No meetups scheduled yet.</p>
+              ) : (
+                <>
+                  {acceptedMeetups.map((meetup) => (
+                    <div key={meetup.id} className="flex items-center gap-3">
+                      <Avatar className="w-8 h-8">
+                        <AvatarImage src={meetup.image} alt={meetup.name} />
+                        <AvatarFallback className="bg-gray-700 text-gray-300">
+                          <User size={12} />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <div className="text-sm text-white">{meetup.name}</div>
+                        <div className="text-xs text-gray-400">{meetup.profession}</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="text-xs text-purple-400">
+                          {format(new Date(meetup.date), 'MMM d')} at {formatTimeAmPm(meetup.time)}
+                        </div>
+                        <Button
+                          onClick={() => handleMessageClick(meetup.id)}
+                          className="bg-black hover:bg-gray-800 text-white px-2 py-1 h-6"
+                          size="sm"
+                        >
+                          <MessageSquare size={12} />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  {acceptedMeetups.length === 0 && (
+                    <p className="text-gray-400 text-sm">No meetups scheduled yet.</p>
+                  )}
+                </>
               )}
             </div>
           </CardContent>
@@ -206,7 +316,7 @@ const MeetupCalendar = () => {
                 <ChevronRight size={20} />
               </Button>
             </div>
-            
+
             {/* Circular Day Buttons */}
             <div className="flex justify-center gap-6">
               {threeDays.map((day, index) => (
@@ -214,11 +324,10 @@ const MeetupCalendar = () => {
                   <Button
                     onClick={() => handleDaySelect(day)}
                     variant="ghost"
-                    className={`w-16 h-16 rounded-full flex flex-col items-center justify-center p-2 ${
-                      isSameDay(day, selectedDay) 
-                        ? 'bg-purple-600 hover:bg-purple-700 text-white' 
-                        : 'bg-gray-800 hover:bg-gray-700 text-gray-300'
-                    }`}
+                    className={`w-16 h-16 rounded-full flex flex-col items-center justify-center p-2 ${isSameDay(day, selectedDay)
+                      ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                      : 'bg-gray-800 hover:bg-gray-700 text-gray-300'
+                      }`}
                   >
                     <div className="flex flex-col items-center">
                       <span className="text-xs font-medium">
@@ -267,7 +376,7 @@ const MeetupCalendar = () => {
                       </div>
                       <div className="p-2 h-16 flex items-center justify-center">
                         {meetup && (
-                          <div 
+                          <div
                             className="flex flex-col items-center cursor-pointer hover:opacity-80 transition-opacity"
                             onClick={() => handleProfileClick(meetup)}
                           >
@@ -294,7 +403,7 @@ const MeetupCalendar = () => {
 
       {/* Meetup Details Modal */}
       {selectedMeetup && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
           onClick={handleCloseModal}
         >
@@ -343,7 +452,7 @@ const MeetupCalendar = () => {
                   <p className="text-gray-300 text-sm">{selectedMeetup.notes}</p>
                 </div>
               )}
-              
+
               {showCancelBox && (
                 <div className="space-y-2">
                   <Textarea
@@ -357,7 +466,7 @@ const MeetupCalendar = () => {
               )}
 
               <div className="space-y-2">
-                <Button 
+                <Button
                   onClick={() => handleMessageClick(selectedMeetup.id)}
                   className="w-full bg-black hover:bg-gray-800 text-white"
                 >
@@ -365,7 +474,7 @@ const MeetupCalendar = () => {
                   Message
                 </Button>
                 {!showCancelBox ? (
-                  <Button 
+                  <Button
                     onClick={() => setShowCancelBox(true)}
                     className="w-full bg-red-600 hover:bg-red-700 text-white"
                   >
@@ -374,14 +483,14 @@ const MeetupCalendar = () => {
                   </Button>
                 ) : (
                   <div className="space-y-2">
-                    <Button 
+                    <Button
                       onClick={handleCancelMeetup}
                       className="w-full bg-red-900 hover:bg-red-800 text-white"
                     >
                       <XCircle size={16} className="mr-2" />
                       Confirm Cancel
                     </Button>
-                    <Button 
+                    <Button
                       onClick={() => {
                         setShowCancelBox(false);
                         setCancelMessage('');
@@ -393,7 +502,7 @@ const MeetupCalendar = () => {
                     </Button>
                   </div>
                 )}
-                <Button 
+                <Button
                   onClick={handleCloseModal}
                   className="w-full bg-purple-600 hover:bg-purple-700"
                 >

@@ -1,5 +1,5 @@
 
-import { ArrowLeft, ArrowRight, Bell, User, Menu } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, Home, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -20,8 +20,8 @@ const FooterNavigation = () => {
     if (window.history.length > 1) {
       window.history.back();
     } else {
-      // If no history, navigate to a default page
-      navigate('/profile');
+      // If no history, navigate to the event page as default
+      navigate('/event');
     }
   };
 
@@ -35,8 +35,8 @@ const FooterNavigation = () => {
     navigate('/notifications');
   };
 
-  const handleProfile = () => {
-    navigate('/profile');
+  const handleEventHome = () => {
+    navigate('/event');
   };
 
   const handleMenu = () => {
@@ -88,14 +88,14 @@ const FooterNavigation = () => {
         <Button
           variant="ghost"
           size="icon"
-          onClick={handleProfile}
+          onClick={handleEventHome}
           className={cn(
             "text-gray-400 hover:text-white transition-colors",
-            location.pathname === '/profile' && "text-purple-400"
+            location.pathname === '/event' && "text-purple-400"
           )}
-          title="My Profile"
+          title="Event Home"
         >
-          <User size={25} />
+          <Home size={25} />
         </Button>
 
         <Button
