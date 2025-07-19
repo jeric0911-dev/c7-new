@@ -100,7 +100,7 @@ const EventPage = () => {
   // Use event data if available, otherwise fall back to defaults
   const eventTitle = eventData?.name || "DEMOLICIOUS";
   const eventLocation = eventData?.location || "Portland, OR";
-  const eventHeaderImage = eventData?.headerImage || "/lovable-uploads/85a194e8-78e1-4225-a7c4-53a08ba977c7.png";
+  const eventHeaderImage = eventData?.headerImage || "/lovable-uploads/c9271348-91f7-43ff-ad10-239c401ac129.png";
 
   const isLoading = isLoadingCurrentProfile || isLoadingOtherProfiles;
 
