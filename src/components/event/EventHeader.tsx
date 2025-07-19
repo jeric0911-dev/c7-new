@@ -92,18 +92,18 @@ const EventHeader = ({
           </div>
         </div>
 
-        {/* Maps Button, Search Button, News Button with 3 dots menu - Centered */}
-        <div className="flex justify-center items-center gap-2">
-          <Button variant="outline" onClick={handleMapsClick} className="bg-transparent border-blue-400 text-white hover:bg-blue-950/20 rounded-full px-6 py-2 flex items-center gap-2">
-            <MapPin size={16} />
-            Maps
+        {/* Maps Button, Search Button, News Button with 3 dots menu - Responsive Layout */}
+        <div className="flex flex-wrap justify-center items-center gap-2">
+          <Button variant="outline" onClick={handleMapsClick} className="bg-transparent border-blue-400 text-white hover:bg-blue-950/20 rounded-full px-3 sm:px-6 py-2 flex items-center gap-2 text-sm sm:text-base">
+            <MapPin size={16} className="flex-shrink-0" />
+            <span className="hidden sm:inline">Maps</span>
           </Button>
 
           <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="bg-transparent border-green-400 text-white hover:bg-green-950/20 rounded-full px-6 py-2 flex items-center gap-2">
-                <Search size={16} />
-                Search Crowd
+              <Button variant="outline" className="bg-transparent border-green-400 text-white hover:bg-green-950/20 rounded-full px-3 sm:px-6 py-2 flex items-center gap-2 text-sm sm:text-base">
+                <Search size={16} className="flex-shrink-0" />
+                <span className="hidden sm:inline">Search Crowd</span>
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-zinc-900 border-gray-700 text-white max-w-md">
@@ -166,9 +166,10 @@ const EventHeader = ({
             </DialogContent>
           </Dialog>
 
-          <Button variant="outline" onClick={handleNewsClick} className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-6 py-2 flex items-center gap-2">
-            <Newspaper size={16} />
-            News and Event Information
+          <Button variant="outline" onClick={handleNewsClick} className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-3 sm:px-6 py-2 flex items-center gap-2 text-sm sm:text-base">
+            <Newspaper size={16} className="flex-shrink-0" />
+            <span className="hidden sm:inline">News and Event Information</span>
+            <span className="sm:hidden">News</span>
           </Button>
 
           <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
