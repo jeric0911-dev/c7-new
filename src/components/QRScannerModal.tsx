@@ -181,15 +181,7 @@ const QRScannerModal = ({ isOpen, onClose }: QRScannerModalProps) => {
                 : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white'
                 }`}
             >
-              {isScanning ? 'Stop Scanning' : 'Start Scanning'}
-            </Button>
-
-            {/* Development: Test QR code scanning */}
-            <Button
-              onClick={() => handleScanComplete(`${window.location.origin}/profile/test-user-456`)}
-              className="px-4 py-2 rounded-lg font-medium bg-green-600 hover:bg-green-700 text-white text-sm"
-            >
-              Test Scan
+              {isScanning ? 'Stop Scanning' : 'Add to Contacts'}
             </Button>
           </div>
         </div>
