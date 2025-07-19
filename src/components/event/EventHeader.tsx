@@ -74,9 +74,9 @@ const EventHeader = ({
   return (
     <>
       {/* Header Image */}
-      <div className="relative h-64 sm:h-72 md:h-80 w-full overflow-hidden">
-        <img src="/lovable-uploads/Demolicious banner_.png" alt="DEMOLICIOUS Event Banner" className="w-full h-full object-cover object-center" />
-        <div className="absolute inset-0 bg-black/20"></div>
+      <div className="relative h-64 sm:h-72 md:h-80 w-full">
+        <img src="/lovable-uploads/Demolicious banner_.png" alt="DEMOLICIOUS Event Banner" className="w-full h-full object-contain object-center" />
+        <div className="absolute inset-0 bg-black/10"></div>
       </div>
 
       {/* Content */}
@@ -85,10 +85,6 @@ const EventHeader = ({
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
             <h1 className="text-xl font-medium text-white">DEMOLICIOUS</h1>
-          </div>
-          <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
-            <p>PORTLAND'S MONTHLY PITCH EVENT</p>
-            <p>July 2025 · est. 2008</p>
           </div>
         </div>
 
