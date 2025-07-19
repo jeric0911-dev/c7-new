@@ -74,8 +74,8 @@ const EventHeader = ({
   return (
     <>
       {/* Header Image */}
-      <div className="relative h-64 sm:h-72 md:h-80 w-full">
-        <img src="/lovable-uploads/Demolicious banner_.png" alt="DEMOLICIOUS Event Banner" className="w-full h-full object-contain object-center" />
+      <div className="relative h-40 sm:h-48 md:h-56 w-full">
+        <img src="/lovable-uploads/4b6564d6-1a98-4ff9-8105-0e630f5cc7ed.png" alt="DEMOLICIOUS Event Banner" className="w-full h-full object-cover object-center" />
         <div className="absolute inset-0 bg-black/10"></div>
       </div>
 
