@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -30,6 +31,7 @@ export const useCurrentUserProfile = () => {
   useEffect(() => {
     const loadProfile = async () => {
       if (!user) {
+        console.log('No user found for current user profile');
         setIsLoading(false);
         return;
       }
@@ -42,7 +44,7 @@ export const useCurrentUserProfile = () => {
           .from('profiles')
           .select('*')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
 
         if (error && error.code !== 'PGRST116') {
           console.error('Error loading current user profile:', error);
@@ -57,6 +59,8 @@ export const useCurrentUserProfile = () => {
         if (data) {
           console.log('Current user profile loaded:', data);
           setProfile(data as UserProfile);
+        } else {
+          console.log('No profile found for current user');
         }
       } catch (error) {
         console.error('Unexpected error loading current user profile:', error);
@@ -72,4 +76,4 @@ export const useCurrentUserProfile = () => {
     profile,
     isLoading
   };
-}; 
+};
