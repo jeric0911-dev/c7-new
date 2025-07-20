@@ -79,7 +79,7 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
   };
 
   return (
-    <Card className="bg-card border-border backdrop-blur-sm max-w-md mx-auto">
+    <Card className="bg-zinc-800/90 border-zinc-700/50 backdrop-blur-sm max-w-md mx-auto">
       <CardContent className="p-4">
         <div className="mb-4">
           <div className="flex items-start gap-4 mb-3">

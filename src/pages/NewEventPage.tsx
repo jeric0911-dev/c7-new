@@ -172,16 +172,16 @@ const NewEventPage = () => {
             <h1 className="text-xl sm:text-2xl font-medium text-white text-center">DEMOLICIOUS</h1>
           </div>
 
-          {/* Action Buttons - Mobile Optimized */}
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-3">
+          {/* Action Buttons - All on same line - Mobile Optimized */}
+          <div className="flex justify-center items-center gap-2 sm:gap-3 mb-4">
             {/* Maps Button */}
             <Button 
               variant="outline" 
               onClick={handleMapsClick} 
-              className="w-full sm:w-auto bg-transparent border-blue-400 text-white hover:bg-blue-950/20 rounded-full px-4 sm:px-6 py-2 flex items-center justify-center gap-2 text-sm"
+              className="bg-transparent border-blue-400 text-white hover:bg-blue-950/20 rounded-full px-3 sm:px-4 py-2 flex items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm"
             >
-              <MapPin size={14} />
-              Maps
+              <MapPin size={12} className="sm:size-4" />
+              <span className="hidden sm:inline">Maps</span>
             </Button>
 
             {/* Search Button */}
@@ -189,10 +189,10 @@ const NewEventPage = () => {
               <DialogTrigger asChild>
                 <Button 
                   variant="outline" 
-                  className="w-full sm:w-auto bg-transparent border-green-400 text-white hover:bg-green-950/20 rounded-full px-4 sm:px-6 py-2 flex items-center justify-center gap-2 text-sm"
+                  className="bg-transparent border-green-400 text-white hover:bg-green-950/20 rounded-full px-3 sm:px-4 py-2 flex items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm"
                 >
-                  <Search size={14} />
-                  Search Crowd
+                  <Search size={12} className="sm:size-4" />
+                  <span className="hidden sm:inline">Search</span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="bg-zinc-900 border-gray-700 text-white max-w-sm sm:max-w-md mx-4">
@@ -259,11 +259,10 @@ const NewEventPage = () => {
             <Button 
               variant="outline" 
               onClick={handleNewsClick} 
-              className="w-full sm:w-auto bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-4 sm:px-6 py-2 flex items-center justify-center gap-2 text-sm"
+              className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-3 sm:px-4 py-2 flex items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm"
             >
-              <Newspaper size={14} />
-              <span className="hidden sm:inline">News and Event Information</span>
-              <span className="sm:hidden">News</span>
+              <Newspaper size={12} className="sm:size-4" />
+              <span className="hidden sm:inline">News</span>
             </Button>
 
             {/* Admin Menu */}
