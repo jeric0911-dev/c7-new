@@ -24,7 +24,6 @@ interface Post {
 const News = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState<Post[]>([]);
-  const [showPostComposer, setShowPostComposer] = useState(false);
 
   // Load posts - replace with new Demolicious event post
   useEffect(() => {
@@ -68,25 +67,24 @@ Will you be the next founder to pitch!?!`,
       timestamp: new Date()
     };
     setPosts(prev => [newPost, ...prev]);
-    setShowPostComposer(false);
   };
 
   return (
-    <div className="min-h-screen bg-black text-white pb-24">
+    <div className="min-h-screen bg-black text-white pb-20">
       {/* Header */}
-      <div className="bg-gray-900/50 backdrop-blur-sm border-b border-gray-600">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-4">
+      <div className="bg-gray-900/50 backdrop-blur-sm border-b border-gray-600 sticky top-0 z-10">
+        <div className="max-w-4xl mx-auto px-3 py-3">
+          <div className="flex items-center gap-3">
             <Button variant="ghost" onClick={() => navigate(-1)} className="p-2 text-white hover:bg-purple-800/30">
-              <ArrowLeft size={24} />
+              <ArrowLeft size={20} />
             </Button>
-            <div className="flex items-center gap-3">
-              <Newspaper size={28} className="text-purple-400" />
+            <div className="flex items-center gap-2">
+              <Newspaper size={24} className="text-purple-400" />
               <div>
-                <h1 className="text-2xl font-bold text-white">
+                <h1 className="text-lg sm:text-2xl font-bold text-white">
                   News & Updates
                 </h1>
-                <p className="text-purple-200 text-sm">
+                <p className="text-purple-200 text-xs sm:text-sm">
                   Official event announcements and updates
                 </p>
               </div>
@@ -96,58 +94,34 @@ Will you be the next founder to pitch!?!`,
       </div>
 
       {/* Main Content */}
-      <div className="max-w-2xl mx-auto px-4 py-6">
-        {/* Action Buttons */}
-        <div className="flex gap-3 mb-6">
-          <Button 
-            variant="outline" 
-            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white"
-          >
-            Add Survey
-          </Button>
-          <Button 
-            variant="outline" 
-            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white"
-          >
-            Upload Slides
-          </Button>
-          <Button 
-            variant="outline" 
-            onClick={() => setShowPostComposer(true)}
-            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white"
-          >
-            Create Post
-          </Button>
-        </div>
-
-        {/* Post Composer */}
-        {showPostComposer && (
-          <PostComposer 
-            onCreatePost={handleCreatePost}
-            onCancel={() => setShowPostComposer(false)}
-          />
-        )}
+      <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4">
+        {/* Facebook-style Post Composer - Always Visible */}
+        <PostComposer 
+          onCreatePost={handleCreatePost}
+          onCancel={() => {}} // No cancel needed since it's always visible
+          isAlwaysVisible={true}
+        />
 
         {/* Posts Feed */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {posts.length > 0 ? (
             posts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))
           ) : (
-            <div className="text-center py-12">
-              <Newspaper size={64} className="text-gray-500 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-300 mb-2">No posts yet</h3>
-              <p className="text-gray-500">Check back later for event updates and announcements.</p>
+            <div className="text-center py-8 sm:py-12">
+              <Newspaper size={48} className="text-gray-500 mx-auto mb-3" />
+              <h3 className="text-lg sm:text-xl font-semibold text-gray-300 mb-2">No posts yet</h3>
+              <p className="text-gray-500 text-sm sm:text-base">Check back later for event updates and announcements.</p>
             </div>
           )}
         </div>
 
         {/* Link to Live News Stream */}
-        <div className="mt-8 text-center">
+        <div className="mt-6 sm:mt-8 text-center">
           <Button
             onClick={() => navigate('/livenewsstream')}
-            className="bg-purple-600 hover:bg-purple-700 text-white"
+            className="bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base px-4 sm:px-6"
           >
             View Live News Stream
           </Button>
