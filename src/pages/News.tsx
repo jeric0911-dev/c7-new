@@ -120,7 +120,7 @@ AUGUST Demolicious will be at the westside UpStart Collective location!
 
 ::::::: Please use the form below to apply to pitch for 2025!:::::::::
 
-Demolicious is back! This monthly pitch event brings together founders and the community to learn about what is being built here and around Portland.
+Demolicious is back!
 
 How this all works: If you are a founder, you will apply to pitch here. Don't worry. "Apply" simply means you want to pitch, but there's no real competitive process to be accepted. We just want to see what you're working on before we put you in front of a room full of people.
 
