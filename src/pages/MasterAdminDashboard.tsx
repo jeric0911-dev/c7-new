@@ -17,7 +17,9 @@ import {
   Eye,
   Reply,
   Trash2,
-  Filter
+  Filter,
+  Upload,
+  Settings
 } from 'lucide-react';
 import C7LinkLogo from '@/components/C7LinkLogo';
 import { useToast } from '@/hooks/use-toast';
@@ -49,6 +51,9 @@ const MasterAdminDashboard = () => {
   const [selectedMessage, setSelectedMessage] = useState<AdminMessage | null>(null);
   const [replyContent, setReplyContent] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isUploading, setIsUploading] = useState(false);
+  const [showProfileSettings, setShowProfileSettings] = useState(false);
+  const [adminProfile, setAdminProfile] = useState<any>(null);
   const [stats, setStats] = useState({
     total: 0,
     unread: 0,
@@ -66,6 +71,11 @@ const MasterAdminDashboard = () => {
 
   useEffect(() => {
     loadAdminMessages();
+    loadAdminProfile();
+  }, []);
+
+  useEffect(() => {
+    loadAdminProfile();
   }, []);
 
   useEffect(() => {
@@ -294,6 +304,101 @@ const MasterAdminDashboard = () => {
     return date.toLocaleDateString();
   };
 
+  const loadAdminProfile = async () => {
+    try {
+      const adminUsername = localStorage.getItem('adminUser') || 'Admin';
+      const { data, error } = await supabase
+        .from('admin_profiles')
+        .select('*')
+        .eq('admin_username', adminUsername)
+        .maybeSingle();
+
+      if (error) {
+        console.log('Error loading admin profile:', error);
+        return;
+      }
+
+      setAdminProfile(data);
+    } catch (error) {
+      console.error('Error loading admin profile:', error);
+    }
+  };
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload a JPEG, PNG, GIF, or WebP image",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate file size (5MB limit)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please upload an image smaller than 5MB",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const adminUsername = localStorage.getItem('adminUser') || 'Admin';
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${adminUsername}-${Date.now()}.${fileExt}`;
+      const filePath = `${adminUsername}/${fileName}`;
+
+      // Upload to Supabase Storage
+      const { error: uploadError } = await supabase.storage
+        .from('admin-profiles')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('admin-profiles')
+        .getPublicUrl(filePath);
+
+      // Update admin profile in database
+      const { error: updateError } = await supabase
+        .from('admin_profiles')
+        .upsert({
+          admin_username: adminUsername,
+          profile_image_url: publicUrl,
+          display_name: adminProfile?.display_name || 'Event Creator'
+        });
+
+      if (updateError) throw updateError;
+
+      // Update local state
+      setAdminProfile(prev => prev ? { ...prev, profile_image_url: publicUrl } : null);
+
+      toast({
+        title: "Profile image updated",
+        description: "Your admin profile image has been successfully updated"
+      });
+
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload profile image. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white flex items-center justify-center">
@@ -316,6 +421,14 @@ const MasterAdminDashboard = () => {
               </div>
             </div>
             <div className="flex items-center gap-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowProfileSettings(true)}
+                className="border-purple-400 text-purple-400"
+              >
+                <Settings size={16} className="mr-2" />
+                Profile Settings
+              </Button>
               <Button variant="destructive" onClick={handleLogout}>
                 Logout
               </Button>
@@ -553,6 +666,68 @@ const MasterAdminDashboard = () => {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Profile Settings Dialog */}
+      <Dialog open={showProfileSettings} onOpenChange={setShowProfileSettings}>
+        <DialogContent className="bg-gray-900 border-purple-400/30 max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-purple-400">Admin Profile Settings</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Current Profile Image */}
+            <div className="text-center">
+              <Avatar className="w-24 h-24 mx-auto mb-4">
+                <AvatarImage src={adminProfile?.profile_image_url || '/lovable-uploads/445e6252-09a6-4803-a7a7-ebebd3290704.png'} />
+                <AvatarFallback className="bg-purple-600 text-white text-2xl">
+                  A
+                </AvatarFallback>
+              </Avatar>
+              <h3 className="text-white font-medium">{adminProfile?.display_name || 'Event Creator'}</h3>
+              <p className="text-gray-400 text-sm">@{adminProfile?.admin_username || 'Admin'}</p>
+            </div>
+
+            {/* Image Upload */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Update Profile Image
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                  id="profile-image-upload"
+                  disabled={isUploading}
+                />
+                <label
+                  htmlFor="profile-image-upload"
+                  className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md cursor-pointer transition-colors ${
+                    isUploading ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  <Upload size={16} />
+                  {isUploading ? 'Uploading...' : 'Choose Image'}
+                </label>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">
+                Supported formats: JPEG, PNG, GIF, WebP (max 5MB)
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setShowProfileSettings(false)}
+                className="border-purple-400 text-purple-400"
+              >
+                Close
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
