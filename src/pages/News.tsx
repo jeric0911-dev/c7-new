@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Newspaper } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PostCard from '@/components/live-news/PostCard';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 interface PostFile {
   url: string;
@@ -53,7 +54,7 @@ Will you be the next founder to pitch!?!`,
       }],
       timestamp: new Date()
     };
-    
+
     setPosts([demoliciousPost]);
   }, []);
 
@@ -100,7 +101,7 @@ Will you be the next founder to pitch!?!`,
 
         {/* Link to Live News Stream */}
         <div className="mt-8 text-center">
-          <Button 
+          <Button
             onClick={() => navigate('/livenewsstream')}
             className="bg-purple-600 hover:bg-purple-700 text-white"
           >
@@ -108,6 +109,9 @@ Will you be the next founder to pitch!?!`,
           </Button>
         </div>
       </div>
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">

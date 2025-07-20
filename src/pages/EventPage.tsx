@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -98,9 +97,9 @@ const EventPage = () => {
   ];
 
   // Use event data if available, otherwise fall back to defaults
-  const eventTitle = eventData?.name || "DEMOLICIOUS";
+  const eventTitle = eventData?.name || "Startup Founders: Where are they... now?";
   const eventLocation = eventData?.location || "Portland, OR";
-  const eventHeaderImage = eventData?.headerImage || "/lovable-uploads/4b6564d6-1a98-4ff9-8105-0e630f5cc7ed.png";
+  const eventHeaderImage = eventData?.headerImage || "/lovable-uploads/85a194e8-78e1-4225-a7c4-53a08ba977c7.png";
 
   const isLoading = isLoadingCurrentProfile || isLoadingOtherProfiles;
 
@@ -125,6 +124,56 @@ const EventPage = () => {
           onAiMatchClick={handleAiMatchClick}
         />
       </div>
+
+      {/* Event Info Banner */}
+      {eventId && (
+        <div className="px-6 mb-4">
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-purple-300">Event ID: {eventId}</p>
+                {eventData?.eventUrl && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    Event Link: {eventData.eventUrl}
+                  </p>
+                )}
+              </div>
+              {eventData?.qrCodeUrl && (
+                <button
+                  onClick={() => navigate(`/event/qr-code?eventId=${eventId}`)}
+                  className="text-purple-300 hover:text-purple-200 text-sm underline"
+                >
+                  View QR Code
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className="px-6 mb-4">
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg p-4">
+            <div className="flex items-center justify-center">
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-400 mr-3"></div>
+              <p className="text-purple-300">Loading profiles...</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Empty state when no profiles */}
+      {!isLoading && allProfiles.length === 0 && (
+        <div className="px-6 mb-4">
+          <div className="bg-purple-900/30 border border-purple-500/30 rounded-lg p-4">
+            <div className="text-center">
+              <p className="text-purple-300">No profiles found</p>
+              <p className="text-gray-400 text-sm mt-1">Be the first to create a profile!</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Profile Cards */}
       <div className="space-y-4 px-6">

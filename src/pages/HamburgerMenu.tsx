@@ -21,13 +21,16 @@ import {
   PenTool,
   UserPlus,
   Calendar,
-  Shield
+  Shield,
+  QrCode,
+  Video
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import FooterNavigation from '@/components/FooterNavigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 const HamburgerMenu = () => {
   const navigate = useNavigate();
@@ -35,11 +38,20 @@ const HamburgerMenu = () => {
   const { signOut } = useAuth();
   const { toast } = useToast();
 
-  // Mock function to check if user is event creator/admin
-  // In a real app, this would check user permissions from your auth system
+  // Check if user is event creator/admin
   const isEventCreator = () => {
-    // For demo purposes, return true. In production, implement proper role checking
-    return true;
+    // Check if user is authenticated and has admin privileges
+    const adminAuthenticated = localStorage.getItem('adminAuthenticated');
+    const adminType = localStorage.getItem('adminType');
+
+    // Return true only if user is a master admin or regular admin
+    return adminAuthenticated === 'true' && (adminType === 'master' || adminType === 'regular');
+  };
+
+  // Check if user is a regular user (not admin)
+  const isRegularUser = () => {
+    const adminAuthenticated = localStorage.getItem('adminAuthenticated');
+    return !adminAuthenticated || adminAuthenticated !== 'true';
   };
 
   const menuItems = [
@@ -79,44 +91,68 @@ const HamburgerMenu = () => {
       },
       className: 'text-white hover:text-gray-200'
     },
-    {
-      icon: Shield,
-      label: 'Admin Messaging',
-      action: () => {
-        navigate('/direct-message', {
-          state: {
-            contact: {
-              id: 'admin',
-              name: 'Event Admin',
-              profession: 'Event Administrator',
-              image: '/placeholder.svg',
-              mission: 'Event administration and support'
+    // Admin functions - only show to admins
+    ...(isEventCreator() ? [
+      {
+        icon: Shield,
+        label: 'Admin Messaging',
+        action: () => {
+          navigate('/direct-message', {
+            state: {
+              contact: {
+                id: 'admin',
+                name: 'Event Admin',
+                profession: 'Event Administrator',
+                image: '/placeholder.svg',
+                mission: 'Event administration and support'
+              }
             }
-          }
-        });
-        setIsOpen(false);
+          });
+          setIsOpen(false);
+        },
+        className: 'text-white hover:text-gray-200 bg-purple-600/20 hover:bg-purple-600/40'
       },
-      className: 'text-white hover:text-gray-200 bg-purple-600/20 hover:bg-purple-600/40'
-    },
-    // Conditionally add Event Post button for event creators only
-    ...(isEventCreator() ? [{
-      icon: PenTool,
-      label: 'Event Post',
-      action: () => {
-        navigate('/livenewsstream');
-        setIsOpen(false);
+      {
+        icon: PenTool,
+        label: 'Event Post',
+        action: () => {
+          navigate('/livenewsstream');
+          setIsOpen(false);
+        },
+        className: 'text-white hover:text-gray-200 bg-purple-600/20 hover:bg-purple-600/40'
       },
-      className: 'text-white hover:text-gray-200 bg-purple-600/20 hover:bg-purple-600/40'
-    }] : []),
-    {
-      icon: Users,
-      label: 'Create Crowd',
-      action: () => {
-        navigate('/create-crowd');
-        setIsOpen(false);
-      },
-      className: 'text-white hover:text-gray-200 opacity-60'
-    },
+      {
+        icon: Users,
+        label: 'Create Crowd',
+        action: () => {
+          navigate('/create-crowd');
+          setIsOpen(false);
+        },
+        className: 'text-white hover:text-gray-200'
+      }
+    ] : []),
+    // Regular user functions - show to everyone
+    ...(isRegularUser() ? [
+      {
+        icon: Shield,
+        label: 'Contact Admin',
+        action: () => {
+          navigate('/direct-message', {
+            state: {
+              contact: {
+                id: 'admin',
+                name: 'Event Admin',
+                profession: 'Event Administrator',
+                image: '/placeholder.svg',
+                mission: 'Event administration and support'
+              }
+            }
+          });
+          setIsOpen(false);
+        },
+        className: 'text-white hover:text-gray-200'
+      }
+    ] : []),
     {
       icon: FileText,
       label: 'User Agreement',
@@ -164,6 +200,16 @@ const HamburgerMenu = () => {
         setIsOpen(false);
       },
       className: 'text-white hover:text-gray-200'
+    },
+
+    {
+      icon: Video,
+      label: 'Test Video Upload',
+      action: () => {
+        navigate('/video-upload-test');
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200 bg-blue-600/20 hover:bg-blue-600/40'
     },
     {
       icon: LogOut,
@@ -261,6 +307,9 @@ const HamburgerMenu = () => {
 
       {/* Footer Navigation */}
       <FooterNavigation />
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">

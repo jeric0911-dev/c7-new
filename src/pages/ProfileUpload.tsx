@@ -14,7 +14,7 @@ import { useProfileUpload } from '@/hooks/useProfileUpload';
 const ProfileUpload = () => {
   const navigate = useNavigate();
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  
+
   const {
     profileImage,
     profileVideo,
@@ -102,8 +102,8 @@ const ProfileUpload = () => {
 
               {/* Save Button */}
               <div className="pt-4">
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg shadow-lg transition-all duration-300"
                   disabled={isLoading}
                 >

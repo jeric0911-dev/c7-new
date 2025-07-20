@@ -74,43 +74,89 @@ const CustomMessageForm = ({
       // Simulate message sending with a delay
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      // Store message in Supabase
-      const { data: messageData, error: messageError } = await supabase
-        .from('direct_messages')
-        .insert({
-          sender_id: user.id,
-          sender_name: senderName,
-          recipient_id: contactId,
-          content: messageContent,
-          contact_name: contactName
-        })
-        .select()
-        .single();
+      // Check if this is an admin message
+      const isAdminMessage = contactId === 'admin' || contactName.toLowerCase().includes('admin');
 
-      if (messageError) throw messageError;
-
-      console.log('Message sent successfully:', messageData);
-
-      // Create notification in Supabase with sender's name
-      const { error: notificationError } = await supabase
-        .from('notifications')
-        .insert({
-          user_id: contactId,
-          type: 'new_message',
-          title: `New message from ${senderName}`,
-          message: `"${messageContent.substring(0, 50)}${messageContent.length > 50 ? '...' : ''}"`,
-          data: {
+      if (isAdminMessage) {
+        // For admin messages, store in direct_messages and create admin notification
+        const { data: messageData, error: messageError } = await supabase
+          .from('direct_messages')
+          .insert({
             sender_id: user.id,
             sender_name: senderName,
-            message_id: messageData.id,
-            contact_name: contactName,
-            full_message: messageContent
-          }
-        });
+            recipient_id: 'admin',
+            content: messageContent,
+            contact_name: 'Master Admin'
+          })
+          .select()
+          .single();
 
-      if (notificationError) {
-        console.error('Failed to create notification:', notificationError);
-        // Don't throw here, message was sent successfully
+        if (messageError) throw messageError;
+
+        console.log('Admin message sent successfully:', messageData);
+
+        // Create admin notification
+        const { error: adminNotificationError } = await supabase
+          .from('notifications')
+          .insert({
+            user_id: 'admin',
+            type: 'admin_message',
+            title: `Admin Message from ${senderName}`,
+            message: messageContent,
+            data: {
+              sender_id: user.id,
+              sender_name: senderName,
+              sender_email: user.email,
+              sender_profession: 'User',
+              sender_image: '/placeholder.svg',
+              message_id: messageData.id,
+              full_message: messageContent,
+              admin_message: true
+            }
+          });
+
+        if (adminNotificationError) {
+          console.error('Failed to create admin notification:', adminNotificationError);
+        }
+      } else {
+        // Regular message flow
+        const { data: messageData, error: messageError } = await supabase
+          .from('direct_messages')
+          .insert({
+            sender_id: user.id,
+            sender_name: senderName,
+            recipient_id: contactId,
+            content: messageContent,
+            contact_name: contactName
+          })
+          .select()
+          .single();
+
+        if (messageError) throw messageError;
+
+        console.log('Message sent successfully:', messageData);
+
+        // Create notification in Supabase with sender's name
+        const { error: notificationError } = await supabase
+          .from('notifications')
+          .insert({
+            user_id: contactId,
+            type: 'new_message',
+            title: `New message from ${senderName}`,
+            message: `"${messageContent.substring(0, 50)}${messageContent.length > 50 ? '...' : ''}"`,
+            data: {
+              sender_id: user.id,
+              sender_name: senderName,
+              message_id: messageData.id,
+              contact_name: contactName,
+              full_message: messageContent
+            }
+          });
+
+        if (notificationError) {
+          console.error('Failed to create notification:', notificationError);
+          // Don't throw here, message was sent successfully
+        }
       }
 
       toast({

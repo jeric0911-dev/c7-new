@@ -7,6 +7,7 @@ import PresetMessages from '@/components/meetup/PresetMessages';
 import ContactInfo from '@/components/directmessage/ContactInfo';
 import CustomMessageForm from '@/components/directmessage/CustomMessageForm';
 import { useToast } from '@/hooks/use-toast';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 const DirectMessage = () => {
   const navigate = useNavigate();
@@ -85,6 +86,9 @@ const DirectMessage = () => {
 
       {/* Footer Navigation */}
       <FooterNavigation />
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">

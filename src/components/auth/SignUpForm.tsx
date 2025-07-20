@@ -91,7 +91,7 @@ const SignUpForm = () => {
 
       if (signUpData.user) {
         console.log('Auth user created successfully - user record will be created by trigger');
-        
+
         toast({
           title: "Account Created Successfully!",
           description: "Welcome to C7Link!",

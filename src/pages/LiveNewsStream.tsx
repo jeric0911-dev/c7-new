@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import PostCreator from '@/components/live-news/PostCreator';
 import PostCard from '@/components/live-news/PostCard';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 interface PostFile {
   url: string;
@@ -26,11 +27,14 @@ const LiveNewsStream = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState<Post[]>([]);
 
-  // Mock function to check if user is event creator/admin
-  // In a real app, this would check user permissions from your auth system
+  // Check if user is event creator/admin
   const isEventCreator = () => {
-    // For demo purposes, return true. In production, implement proper role checking
-    return true;
+    // Check if user is authenticated and has admin privileges
+    const adminAuthenticated = localStorage.getItem('adminAuthenticated');
+    const adminType = localStorage.getItem('adminType');
+
+    // Return true only if user is a master admin or regular admin
+    return adminAuthenticated === 'true' && (adminType === 'master' || adminType === 'regular');
   };
 
   // Access control - redirect non-creators to news page
@@ -59,7 +63,7 @@ const LiveNewsStream = () => {
       timestamp: new Date(),
       isWelcomePost: true
     };
-    
+
     setPosts([welcomePost]);
   }, []);
 
@@ -70,10 +74,10 @@ const LiveNewsStream = () => {
       files: [...files],
       timestamp: new Date()
     };
-    
+
     setPosts(prev => [newPost, ...prev]);
     console.log('Creating post:', newPost);
-    
+
     toast({
       title: "Post Created",
       description: "Your post has been added to the news feed!",
@@ -130,10 +134,13 @@ const LiveNewsStream = () => {
         </div>
       </div>
 
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
+
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-gray-600/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-gray-600/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-indigo-600/5 rounded-full blur-3xl"></div>
       </div>
     </div>
   );

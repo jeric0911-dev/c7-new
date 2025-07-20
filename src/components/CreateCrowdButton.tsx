@@ -10,14 +10,25 @@ const CreateCrowdButton = () => {
   const { toast } = useToast();
   const [isCreating, setIsCreating] = useState(false);
 
-  // Mock authentication check - in real app this would come from auth context
-  const isAuthenticated = false; // Changed to false to simulate unauthenticated user
+  // Check if user is authenticated and has admin privileges
+  const isAuthenticated = () => {
+    const adminAuthenticated = localStorage.getItem('adminAuthenticated');
+    const adminType = localStorage.getItem('adminType');
+
+    // Return true only if user is a master admin or regular admin
+    return adminAuthenticated === 'true' && (adminType === 'master' || adminType === 'regular');
+  };
+
   const hasCompleteProfile = true;
 
   const handleCreateCrowd = async () => {
-    if (!isAuthenticated) {
-      // Navigate to signup page for unauthenticated users
-      navigate('/signup');
+    if (!isAuthenticated()) {
+      // Show access denied message for non-admin users
+      toast({
+        title: "Access Denied",
+        description: "Only administrators can create events. Please contact an admin for assistance.",
+        variant: "destructive"
+      });
       return;
     }
 
@@ -32,17 +43,17 @@ const CreateCrowdButton = () => {
     }
 
     setIsCreating(true);
-    
+
     // Simulate event creation process
     setTimeout(() => {
       const eventId = `event-${Date.now()}`;
       console.log('Creating event with ID:', eventId);
-      
+
       toast({
         title: "Event Created!",
         description: "Your event has been created successfully.",
       });
-      
+
       // Navigate to event creation page with the event ID
       navigate(`/event/create?eventId=${eventId}`);
       setIsCreating(false);

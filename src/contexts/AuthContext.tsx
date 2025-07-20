@@ -29,37 +29,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Development mode - create a mock user
-  const isDevelopment = true;
-
   useEffect(() => {
-    if (isDevelopment) {
-      // Create a mock user for development
-      const mockUser = {
-        id: 'dev-user-123',
-        email: 'dev@example.com',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        aud: 'authenticated',
-        role: 'authenticated'
-      } as User;
-
-      const mockSession = {
-        access_token: 'mock-token',
-        refresh_token: 'mock-refresh',
-        expires_in: 3600,
-        token_type: 'bearer',
-        user: mockUser
-      } as Session;
-
-      console.log('Setting up mock user for development:', mockUser.id);
-      setUser(mockUser);
-      setSession(mockSession);
-      setLoading(false);
-      return;
-    }
-
-    // Production auth setup
+    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         console.log('Auth state changed:', event, session?.user?.email);
@@ -77,22 +48,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     });
 
     return () => subscription.unsubscribe();
-  }, [isDevelopment]);
+  }, []);
 
   const signOut = async () => {
-    if (isDevelopment) {
-      // Clear mock user
-      setUser(null);
-      setSession(null);
-      window.location.href = '/login';
-      return;
-    }
-
     const { error } = await supabase.auth.signOut();
     if (error) {
       console.error('Error signing out:', error);
     } else {
+      // Clear any local storage or state that might persist
       localStorage.removeItem('adminAuthenticated');
+      // Force redirect to login page
       window.location.href = '/login';
     }
   };

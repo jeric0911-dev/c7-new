@@ -1,0 +1,562 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Search,
+  MessageCircle,
+  User,
+  Calendar,
+  MapPin,
+  Clock,
+  Eye,
+  Reply,
+  Trash2,
+  Filter
+} from 'lucide-react';
+import C7LinkLogo from '@/components/C7LinkLogo';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+
+interface AdminMessage {
+  id: string;
+  sender_id: string;
+  sender_name: string;
+  sender_email: string;
+  sender_profession: string;
+  sender_image: string;
+  content: string;
+  event_id?: string;
+  event_name?: string;
+  created_at: string;
+  status: 'unread' | 'read' | 'replied';
+  reply_content?: string;
+  reply_date?: string;
+}
+
+const MasterAdminDashboard = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [messages, setMessages] = useState<AdminMessage[]>([]);
+  const [filteredMessages, setFilteredMessages] = useState<AdminMessage[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'unread' | 'read' | 'replied'>('all');
+  const [selectedMessage, setSelectedMessage] = useState<AdminMessage | null>(null);
+  const [replyContent, setReplyContent] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [stats, setStats] = useState({
+    total: 0,
+    unread: 0,
+    replied: 0
+  });
+
+  useEffect(() => {
+    const isAuthenticated = localStorage.getItem('adminAuthenticated');
+    const adminType = localStorage.getItem('adminType');
+
+    if (!isAuthenticated || adminType !== 'master') {
+      navigate('/admin/login');
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+    loadAdminMessages();
+  }, []);
+
+  useEffect(() => {
+    filterMessages();
+  }, [messages, searchTerm, statusFilter]);
+
+  const loadAdminMessages = async () => {
+    try {
+      setIsLoading(true);
+
+      // Get all direct messages sent to 'admin' recipient
+      const { data: directMessages, error: directError } = await supabase
+        .from('direct_messages')
+        .select('*')
+        .eq('recipient_id', 'admin')
+        .order('created_at', { ascending: false });
+
+      if (directError) {
+        console.log('Error loading direct messages:', directError);
+        // Continue with notifications even if direct messages fail
+      }
+
+      // Get all notifications that are admin messages
+      const { data: notifications, error: notificationError } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('type', 'admin_message')
+        .order('created_at', { ascending: false });
+
+      if (notificationError) {
+        console.log('Error loading notifications:', notificationError);
+        // Continue with direct messages even if notifications fail
+      }
+
+      // Combine and transform the data
+      const adminMessages: AdminMessage[] = [];
+
+      // Process direct messages
+      for (const msg of directMessages || []) {
+        // Get sender profile information
+        let senderProfile = null;
+        try {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('name, email, profession, photo')
+            .eq('id', msg.sender_id)
+            .single();
+          senderProfile = profile;
+        } catch (error) {
+          console.log('Could not fetch sender profile:', error);
+        }
+
+        adminMessages.push({
+          id: msg.id,
+          sender_id: msg.sender_id,
+          sender_name: senderProfile?.name || msg.sender_name || 'Unknown User',
+          sender_email: senderProfile?.email || 'No email',
+          sender_profession: senderProfile?.profession || 'Professional',
+          sender_image: senderProfile?.photo || '/placeholder.svg',
+          content: msg.content,
+          created_at: msg.created_at,
+          status: 'unread' // Default status
+        });
+      }
+
+      // Process notifications
+      for (const notif of notifications || []) {
+        const data = notif.data as any;
+        adminMessages.push({
+          id: notif.id,
+          sender_id: data?.sender_id || 'unknown',
+          sender_name: data?.sender_name || notif.title || 'Unknown User',
+          sender_email: data?.sender_email || 'No email',
+          sender_profession: data?.sender_profession || 'Professional',
+          sender_image: data?.sender_image || '/placeholder.svg',
+          content: notif.message,
+          event_id: data?.event_id,
+          event_name: data?.event_name,
+          created_at: notif.created_at,
+          status: notif.read ? 'read' : 'unread',
+          reply_content: data?.reply_content,
+          reply_date: data?.reply_date
+        });
+      }
+
+      setMessages(adminMessages);
+
+      // Calculate stats
+      const total = adminMessages.length;
+      const unread = adminMessages.filter(m => m.status === 'unread').length;
+      const replied = adminMessages.filter(m => m.status === 'replied').length;
+
+      setStats({ total, unread, replied });
+    } catch (error) {
+      console.error('Error loading admin messages:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load admin messages",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const filterMessages = () => {
+    let filtered = messages;
+
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(msg =>
+        msg.sender_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        msg.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        msg.sender_profession.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Filter by status
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(msg => msg.status === statusFilter);
+    }
+
+    setFilteredMessages(filtered);
+  };
+
+  const handleReply = async () => {
+    if (!selectedMessage || !replyContent.trim()) return;
+
+    try {
+      // Create notification for the sender
+      const { error } = await supabase
+        .from('notifications')
+        .insert({
+          user_id: selectedMessage.sender_id,
+          type: 'admin_reply',
+          title: 'Admin Response',
+          message: replyContent,
+          data: {
+            admin_reply: true,
+            original_message_id: selectedMessage.id,
+            reply_date: new Date().toISOString()
+          }
+        });
+
+      if (error) throw error;
+
+      // Update message status to replied
+      setMessages(prev => prev.map(msg =>
+        msg.id === selectedMessage.id
+          ? { ...msg, status: 'replied', reply_content: replyContent, reply_date: new Date().toISOString() }
+          : msg
+      ));
+
+      toast({
+        title: "Reply Sent",
+        description: "Your reply has been sent to the user"
+      });
+
+      setSelectedMessage(null);
+      setReplyContent('');
+    } catch (error) {
+      console.error('Error sending reply:', error);
+      toast({
+        title: "Error",
+        description: "Failed to send reply",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleMarkAsRead = async (messageId: string) => {
+    setMessages(prev => prev.map(msg =>
+      msg.id === messageId
+        ? { ...msg, status: 'read' }
+        : msg
+    ));
+  };
+
+  const handleDeleteMessage = async (messageId: string) => {
+    try {
+      // Delete from direct_messages table
+      await supabase
+        .from('direct_messages')
+        .delete()
+        .eq('id', messageId);
+
+      // Delete from notifications table
+      await supabase
+        .from('notifications')
+        .delete()
+        .eq('id', messageId);
+
+      setMessages(prev => prev.filter(msg => msg.id !== messageId));
+
+      toast({
+        title: "Message Deleted",
+        description: "The message has been permanently deleted"
+      });
+    } catch (error) {
+      console.error('Error deleting message:', error);
+      toast({
+        title: "Error",
+        description: "Failed to delete message",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminAuthenticated');
+    localStorage.removeItem('adminType');
+    navigate('/admin/login');
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+
+    if (diffInHours < 1) return 'Just now';
+    if (diffInHours < 24) return `${diffInHours}h ago`;
+
+    const diffInDays = Math.floor(diffInHours / 24);
+    if (diffInDays < 7) return `${diffInDays}d ago`;
+
+    return date.toLocaleDateString();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white flex items-center justify-center">
+        <div className="text-purple-400">Loading Master Admin Dashboard...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white">
+      {/* Header */}
+      <div className="border-b border-purple-400/30 bg-gray-900/50 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            <div className="flex items-center gap-4">
+              <C7LinkLogo size="sm" />
+              <div>
+                <h1 className="text-xl font-bold text-purple-400">Master Admin Dashboard</h1>
+                <p className="text-sm text-gray-400">All Admin Messages & User Communications</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Button variant="destructive" onClick={handleLogout}>
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <Card className="border-purple-400/30 bg-gray-900/50">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-400">Total Messages</p>
+                  <p className="text-2xl font-bold text-white">{stats.total}</p>
+                </div>
+                <MessageCircle className="h-8 w-8 text-purple-400" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-purple-400/30 bg-gray-900/50">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-400">Unread</p>
+                  <p className="text-2xl font-bold text-yellow-400">{stats.unread}</p>
+                </div>
+                <MessageCircle className="h-8 w-8 text-yellow-400" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-purple-400/30 bg-gray-900/50">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-400">Replied</p>
+                  <p className="text-2xl font-bold text-green-400">{stats.replied}</p>
+                </div>
+                <MessageCircle className="h-8 w-8 text-green-400" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Search and Filters */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input
+              placeholder="Search messages, users, or content..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 bg-gray-900 border-purple-400/30 text-white"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as any)}
+            className="px-4 py-2 bg-gray-900 border border-purple-400/30 text-white rounded-md"
+          >
+            <option value="all">All Messages</option>
+            <option value="unread">Unread</option>
+            <option value="read">Read</option>
+            <option value="replied">Replied</option>
+          </select>
+        </div>
+
+        {/* Messages List */}
+        <Card className="border-purple-400/30 bg-gray-900/50">
+          <CardHeader>
+            <CardTitle className="text-purple-400">Admin Messages</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {filteredMessages.length === 0 ? (
+                <div className="text-center py-8 text-gray-400">
+                  <MessageCircle className="h-12 w-12 mx-auto mb-4 text-gray-600" />
+                  <p>No messages found</p>
+                </div>
+              ) : (
+                filteredMessages.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`p-4 rounded-lg border ${message.status === 'unread'
+                      ? 'border-yellow-400/30 bg-yellow-400/5'
+                      : 'border-gray-700 bg-gray-800/30'
+                      }`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-start gap-4 flex-1">
+                        <Avatar className="w-12 h-12">
+                          <AvatarImage src={message.sender_image} />
+                          <AvatarFallback className="bg-purple-600">
+                            {message.sender_name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-2">
+                            <h3 className="font-semibold text-white">{message.sender_name}</h3>
+                            <Badge variant="outline" className="text-xs">
+                              {message.sender_profession}
+                            </Badge>
+                            <Badge
+                              variant={message.status === 'unread' ? 'default' : 'secondary'}
+                              className={`text-xs ${message.status === 'unread' ? 'bg-yellow-600' :
+                                message.status === 'replied' ? 'bg-green-600' : 'bg-gray-600'
+                                }`}
+                            >
+                              {message.status}
+                            </Badge>
+                          </div>
+
+                          <p className="text-gray-300 text-sm mb-2">{message.content}</p>
+
+                          {message.reply_content && (
+                            <div className="bg-purple-900/20 border-l-4 border-purple-400 p-3 rounded-r-lg mb-2">
+                              <p className="text-sm text-purple-200 font-medium mb-1">Admin Reply:</p>
+                              <p className="text-sm text-gray-300">{message.reply_content}</p>
+                            </div>
+                          )}
+
+                          <div className="flex items-center gap-4 text-xs text-gray-400">
+                            <span className="flex items-center gap-1">
+                              <Clock size={12} />
+                              {formatDate(message.created_at)}
+                            </span>
+                            {message.event_name && (
+                              <span className="flex items-center gap-1">
+                                <Calendar size={12} />
+                                {message.event_name}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setSelectedMessage(message)}
+                          className="text-purple-400 hover:text-purple-300"
+                        >
+                          <Eye size={16} />
+                        </Button>
+                        {message.status === 'unread' && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleMarkAsRead(message.id)}
+                            className="text-blue-400 hover:text-blue-300"
+                          >
+                            Mark Read
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteMessage(message.id)}
+                          className="text-red-400 hover:text-red-300"
+                        >
+                          <Trash2 size={16} />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Reply Dialog */}
+      <Dialog open={!!selectedMessage} onOpenChange={() => setSelectedMessage(null)}>
+        <DialogContent className="bg-gray-900 border-purple-400/30 max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-purple-400">Reply to Message</DialogTitle>
+          </DialogHeader>
+
+          {selectedMessage && (
+            <div className="space-y-4">
+              <div className="bg-gray-800 p-4 rounded-lg">
+                <div className="flex items-center gap-3 mb-3">
+                  <Avatar className="w-10 h-10">
+                    <AvatarImage src={selectedMessage.sender_image} />
+                    <AvatarFallback className="bg-purple-600">
+                      {selectedMessage.sender_name.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <h4 className="font-semibold text-white">{selectedMessage.sender_name}</h4>
+                    <p className="text-sm text-gray-400">{selectedMessage.sender_profession}</p>
+                  </div>
+                </div>
+                <p className="text-gray-300">{selectedMessage.content}</p>
+                <p className="text-xs text-gray-500 mt-2">
+                  {formatDate(selectedMessage.created_at)}
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Your Reply
+                </label>
+                <textarea
+                  value={replyContent}
+                  onChange={(e) => setReplyContent(e.target.value)}
+                  placeholder="Type your reply here..."
+                  className="w-full h-32 p-3 bg-gray-800 border border-purple-400/30 rounded-lg text-white resize-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setSelectedMessage(null)}
+                  className="border-purple-400 text-purple-400"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleReply}
+                  disabled={!replyContent.trim()}
+                  className="bg-purple-600 hover:bg-purple-700"
+                >
+                  <Reply size={16} className="mr-2" />
+                  Send Reply
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default MasterAdminDashboard; 

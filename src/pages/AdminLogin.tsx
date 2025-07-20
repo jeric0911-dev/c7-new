@@ -16,9 +16,21 @@ const AdminLogin = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (username === 'Aaminc7' && password === 'c7data') {
+
+    // Master Admin credentials
+    if (username === 'master' && password === 'master123') {
       localStorage.setItem('adminAuthenticated', 'true');
+      localStorage.setItem('adminType', 'master');
+      toast({
+        title: "Welcome Master Admin",
+        description: "Successfully logged into C7Link Master Admin Panel"
+      });
+      navigate('/admin/master-dashboard');
+    }
+    // Regular Admin credentials
+    else if (username === 'Aaminc7' && password === 'c7data') {
+      localStorage.setItem('adminAuthenticated', 'true');
+      localStorage.setItem('adminType', 'regular');
       toast({
         title: "Welcome Admin",
         description: "Successfully logged into C7Link CMS"
@@ -39,6 +51,7 @@ const AdminLogin = () => {
         <div className="text-center mb-8">
           <C7LinkLogo size="lg" />
           <h1 className="text-2xl font-bold mt-4 text-purple-400">Admin CMS</h1>
+          <p className="text-gray-400 mt-2">Master Admin or Regular Admin Access</p>
         </div>
 
         <Card className="border-purple-400/30 backdrop-blur-sm bg-zinc-950">
@@ -73,6 +86,14 @@ const AdminLogin = () => {
                 Access CMS
               </Button>
             </form>
+
+            <div className="mt-6 p-4 bg-gray-800/50 rounded-lg">
+              <h3 className="text-sm font-medium text-purple-400 mb-2">Available Accounts:</h3>
+              <div className="text-xs text-gray-400 space-y-1">
+                <div><strong>Master Admin:</strong> master / master123</div>
+                <div><strong>Regular Admin:</strong> Aaminc7 / c7data</div>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>

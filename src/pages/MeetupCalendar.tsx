@@ -11,6 +11,7 @@ import ProfilePictureModal from '@/components/ProfilePictureModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 interface MeetupEvent {
   id: string;
@@ -515,6 +516,9 @@ const MeetupCalendar = () => {
       )}
 
       <FooterNavigation />
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
     </div>
   );
 };

@@ -10,6 +10,7 @@ import QuickMeetupButton from '@/components/meetup/QuickMeetupButton';
 import PresetMessages from '@/components/meetup/PresetMessages';
 import MeetupDetailsForm from '@/components/meetup/MeetupDetailsForm';
 import CustomMessageForm from '@/components/meetup/CustomMessageForm';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 const MeetupRequest = () => {
   const location = useLocation();
@@ -200,6 +201,9 @@ const MeetupRequest = () => {
 
       {/* Footer Navigation */}
       <FooterNavigation />
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">

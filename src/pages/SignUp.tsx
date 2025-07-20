@@ -6,7 +6,7 @@ import SignUpForm from '@/components/auth/SignUpForm';
 
 const SignUp = () => {
   const navigate = useNavigate();
-  
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark flex items-center justify-center p-6">
       <div className="fixed inset-0 pointer-events-none">
@@ -32,9 +32,9 @@ const SignUp = () => {
               <span className="text-sm text-muted-foreground">
                 Already have an account?
               </span>
-              <button 
-                type="button" 
-                onClick={() => navigate('/login')} 
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
                 className="ml-2 text-purple-400 hover:text-purple-300 text-sm font-medium underline"
               >
                 Sign In

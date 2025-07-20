@@ -34,6 +34,10 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import MasterAdminDashboard from "./pages/MasterAdminDashboard";
+import TestAdminMessaging from "./pages/TestAdminMessaging";
+import TestQRCode from "./pages/TestQRCode";
+import VideoUploadTest from "./pages/VideoUploadTest";
 import UserProfile from "./pages/UserProfile";
 
 import CheckYourEmail from "./pages/CheckYourEmail";
@@ -74,8 +78,12 @@ const App = () => {
               {/* Admin Routes - NO authentication required for development */}
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/master-dashboard" element={<MasterAdminDashboard />} />
               <Route path="/admin/events" element={<AdminDashboard />} />
               <Route path="/admin/users" element={<AdminDashboard />} />
+              <Route path="/test-admin-messaging" element={<TestAdminMessaging />} />
+              <Route path="/test-qr-code" element={<TestQRCode />} />
+              <Route path="/video-upload-test" element={<VideoUploadTest />} />
 
               {/* Protected routes - authentication required */}
               <Route path="/profile" element={

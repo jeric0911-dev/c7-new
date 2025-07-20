@@ -17,6 +17,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isTwitterLoading, setIsTwitterLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -163,6 +164,49 @@ const Login = () => {
     }
   };
 
+  const handleTwitterLogin = async () => {
+    try {
+      setIsTwitterLoading(true);
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'twitter',
+        options: {
+          redirectTo: `${window.location.origin}/profile`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          }
+        }
+      });
+
+      console.log('Twitter OAuth response:', { data, error });
+      console.log('Redirect URL:', `${window.location.origin}/profile`);
+
+      if (error) {
+        console.error('Twitter OAuth error:', error);
+        toast({
+          title: "X Sign In Failed",
+          description: error.message || "Failed to connect with X. Please try again.",
+          variant: "destructive"
+        });
+      } else if (data) {
+        console.log('Twitter OAuth initiated successfully');
+        console.log('OAuth URL:', data.url);
+        // The user will be redirected to Twitter's OAuth page
+        // No need to show success message as they'll be redirected
+      }
+    } catch (error) {
+      console.error('Twitter login error:', error);
+      toast({
+        title: "Something went wrong",
+        description: "Please try again later.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsTwitterLoading(false);
+    }
+  };
+
   const handleForgotPassword = async () => {
     if (!email.trim()) {
       toast({
@@ -227,7 +271,7 @@ const Login = () => {
                 variant="outline"
                 onClick={handleGoogleLogin}
                 className="w-full border-purple-400 font-bold text-stone-50 bg-slate-950 hover:bg-slate-800"
-                disabled={isGoogleLoading || isLoading}
+                disabled={isGoogleLoading || isLoading || isTwitterLoading}
               >
                 {isGoogleLoading ? (
                   <div className="flex items-center">
@@ -243,6 +287,27 @@ const Login = () => {
                       <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                     </svg>
                     Continue with Gmail
+                  </>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                onClick={handleTwitterLogin}
+                className="w-full border-purple-400 font-bold text-stone-50 bg-slate-950 hover:bg-slate-800"
+                disabled={isTwitterLoading || isLoading || isGoogleLoading}
+              >
+                {isTwitterLoading ? (
+                  <div className="flex items-center">
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Connecting...
+                  </div>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg>
+                    Continue with X
                   </>
                 )}
               </Button>

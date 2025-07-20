@@ -18,6 +18,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 // NotificationHeader Component
 const NotificationHeader = () => {
@@ -26,7 +27,7 @@ const NotificationHeader = () => {
   return (
     <div className="p-4 sm:p-6 pb-4">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" onClick={() => navigate('/')} className="text-gray-400 hover:text-white p-2">
+        <Button variant="ghost" onClick={() => navigate(-1)} className="text-gray-400 hover:text-white p-2">
           <ArrowLeft size={24} />
         </Button>
         <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
@@ -454,51 +455,52 @@ const Notifications = () => {
         // Transform notifications to Notification format
         const userNotifications = await Promise.all(
           (storedNotifications || []).map(async (notification: any) => {
-              let userImage = notification.data?.sender_image || '/placeholder.svg';
-              // If it's a message or meetup request notification and we don't have an image, try to fetch it
-              if ((notification.type === 'new_message' || notification.type === 'new_meetup_request') && notification.data?.sender_id && (!userImage || userImage === '/placeholder.svg')) {
-                try {
-                  const { data: profileData } = await supabase
-                    .from('profiles')
-                    .select('photo')
-                    .eq('id', notification.data.sender_id)
-                    .single();
+            let userImage = notification.data?.sender_image || '/placeholder.svg';
+            // If it's a message or meetup request notification and we don't have an image, try to fetch it
+            if ((notification.type === 'new_message' || notification.type === 'new_meetup_request') && notification.data?.sender_id && (!userImage || userImage === '/placeholder.svg')) {
+              try {
+                const { data: profileData } = await supabase
+                  .from('profiles')
+                  .select('photo')
+                  .eq('id', notification.data.sender_id)
+                  .single();
 
-                  if (profileData?.photo) {
-                    userImage = profileData.photo;
-                  }
-                } catch (error) {
-                  console.log('Could not fetch user image for notification:', error);
+                if (profileData?.photo) {
+                  userImage = profileData.photo;
                 }
+              } catch (error) {
+                console.log('Could not fetch user image for notification:', error);
               }
+            }
 
-              // Map notification type for display
-              let displayType = notification.type;
-              if (notification.type === 'new_message') displayType = 'message';
-              if (notification.type === 'new_meetup_request') displayType = 'meetup';
+            // Map notification type for display
+            let displayType = notification.type;
+            if (notification.type === 'new_message') displayType = 'message';
+            if (notification.type === 'new_meetup_request') displayType = 'meetup';
+            if (notification.type === 'admin_reply') displayType = 'message';
 
-              const transformedNotification: Notification = {
-                id: notification.id,
-                type: displayType,
-                name: notification.data?.sender_name || notification.title || 'Unknown User',
-                profession: notification.data?.sender_profession || 'Professional',
-                mission: notification.message || notification.data?.full_message || 'No message content',
-                image: userImage,
-                timestamp: new Date(notification.created_at),
-                isRead: notification.read || false,
-                // Add additional data for message notifications
-                messageData: notification.type === 'new_message'
-                  ? {
-                    sender_id: notification.data?.sender_id,
-                    sender_name: notification.data?.sender_name,
-                    message_id: notification.data?.message_id,
-                    full_message: notification.data?.full_message
-                  }
-                  : undefined
-              };
+            const transformedNotification: Notification = {
+              id: notification.id,
+              type: displayType,
+              name: notification.type === 'admin_reply' ? 'Admin Response' : (notification.data?.sender_name || notification.title || 'Unknown User'),
+              profession: notification.type === 'admin_reply' ? 'C7Link Administrator' : (notification.data?.sender_profession || 'Professional'),
+              mission: notification.message || notification.data?.full_message || 'No message content',
+              image: notification.type === 'admin_reply' ? '/placeholder.svg' : userImage,
+              timestamp: new Date(notification.created_at),
+              isRead: notification.read || false,
+              // Add additional data for message notifications
+              messageData: (notification.type === 'new_message' || notification.type === 'admin_reply')
+                ? {
+                  sender_id: notification.data?.sender_id || 'admin',
+                  sender_name: notification.type === 'admin_reply' ? 'Admin Response' : notification.data?.sender_name,
+                  message_id: notification.data?.message_id,
+                  full_message: notification.data?.full_message || notification.message
+                }
+                : undefined
+            };
 
-              return transformedNotification;
-            })
+            return transformedNotification;
+          })
         );
 
         // Sort by timestamp
@@ -696,6 +698,9 @@ const Notifications = () => {
       </div>
 
       <FooterNavigation />
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
     </div>
   );
 };

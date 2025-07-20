@@ -10,6 +10,7 @@ import ProfileCard from '@/components/ai-matches/ProfileCard';
 import { useAllProfiles } from '@/hooks/useAllProfiles';
 import { useCurrentUserProfile } from '@/hooks/useCurrentUserProfile';
 import { useFavoriteContacts } from '@/hooks/useFavoriteContacts';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 const AIMatches = () => {
   const { toast } = useToast();
@@ -132,6 +133,9 @@ const AIMatches = () => {
 
       {/* Footer Navigation */}
       <FooterNavigation />
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">

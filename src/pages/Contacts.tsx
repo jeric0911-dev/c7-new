@@ -10,6 +10,7 @@ import { useFavoriteContacts } from '@/hooks/useFavoriteContacts';
 import { getContactsData, syncContactsFromProfiles, Contact } from '@/services/contactsService';
 import { useAllProfiles } from '@/hooks/useAllProfiles';
 import { useAuth } from '@/contexts/AuthContext';
+import FloatingQRButton from '@/components/FloatingQRButton';
 
 const Contacts = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,7 +35,7 @@ const Contacts = () => {
         setContacts(contactsData);
       }
     };
-    
+
     loadContacts();
   }, [allProfiles, user]);
 
@@ -110,6 +111,9 @@ const Contacts = () => {
       />
 
       <FooterNavigation />
+
+      {/* Floating QR Scanner Button */}
+      <FloatingQRButton />
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none">

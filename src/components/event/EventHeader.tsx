@@ -40,8 +40,18 @@ const EventHeader = ({
 
   const handleDirectMessage = () => {
     setIsMenuOpen(false);
-    // Navigate to direct message page or handle direct message
-    console.log('Opening direct message with admin');
+    // Navigate to direct message page with admin contact
+    navigate('/direct-message', {
+      state: {
+        contact: {
+          id: 'admin',
+          name: 'Event Admin',
+          profession: 'Event Administrator',
+          image: '/placeholder.svg',
+          mission: 'Event administration and support for ' + title
+        }
+      }
+    });
   };
 
   const handleMapsClick = () => {
@@ -74,9 +84,9 @@ const EventHeader = ({
   return (
     <>
       {/* Header Image */}
-      <div className="relative h-40 sm:h-48 md:h-56 w-full">
-        <img src="/lovable-uploads/4b6564d6-1a98-4ff9-8105-0e630f5cc7ed.png" alt="DEMOLICIOUS Event Banner" className="w-full h-full object-cover object-center" />
-        <div className="absolute inset-0 bg-black/10"></div>
+      <div className="relative h-64 sm:h-72 md:h-80 w-full overflow-hidden">
+        <img src="/lovable-uploads/Demolicious banner_.png" alt="DEMOLICIOUS Event Banner" className="w-full h-full object-cover object-center" />
+        <div className="absolute inset-0 bg-black/20"></div>
       </div>
 
       {/* Content */}
@@ -86,20 +96,24 @@ const EventHeader = ({
           <div className="flex items-center justify-between mb-2">
             <h1 className="text-xl font-medium text-white">DEMOLICIOUS</h1>
           </div>
+          <div className="flex items-center justify-between text-gray-400 text-sm mb-4">
+            <p>PORTLAND'S MONTHLY PITCH EVENT</p>
+            <p>July 2025 · est. 2008</p>
+          </div>
         </div>
 
-        {/* Maps Button, Search Button, News Button with 3 dots menu - Responsive Layout */}
-        <div className="flex flex-wrap justify-center items-center gap-2">
-          <Button variant="outline" onClick={handleMapsClick} className="bg-transparent border-blue-400 text-white hover:bg-blue-950/20 rounded-full px-3 sm:px-6 py-2 flex items-center gap-2 text-sm sm:text-base">
-            <MapPin size={16} className="flex-shrink-0" />
-            <span className="hidden sm:inline">Maps</span>
+        {/* Maps Button, Search Button, News Button with 3 dots menu - Centered */}
+        <div className="flex justify-center items-center gap-2">
+          <Button variant="outline" onClick={handleMapsClick} className="bg-transparent border-blue-400 text-white hover:bg-blue-950/20 rounded-full px-6 py-2 flex items-center gap-2">
+            <MapPin size={16} />
+            Maps
           </Button>
 
           <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="bg-transparent border-green-400 text-white hover:bg-green-950/20 rounded-full px-3 sm:px-6 py-2 flex items-center gap-2 text-sm sm:text-base">
-                <Search size={16} className="flex-shrink-0" />
-                <span className="hidden sm:inline">Search Crowd</span>
+              <Button variant="outline" className="bg-transparent border-green-400 text-white hover:bg-green-950/20 rounded-full px-6 py-2 flex items-center gap-2">
+                <Search size={16} />
+                Search Crowd
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-zinc-900 border-gray-700 text-white max-w-md">
@@ -162,10 +176,9 @@ const EventHeader = ({
             </DialogContent>
           </Dialog>
 
-          <Button variant="outline" onClick={handleNewsClick} className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-3 sm:px-6 py-2 flex items-center gap-2 text-sm sm:text-base">
-            <Newspaper size={16} className="flex-shrink-0" />
-            <span className="hidden sm:inline">News and Event Information</span>
-            <span className="sm:hidden">News</span>
+          <Button variant="outline" onClick={handleNewsClick} className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 rounded-full px-6 py-2 flex items-center gap-2">
+            <Newspaper size={16} />
+            News and Event Information
           </Button>
 
           <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>

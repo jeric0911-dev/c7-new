@@ -22,7 +22,7 @@ export const useProfileSubmit = (
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!user) {
       toast({
         title: "Authentication Error",
@@ -38,16 +38,33 @@ export const useProfileSubmit = (
       console.log('Updating profile for user:', user.id);
       console.log('Profile video file:', profileVideo);
       console.log('Existing video URL:', profileVideoUrl);
-      
+
       let videoUrl = profileVideoUrl;
 
       if (profileVideo) {
         console.log('New video file detected, uploading...');
+
+        // Check storage access before attempting upload
+        const hasStorageAccess = await VideoUploadService.checkStorageAccess();
+        if (!hasStorageAccess) {
+          toast({
+            title: "Storage Not Available",
+            description: "Video storage is not properly configured. Please contact support.",
+            variant: "destructive"
+          });
+          setIsLoading(false);
+          return;
+        }
+
         if (profileVideoUrl) {
           console.log('Deleting old video:', profileVideoUrl);
-          await VideoUploadService.deleteVideo(profileVideoUrl);
+          try {
+            await VideoUploadService.deleteVideo(profileVideoUrl);
+          } catch (error) {
+            console.warn('Failed to delete old video, continuing with upload:', error);
+          }
         }
-        
+
         try {
           const uploadedVideoUrl = await VideoUploadService.uploadVideo(profileVideo, user.id);
           if (uploadedVideoUrl) {
@@ -57,10 +74,11 @@ export const useProfileSubmit = (
         } catch (error) {
           console.error('Failed to upload video:', error);
           toast({
-            title: "Profile Update Failed",
-            description: "Failed to upload video. Please try again.",
+            title: "Video Upload Failed",
+            description: error instanceof Error ? error.message : "Failed to upload video. Please try again.",
             variant: "destructive"
           });
+          setIsLoading(false);
           return;
         }
       }
@@ -118,7 +136,7 @@ export const useProfileSubmit = (
 
       toast({
         title: "Profile Saved Successfully!",
-        description: "Your profile has been updated with a unique QR code.",
+        description: profileVideo ? "Your profile has been updated with a new video and unique QR code." : "Your profile has been updated with a unique QR code.",
       });
 
       navigate('/event');

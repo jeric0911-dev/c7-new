@@ -86,15 +86,7 @@ export const useProfileData = () => {
 
   useEffect(() => {
     const loadProfile = async () => {
-      // Handle case where no user exists
-      if (!user) {
-        console.log('No user found, finishing profile load');
-        setIsLoadingProfile(false);
-        hasLoadedInitially.current = true;
-        return;
-      }
-
-      if (hasLoadedInitially.current) return;
+      if (!user || hasLoadedInitially.current) return;
       
       setIsLoadingProfile(true);
       try {
@@ -152,18 +144,11 @@ export const useProfileData = () => {
           if ((data as any).video_url) {
             setProfileVideoUrl((data as any).video_url);
           }
-        } else {
-          console.log('No profile found, user can create a new one');
         }
         
         hasLoadedInitially.current = true;
       } catch (error) {
         console.error('Unexpected error loading profile:', error);
-        toast({
-          title: "Error loading profile",
-          description: "Failed to load profile data. Please try again.",
-          variant: "destructive"
-        });
       } finally {
         setIsLoadingProfile(false);
       }
