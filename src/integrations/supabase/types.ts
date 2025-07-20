@@ -124,6 +124,48 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string | null
+          customer_email: string
+          customer_first_name: string | null
+          customer_last_name: string | null
+          id: string
+          payment_method: string | null
+          status: string | null
+          stripe_session_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string | null
+          customer_email: string
+          customer_first_name?: string | null
+          customer_last_name?: string | null
+          id?: string
+          payment_method?: string | null
+          status?: string | null
+          stripe_session_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string | null
+          customer_email?: string
+          customer_first_name?: string | null
+          customer_last_name?: string | null
+          id?: string
+          payment_method?: string | null
+          status?: string | null
+          stripe_session_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           allow_add_to_contacts: boolean | null
@@ -177,6 +219,56 @@ export type Database = {
           video_url?: string | null
         }
         Relationships: []
+      }
+      shipping_addresses: {
+        Row: {
+          address_line_1: string
+          address_line_2: string | null
+          city: string
+          country: string | null
+          created_at: string
+          first_name: string | null
+          id: string
+          last_name: string | null
+          order_id: string
+          postal_code: string
+          state: string
+        }
+        Insert: {
+          address_line_1: string
+          address_line_2?: string | null
+          city: string
+          country?: string | null
+          created_at?: string
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          order_id: string
+          postal_code: string
+          state: string
+        }
+        Update: {
+          address_line_1?: string
+          address_line_2?: string | null
+          city?: string
+          country?: string | null
+          created_at?: string
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          order_id?: string
+          postal_code?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipping_addresses_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_contacts: {
         Row: {
@@ -314,7 +406,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      check_profile_media_bucket: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      create_profile_media_path: {
+        Args: { user_id: string; filename: string }
+        Returns: string
+      }
+      get_storage_buckets: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+          public: boolean
+          file_size_limit: number
+          allowed_mime_types: string[]
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
