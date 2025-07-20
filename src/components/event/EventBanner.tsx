@@ -207,7 +207,7 @@ const EventBanner = ({
                 <div className="text-white font-medium text-sm mb-3">Event Admin</div>
                 <div className="flex items-center gap-3 p-3 bg-zinc-800 rounded-lg">
                   <Avatar className="w-12 h-12">
-                    <AvatarImage src="/lovable-uploads/0258c931-b37e-4ff2-a436-b6d48a93c674.png" />
+                    <AvatarImage src="/lovable-uploads/445e6252-09a6-4803-a7a7-ebebd3290704.png" />
                     <AvatarFallback className="bg-muted text-muted-foreground">
                       A
                     </AvatarFallback>
