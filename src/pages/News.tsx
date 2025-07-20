@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Newspaper } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PostCard from '@/components/live-news/PostCard';
+import PostComposer from '@/components/live-news/PostComposer';
 import FloatingQRButton from '@/components/FloatingQRButton';
 
 interface PostFile {
@@ -23,6 +24,7 @@ interface Post {
 const News = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [showPostComposer, setShowPostComposer] = useState(false);
 
   // Load posts - replace with new Demolicious event post
   useEffect(() => {
@@ -58,6 +60,17 @@ Will you be the next founder to pitch!?!`,
     setPosts([demoliciousPost]);
   }, []);
 
+  const handleCreatePost = (content: string, files: PostFile[]) => {
+    const newPost: Post = {
+      id: `post-${Date.now()}`,
+      content,
+      files,
+      timestamp: new Date()
+    };
+    setPosts(prev => [newPost, ...prev]);
+    setShowPostComposer(false);
+  };
+
   return (
     <div className="min-h-screen bg-black text-white pb-24">
       {/* Header */}
@@ -84,6 +97,37 @@ Will you be the next founder to pitch!?!`,
 
       {/* Main Content */}
       <div className="max-w-2xl mx-auto px-4 py-6">
+        {/* Action Buttons */}
+        <div className="flex gap-3 mb-6">
+          <Button 
+            variant="outline" 
+            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white"
+          >
+            Add Survey
+          </Button>
+          <Button 
+            variant="outline" 
+            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white"
+          >
+            Upload Slides
+          </Button>
+          <Button 
+            variant="outline" 
+            onClick={() => setShowPostComposer(true)}
+            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white"
+          >
+            Create Post
+          </Button>
+        </div>
+
+        {/* Post Composer */}
+        {showPostComposer && (
+          <PostComposer 
+            onCreatePost={handleCreatePost}
+            onCancel={() => setShowPostComposer(false)}
+          />
+        )}
+
         {/* Posts Feed */}
         <div className="space-y-6">
           {posts.length > 0 ? (
