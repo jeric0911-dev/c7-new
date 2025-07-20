@@ -748,9 +748,9 @@ const MasterAdminDashboard = () => {
       {/* Edit Profile Button */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4">
         <Button
-          variant="outline"
+          variant="dark-purple"
           onClick={() => setShowProfileSettings(true)}
-          className="border-purple-400 text-purple-400 hover:bg-purple-600 hover:text-white mb-4"
+          className="mb-4"
         >
           <Settings size={16} className="mr-2" />
           Edit Profile
@@ -835,38 +835,34 @@ const MasterAdminDashboard = () => {
                 />
               </div>
               <div className="flex gap-2 flex-wrap">
-                <Button
-                  variant={statusFilter === 'all' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setStatusFilter('all')}
-                  className={statusFilter === 'all' ? 'bg-purple-600 text-white' : 'border-purple-400 text-purple-400'}
-                >
-                  All Messages
-                </Button>
-                <Button
-                  variant={statusFilter === 'unread' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setStatusFilter('unread')}
-                  className={statusFilter === 'unread' ? 'bg-yellow-600 text-white' : 'border-yellow-400 text-yellow-400'}
-                >
-                  Unread
-                </Button>
-                <Button
-                  variant={statusFilter === 'read' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setStatusFilter('read')}
-                  className={statusFilter === 'read' ? 'bg-blue-600 text-white' : 'border-blue-400 text-blue-400'}
-                >
-                  Read
-                </Button>
-                <Button
-                  variant={statusFilter === 'replied' ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setStatusFilter('replied')}
-                  className={statusFilter === 'replied' ? 'bg-green-600 text-white' : 'border-green-400 text-green-400'}
-                >
-                  Replied
-                </Button>
+                 <Button
+                   variant="dark-purple"
+                   size="sm"
+                   onClick={() => setStatusFilter('all')}
+                 >
+                   All Messages
+                 </Button>
+                 <Button
+                   variant="dark-purple"
+                   size="sm"
+                   onClick={() => setStatusFilter('unread')}
+                 >
+                   Unread
+                 </Button>
+                 <Button
+                   variant="dark-purple"
+                   size="sm"
+                   onClick={() => setStatusFilter('read')}
+                 >
+                   Read
+                 </Button>
+                 <Button
+                   variant="dark-purple"
+                   size="sm"
+                   onClick={() => setStatusFilter('replied')}
+                 >
+                   Replied
+                 </Button>
               </div>
             </div>
 
@@ -1015,53 +1011,37 @@ const MasterAdminDashboard = () => {
                     Survey Type
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <Button
-                      variant={surveyType === 'multiple_choice' ? 'default' : 'secondary'}
-                      onClick={() => setSurveyType('multiple_choice')}
-                      className={`p-4 h-auto flex flex-col items-center gap-2 ${
-                        surveyType === 'multiple_choice' 
-                          ? 'bg-purple-600 border-purple-400 text-white' 
-                          : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'
-                      }`}
+                     <Button
+                       variant="dark-purple"
+                       onClick={() => setSurveyType('multiple_choice')}
+                       className="p-4 h-auto flex flex-col items-center gap-2"
                     >
                       <BarChart3 size={24} />
                       <span className="text-xs text-center">Multiple Choice<br/>with Percentages</span>
                     </Button>
                     
-                    <Button
-                      variant={surveyType === 'feedback' ? 'default' : 'secondary'}
-                      onClick={() => setSurveyType('feedback')}
-                      className={`p-4 h-auto flex flex-col items-center gap-2 ${
-                        surveyType === 'feedback' 
-                          ? 'bg-purple-600 border-purple-400 text-white' 
-                          : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'
-                      }`}
+                     <Button
+                       variant="dark-purple"
+                       onClick={() => setSurveyType('feedback')}
+                       className="p-4 h-auto flex flex-col items-center gap-2"
                     >
                       <FileText size={24} />
                       <span className="text-xs text-center">Feedback<br/>Text Box</span>
                     </Button>
                     
-                    <Button
-                      variant={surveyType === 'yes_no_maybe' ? 'default' : 'secondary'}
-                      onClick={() => setSurveyType('yes_no_maybe')}
-                      className={`p-4 h-auto flex flex-col items-center gap-2 ${
-                        surveyType === 'yes_no_maybe' 
-                          ? 'bg-purple-600 border-purple-400 text-white' 
-                          : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'
-                      }`}
+                     <Button
+                       variant="dark-purple"
+                       onClick={() => setSurveyType('yes_no_maybe')}
+                       className="p-4 h-auto flex flex-col items-center gap-2"
                     >
                       <User size={24} />
                       <span className="text-xs text-center">Yes / No<br/>Maybe</span>
                     </Button>
                     
-                    <Button
-                      variant={surveyType === 'graph_dials' ? 'default' : 'secondary'}
-                      onClick={() => setSurveyType('graph_dials')}
-                      className={`p-4 h-auto flex flex-col items-center gap-2 ${
-                        surveyType === 'graph_dials' 
-                          ? 'bg-purple-600 border-purple-400 text-white' 
-                          : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'
-                      }`}
+                     <Button
+                       variant="dark-purple"
+                       onClick={() => setSurveyType('graph_dials')}
+                       className="p-4 h-auto flex flex-col items-center gap-2"
                     >
                       <Settings size={24} />
                       <span className="text-xs text-center">Graph with<br/>Dials</span>
@@ -1215,9 +1195,10 @@ const MasterAdminDashboard = () => {
                 )}
 
                 <Button
+                  variant="dark-purple"
                   onClick={createSurvey}
                   disabled={!surveyData.title.trim()}
-                  className="w-full bg-purple-600 hover:bg-purple-700"
+                  className="w-full"
                 >
                   Create {surveyType.replace('_', ' ')} Survey
                 </Button>
@@ -1297,9 +1278,9 @@ const MasterAdminDashboard = () => {
                 )}
 
                 <Button
+                  variant="dark-purple"
                   onClick={uploadSlides}
                   disabled={slidesFiles.length === 0 || !slidesDetails.title.trim()}
-                  className="bg-purple-600 hover:bg-purple-700"
                 >
                   Upload Slides
                 </Button>
@@ -1367,9 +1348,9 @@ const MasterAdminDashboard = () => {
                 </div>
 
                 <Button
+                  variant="dark-purple"
                   onClick={scheduleMeeting}
                   disabled={!meetingDetails.title.trim() || !meetingDetails.date || !meetingDetails.time}
-                  className="bg-purple-600 hover:bg-purple-700"
                 >
                   Schedule Meeting
                 </Button>
