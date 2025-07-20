@@ -40,6 +40,7 @@ export default {
 					DEFAULT: 'hsl(var(--dark-purple))',
 					foreground: 'hsl(var(--dark-purple-foreground))'
 				},
+				'light-purple': 'hsl(var(--light-purple))',
 				muted: {
 					DEFAULT: 'hsl(var(--muted))',
 					foreground: 'hsl(var(--muted-foreground))'

@@ -31,8 +31,9 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --dark-purple: 260 80% 25%;
+    --dark-purple: 258 85% 35%;
     --dark-purple-foreground: 0 0% 100%;
+    --light-purple: 258 70% 60%;
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
@@ -76,8 +77,9 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
 
-    --dark-purple: 260 80% 20%;
+    --dark-purple: 258 85% 30%;
     --dark-purple-foreground: 0 0% 100%;
+    --light-purple: 258 70% 65%;
 
     --border: 262 20% 20%;
     --input: 262 20% 18%;

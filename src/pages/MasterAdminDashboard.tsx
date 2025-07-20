@@ -29,7 +29,7 @@ import {
   Presentation,
   Users
 } from 'lucide-react';
-import C7LinkLogo from '@/components/C7LinkLogo';
+
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import PostCreator from '@/components/live-news/PostCreator';
@@ -725,7 +725,6 @@ const MasterAdminDashboard = () => {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-3 sm:py-4">
             <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-              <C7LinkLogo size="sm" />
               <div className="min-w-0 flex-1">
                 <h1 className="text-lg sm:text-xl font-bold text-purple-400 truncate">Master Admin</h1>
                 <p className="text-xs sm:text-sm text-gray-400 truncate">Admin Messages & Communications</p>
@@ -753,7 +752,7 @@ const MasterAdminDashboard = () => {
           className="mb-4"
         >
           <Settings size={16} className="mr-2" />
-          Edit Profile
+          Edit Event Profile
         </Button>
       </div>
 
@@ -761,25 +760,25 @@ const MasterAdminDashboard = () => {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-0 sm:py-2">
         <Tabs defaultValue="messages" className="w-full">
           <TabsList className="grid w-full grid-cols-5 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
-            <TabsTrigger value="messages" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
-              <MessageCircle size={14} />
-              <span>Messages</span>
+            <TabsTrigger value="messages" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <MessageCircle size={14} className="text-white" />
+              <span className="text-white">Messages</span>
             </TabsTrigger>
-            <TabsTrigger value="posts" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
-              <Plus size={14} />
-              <span>Posts</span>
+            <TabsTrigger value="posts" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <Plus size={14} className="text-white" />
+              <span className="text-white">Posts</span>
             </TabsTrigger>
-            <TabsTrigger value="survey" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
-              <BarChart3 size={14} />
-              <span>Survey</span>
+            <TabsTrigger value="survey" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <BarChart3 size={14} className="text-white" />
+              <span className="text-white">Survey</span>
             </TabsTrigger>
-            <TabsTrigger value="slides" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
-              <Presentation size={14} />
-              <span>Slides</span>
+            <TabsTrigger value="slides" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <Presentation size={14} className="text-white" />
+              <span className="text-white">Slides</span>
             </TabsTrigger>
-            <TabsTrigger value="meet" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
-              <Users size={14} />
-              <span>Meet</span>
+            <TabsTrigger value="meet" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <Users size={14} className="text-white" />
+              <span className="text-white">Meet</span>
             </TabsTrigger>
           </TabsList>
 
