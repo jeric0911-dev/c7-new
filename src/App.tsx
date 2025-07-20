@@ -39,6 +39,7 @@ import TestAdminMessaging from "./pages/TestAdminMessaging";
 import TestQRCode from "./pages/TestQRCode";
 import VideoUploadTest from "./pages/VideoUploadTest";
 import UserProfile from "./pages/UserProfile";
+import NewEventPage from "./pages/NewEventPage";
 
 import CheckYourEmail from "./pages/CheckYourEmail";
 
@@ -109,6 +110,11 @@ const App = () => {
               <Route path="/event/qr-code" element={
                 <ProtectedRoute>
                   <QRCodePage />
+                </ProtectedRoute>
+              } />
+              <Route path="/newevent" element={
+                <ProtectedRoute>
+                  <NewEventPage />
                 </ProtectedRoute>
               } />
               <Route path="/qr-scanner" element={
