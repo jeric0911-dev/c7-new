@@ -80,7 +80,88 @@ Will you be the next founder to pitch!?!`,
         timestamp: new Date()
       };
 
-      setPosts([demoliciousPost]);
+      // C7Link Pitch slides post
+      const c7LinkPitchPost: Post = {
+        id: 'c7link-pitch',
+        content: `C7Link Pitch - Download Slides
+
+🚀 A.I Powered Event Networking App
+
+Meet the right people, at the right time, in the right way.
+
+Key Features:
+• Missional Profiles
+• A.I Matchmaker  
+• Reusable Saved Messages
+• Meetup Request with Calendar
+• QR Code Contact Add
+• Search By Profession or Skills
+
+Download the complete presentation slides below!`,
+        files: [
+          {
+            url: '/lovable-uploads/65a6b683-b6ee-46b7-ba3b-339cf97e89bd.png',
+            type: 'image' as const,
+            name: 'c7link-slide-1.png'
+          },
+          {
+            url: '/lovable-uploads/68fddac2-8ca0-47a2-91e8-d3d1aaf7bbf9.png',
+            type: 'image' as const,
+            name: 'c7link-slide-2.png'
+          },
+          {
+            url: '/lovable-uploads/f9b21293-9c49-41f3-a715-859686cf6e33.png',
+            type: 'image' as const,
+            name: 'c7link-slide-3.png'
+          },
+          {
+            url: '/lovable-uploads/d9a63fbc-7531-4b46-a860-345e2c2e1620.png',
+            type: 'image' as const,
+            name: 'c7link-slide-4.png'
+          },
+          {
+            url: '/lovable-uploads/2647e8f5-ecab-4fb2-9262-c753ccac8162.png',
+            type: 'image' as const,
+            name: 'c7link-slide-5.png'
+          },
+          {
+            url: '/lovable-uploads/a249e206-20cf-49f5-9f60-6cd9a5e4a935.png',
+            type: 'image' as const,
+            name: 'c7link-slide-6.png'
+          },
+          {
+            url: '/lovable-uploads/08dbf462-7987-4356-a4a7-e2f9bcdadb6f.png',
+            type: 'image' as const,
+            name: 'c7link-slide-7.png'
+          },
+          {
+            url: '/lovable-uploads/e0f8dfb4-6f6c-4efb-a7f9-5aa299879570.png',
+            type: 'image' as const,
+            name: 'c7link-slide-8.png'
+          }
+        ],
+        timestamp: new Date(Date.now() - 3600000) // 1 hour ago
+      };
+
+      setPosts([demoliciousPost, c7LinkPitchPost]);
+
+      // Add sample survey
+      const sampleSurvey: Survey = {
+        id: 'sample-survey-1',
+        title: 'Event Feedback Survey',
+        description: 'Help us improve future events by sharing your feedback',
+        survey_type: 'multiple_choice',
+        options: [
+          'Excellent - exceeded expectations',
+          'Very Good - met expectations',
+          'Good - mostly satisfied',
+          'Fair - some improvements needed',
+          'Poor - significant improvements needed'
+        ],
+        created_at: new Date(Date.now() - 1800000).toISOString(), // 30 minutes ago
+        expires_at: null,
+        is_active: true
+      };
 
       // Load surveys from database
       try {
@@ -92,14 +173,17 @@ Will you be the next founder to pitch!?!`,
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        setSurveys((surveysData || []).map(survey => ({
+        const dbSurveys = (surveysData || []).map(survey => ({
           ...survey,
           options: Array.isArray(survey.options) 
             ? survey.options.map(opt => String(opt))
             : []
-        })));
+        }));
+        
+        setSurveys([sampleSurvey, ...dbSurveys]);
       } catch (error) {
         console.error('Error loading surveys:', error);
+        setSurveys([sampleSurvey]); // Use sample survey as fallback
       }
     };
 
