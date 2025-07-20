@@ -10,16 +10,16 @@ interface EventActionButtonsProps {
 
 const EventActionButtons = ({ activeButton, onCrowdClick, onAiMatchClick }: EventActionButtonsProps) => {
   return (
-    <div className="space-y-4 mb-8 px-6">
+    <div className="space-y-4 mb-8 px-4 sm:px-6">
       {/* Crowd and AI Match Buttons */}
-      <div className="flex gap-3">
+      <div className="flex gap-4 max-w-md mx-auto">
         <Button 
           variant="outline" 
           onClick={onCrowdClick} 
-          className={`flex-1 border-purple-400 py-4 text-lg font-semibold flex items-center gap-2 ${
+          className={`flex-1 py-4 text-lg font-semibold flex items-center justify-center gap-2 rounded-2xl ${
             activeButton === 'crowd' 
-              ? 'bg-purple-900 text-white hover:bg-purple-800 border-purple-400' 
-              : 'bg-purple-900 text-white hover:bg-purple-800 border-purple-400'
+              ? 'bg-purple-600/20 text-white hover:bg-purple-600/30 border-purple-400' 
+              : 'bg-purple-600/20 text-white hover:bg-purple-600/30 border-purple-400'
           }`}
         >
           <RefreshCcw size={20} />
@@ -29,10 +29,10 @@ const EventActionButtons = ({ activeButton, onCrowdClick, onAiMatchClick }: Even
         <Button 
           variant="outline" 
           onClick={onAiMatchClick} 
-          className={`flex-1 py-4 text-lg font-light flex items-center gap-2 ${
+          className={`flex-1 py-4 text-lg font-normal flex items-center justify-center gap-2 rounded-2xl ${
             activeButton === 'ai-match' 
-              ? 'bg-transparent text-white hover:bg-purple-950/20 border-purple-500' 
-              : 'bg-transparent text-white hover:bg-purple-950/20 border-purple-500'
+              ? 'bg-transparent text-white hover:bg-cyan-950/20 border-cyan-400' 
+              : 'bg-transparent text-white hover:bg-cyan-950/20 border-cyan-400'
           }`}
         >
           <RefreshCcw size={20} className="text-white" />

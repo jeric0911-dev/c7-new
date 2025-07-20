@@ -79,17 +79,17 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
   };
 
   return (
-    <Card className="bg-zinc-800/90 border-zinc-700/50 backdrop-blur-sm max-w-md mx-auto">
-      <CardContent className="p-4">
-        <div className="mb-4">
-          <div className="flex items-start gap-4 mb-3">
+    <Card className="bg-zinc-800/95 border-zinc-700/30 backdrop-blur-sm max-w-lg mx-auto rounded-2xl">
+      <CardContent className="p-6">
+        <div className="mb-6">
+          <div className="flex items-start gap-4 mb-4">
             <div className="relative flex-shrink-0">
               <Avatar
                 className="w-16 h-16 cursor-pointer hover:opacity-80 transition-opacity"
                 onClick={handleViewProfile}
               >
                 <AvatarImage src={profile.image} />
-                <AvatarFallback className="bg-muted text-muted-foreground">
+                <AvatarFallback className="bg-zinc-600 text-white">
                   {profile.name.split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
               </Avatar>
@@ -97,10 +97,10 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="text-card-foreground font-semibold text-lg cursor-pointer hover:text-purple-400 transition-colors" onClick={handleViewProfile}>
+                  <h3 className="text-white font-semibold text-xl cursor-pointer hover:text-purple-400 transition-colors" onClick={handleViewProfile}>
                     {profile.name}
                   </h3>
-                  <p className="text-purple-400 mb-2">{profile.profession}</p>
+                  <p className="text-purple-400 mb-3 text-base">{profile.profession}</p>
                 </div>
 
                 {/* 3-dot menu */}
@@ -111,14 +111,14 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
                       size="sm"
                       className="text-gray-400 hover:text-white p-1 flex-shrink-0"
                     >
-                      <MoreVertical size={16} />
+                      <MoreVertical size={20} />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-48 p-1">
+                  <PopoverContent className="w-48 p-1 bg-zinc-900 border-zinc-700">
                     <div className="flex flex-col">
                       <Button
                         variant="ghost"
-                        className="justify-start text-left h-auto p-2 text-sm"
+                        className="justify-start text-left h-auto p-2 text-sm text-white hover:bg-zinc-800"
                         onClick={handleViewProfile}
                       >
                         <User size={16} className="mr-2" />
@@ -126,7 +126,7 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
                       </Button>
                       <Button
                         variant="ghost"
-                        className="justify-start text-left h-auto p-2 text-sm"
+                        className="justify-start text-left h-auto p-2 text-sm text-white hover:bg-zinc-800"
                         onClick={handleReportAbuse}
                       >
                         Report Abuse or Block
@@ -134,7 +134,7 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
                       {isAdmin && (
                         <Button
                           variant="ghost"
-                          className="justify-start text-left h-auto p-2 text-sm text-red-600 hover:text-red-600"
+                          className="justify-start text-left h-auto p-2 text-sm text-red-400 hover:text-red-300 hover:bg-zinc-800"
                           onClick={handleRemoveUser}
                         >
                           Remove User
@@ -148,18 +148,33 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
           </div>
 
           {/* Mission statement flows under the entire top section */}
-          <p className="text-sm text-zinc-50">{profile.mission}</p>
+          <p className="text-white text-base leading-relaxed">{profile.mission}</p>
         </div>
 
         <div className="flex gap-4 justify-center">
-          <Button size="sm" variant="outline" className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold" onClick={handleMessage}>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="flex-1 bg-transparent border-purple-400 text-white hover:bg-purple-950/20 font-medium py-3 rounded-2xl" 
+            onClick={handleMessage}
+          >
             Message
           </Button>
-          <Button size="sm" variant="outline" className="flex-1 bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent font-bold" onClick={handleMeetupRequest}>
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="flex-1 bg-transparent border-purple-400 text-white hover:bg-purple-950/20 font-medium py-3 rounded-2xl" 
+            onClick={handleMeetupRequest}
+          >
             Meetup Request
           </Button>
-          <Button size="sm" variant="outline" className="bg-secondary border-purple-400 text-secondary-foreground hover:bg-accent px-2" onClick={() => onToggleFavorite(profile.id, profile.name)}>
-            <Heart size={25} fill={isFavorite ? '#a855f7' : 'none'} className={isFavorite ? 'text-purple-500' : ''} />
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="bg-transparent border-purple-400 text-white hover:bg-purple-950/20 px-4 py-3 rounded-2xl" 
+            onClick={() => onToggleFavorite(profile.id, profile.name)}
+          >
+            <Heart size={20} fill={isFavorite ? '#a855f7' : 'none'} className={isFavorite ? 'text-purple-500' : ''} />
           </Button>
         </div>
       </CardContent>
