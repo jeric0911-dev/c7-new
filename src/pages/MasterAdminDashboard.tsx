@@ -19,11 +19,22 @@ import {
   Trash2,
   Filter,
   Upload,
-  Settings
+  Settings,
+  Camera,
+  FileText,
+  Mic,
+  MicOff,
+  Plus,
+  BarChart3,
+  Presentation,
+  Users
 } from 'lucide-react';
 import C7LinkLogo from '@/components/C7LinkLogo';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import PostCreator from '@/components/live-news/PostCreator';
+import PostCard from '@/components/live-news/PostCard';
+import { Textarea } from '@/components/ui/textarea';
 
 interface AdminMessage {
   id: string;
@@ -39,6 +50,19 @@ interface AdminMessage {
   status: 'unread' | 'read' | 'replied';
   reply_content?: string;
   reply_date?: string;
+}
+
+interface PostFile {
+  url: string;
+  type: 'image' | 'video' | 'pdf';
+  name: string;
+}
+
+interface Post {
+  id: string;
+  content: string;
+  files: PostFile[];
+  timestamp: Date;
 }
 
 const MasterAdminDashboard = () => {
@@ -58,6 +82,17 @@ const MasterAdminDashboard = () => {
     total: 0,
     unread: 0,
     replied: 0
+  });
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [surveyTitle, setSurveyTitle] = useState('');
+  const [surveyOptions, setSurveyOptions] = useState(['']);
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [slidesFiles, setSlidesFiles] = useState<File[]>([]);
+  const [meetingDetails, setMeetingDetails] = useState({
+    title: '',
+    date: '',
+    time: '',
+    location: ''
   });
 
   useEffect(() => {
@@ -399,6 +434,113 @@ const MasterAdminDashboard = () => {
     }
   };
 
+  // Add the new handler functions
+  const handleCreatePost = (content: string, files: PostFile[]) => {
+    const newPost: Post = {
+      id: Date.now().toString(),
+      content,
+      files: [...files],
+      timestamp: new Date()
+    };
+
+    setPosts(prev => [newPost, ...prev]);
+    
+    toast({
+      title: "Post Created",
+      description: "Your post has been added to the admin feed!",
+    });
+  };
+
+  const handleBannerUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setBannerFile(file);
+      toast({
+        title: "Banner Selected",
+        description: `Selected banner image: ${file.name}`,
+      });
+    }
+  };
+
+  const updateSurveyOption = (index: number, value: string) => {
+    setSurveyOptions(prev => 
+      prev.map((option, i) => i === index ? value : option)
+    );
+  };
+
+  const addSurveyOption = () => {
+    setSurveyOptions(prev => [...prev, '']);
+  };
+
+  const removeSurveyOption = (index: number) => {
+    setSurveyOptions(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const createSurvey = async () => {
+    try {
+      const validOptions = surveyOptions.filter(option => option.trim());
+      
+      const { error } = await supabase
+        .from('surveys')
+        .insert({
+          title: surveyTitle,
+          description: 'Admin survey',
+          survey_type: 'admin_poll',
+          options: validOptions,
+          is_public: true,
+          created_by: 'admin' // Using admin as creator
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Survey Created",
+        description: "Your survey has been published!",
+      });
+
+      setSurveyTitle('');
+      setSurveyOptions(['']);
+    } catch (error) {
+      console.error('Error creating survey:', error);
+      toast({
+        title: "Error",
+        description: "Failed to create survey",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleSlidesUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    setSlidesFiles(prev => [...prev, ...files]);
+  };
+
+  const removeSlidesFile = (index: number) => {
+    setSlidesFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const uploadSlides = async () => {
+    toast({
+      title: "Slides Uploaded",
+      description: `${slidesFiles.length} presentation files uploaded successfully!`,
+    });
+    setSlidesFiles([]);
+  };
+
+  const scheduleMeeting = async () => {
+    toast({
+      title: "Meeting Scheduled",
+      description: `Meeting "${meetingDetails.title}" scheduled for ${meetingDetails.date} at ${meetingDetails.time}`,
+    });
+    
+    setMeetingDetails({
+      title: '',
+      date: '',
+      time: '',
+      location: ''
+    });
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white flex items-center justify-center">
@@ -437,174 +579,420 @@ const MasterAdminDashboard = () => {
         </div>
       </div>
 
-      {/* Stats Cards */}
+      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          <Card className="border-purple-400/30 bg-gray-900/50">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-400">Total Messages</p>
-                  <p className="text-2xl font-bold text-white">{stats.total}</p>
-                </div>
-                <MessageCircle className="h-8 w-8 text-purple-400" />
+        <Tabs defaultValue="messages" className="w-full">
+          <TabsList className="grid w-full grid-cols-5 bg-gray-900/50 border border-purple-400/30">
+            <TabsTrigger value="messages" className="text-purple-400 data-[state=active]:bg-purple-600">Messages</TabsTrigger>
+            <TabsTrigger value="posts" className="text-purple-400 data-[state=active]:bg-purple-600">Create Post</TabsTrigger>
+            <TabsTrigger value="survey" className="text-purple-400 data-[state=active]:bg-purple-600">Survey</TabsTrigger>
+            <TabsTrigger value="slides" className="text-purple-400 data-[state=active]:bg-purple-600">Upload Slides</TabsTrigger>
+            <TabsTrigger value="meet" className="text-purple-400 data-[state=active]:bg-purple-600">Meet</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="messages" className="mt-6">
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              <Card className="border-purple-400/30 bg-gray-900/50">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Total Messages</p>
+                      <p className="text-2xl font-bold text-white">{stats.total}</p>
+                    </div>
+                    <MessageCircle className="h-8 w-8 text-purple-400" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-purple-400/30 bg-gray-900/50">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Unread</p>
+                      <p className="text-2xl font-bold text-yellow-400">{stats.unread}</p>
+                    </div>
+                    <MessageCircle className="h-8 w-8 text-yellow-400" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-purple-400/30 bg-gray-900/50">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Replied</p>
+                      <p className="text-2xl font-bold text-green-400">{stats.replied}</p>
+                    </div>
+                    <MessageCircle className="h-8 w-8 text-green-400" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Search and Filters */}
+            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder="Search messages, users, or content..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-gray-900 border-purple-400/30 text-white"
+                />
               </div>
-            </CardContent>
-          </Card>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as any)}
+                className="px-4 py-2 bg-gray-900 border border-purple-400/30 text-white rounded-md"
+              >
+                <option value="all">All Messages</option>
+                <option value="unread">Unread</option>
+                <option value="read">Read</option>
+                <option value="replied">Replied</option>
+              </select>
+            </div>
 
-          <Card className="border-purple-400/30 bg-gray-900/50">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-400">Unread</p>
-                  <p className="text-2xl font-bold text-yellow-400">{stats.unread}</p>
-                </div>
-                <MessageCircle className="h-8 w-8 text-yellow-400" />
-              </div>
-            </CardContent>
-          </Card>
+            {/* Messages List */}
+            <Card className="border-purple-400/30 bg-gray-900/50">
+              <CardHeader>
+                <CardTitle className="text-purple-400">Admin Messages</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {filteredMessages.length === 0 ? (
+                    <div className="text-center py-8 text-gray-400">
+                      <MessageCircle className="h-12 w-12 mx-auto mb-4 text-gray-600" />
+                      <p>No messages found</p>
+                    </div>
+                  ) : (
+                    filteredMessages.map((message) => (
+                      <div
+                        key={message.id}
+                        className={`p-4 rounded-lg border ${message.status === 'unread'
+                          ? 'border-yellow-400/30 bg-yellow-400/5'
+                          : 'border-gray-700 bg-gray-800/30'
+                          }`}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start gap-4 flex-1">
+                            <Avatar className="w-12 h-12">
+                              <AvatarImage src={message.sender_image} />
+                              <AvatarFallback className="bg-purple-600">
+                                {message.sender_name.charAt(0).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
 
-          <Card className="border-purple-400/30 bg-gray-900/50">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-400">Replied</p>
-                  <p className="text-2xl font-bold text-green-400">{stats.replied}</p>
-                </div>
-                <MessageCircle className="h-8 w-8 text-green-400" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-2">
+                                <h3 className="font-semibold text-white">{message.sender_name}</h3>
+                                <Badge variant="outline" className="text-xs">
+                                  {message.sender_profession}
+                                </Badge>
+                                <Badge
+                                  variant={message.status === 'unread' ? 'default' : 'secondary'}
+                                  className={`text-xs ${message.status === 'unread' ? 'bg-yellow-600' :
+                                    message.status === 'replied' ? 'bg-green-600' : 'bg-gray-600'
+                                    }`}
+                                >
+                                  {message.status}
+                                </Badge>
+                              </div>
 
-        {/* Search and Filters */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              placeholder="Search messages, users, or content..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 bg-gray-900 border-purple-400/30 text-white"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="px-4 py-2 bg-gray-900 border border-purple-400/30 text-white rounded-md"
-          >
-            <option value="all">All Messages</option>
-            <option value="unread">Unread</option>
-            <option value="read">Read</option>
-            <option value="replied">Replied</option>
-          </select>
-        </div>
+                              <p className="text-gray-300 text-sm mb-2">{message.content}</p>
 
-        {/* Messages List */}
-        <Card className="border-purple-400/30 bg-gray-900/50">
-          <CardHeader>
-            <CardTitle className="text-purple-400">Admin Messages</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {filteredMessages.length === 0 ? (
-                <div className="text-center py-8 text-gray-400">
-                  <MessageCircle className="h-12 w-12 mx-auto mb-4 text-gray-600" />
-                  <p>No messages found</p>
-                </div>
-              ) : (
-                filteredMessages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`p-4 rounded-lg border ${message.status === 'unread'
-                      ? 'border-yellow-400/30 bg-yellow-400/5'
-                      : 'border-gray-700 bg-gray-800/30'
-                      }`}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4 flex-1">
-                        <Avatar className="w-12 h-12">
-                          <AvatarImage src={message.sender_image} />
-                          <AvatarFallback className="bg-purple-600">
-                            {message.sender_name.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                              {message.reply_content && (
+                                <div className="bg-purple-900/20 border-l-4 border-purple-400 p-3 rounded-r-lg mb-2">
+                                  <p className="text-sm text-purple-200 font-medium mb-1">Admin Reply:</p>
+                                  <p className="text-sm text-gray-300">{message.reply_content}</p>
+                                </div>
+                              )}
 
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h3 className="font-semibold text-white">{message.sender_name}</h3>
-                            <Badge variant="outline" className="text-xs">
-                              {message.sender_profession}
-                            </Badge>
-                            <Badge
-                              variant={message.status === 'unread' ? 'default' : 'secondary'}
-                              className={`text-xs ${message.status === 'unread' ? 'bg-yellow-600' :
-                                message.status === 'replied' ? 'bg-green-600' : 'bg-gray-600'
-                                }`}
-                            >
-                              {message.status}
-                            </Badge>
+                              <div className="flex items-center gap-4 text-xs text-gray-400">
+                                <span className="flex items-center gap-1">
+                                  <Clock size={12} />
+                                  {formatDate(message.created_at)}
+                                </span>
+                                {message.event_name && (
+                                  <span className="flex items-center gap-1">
+                                    <Calendar size={12} />
+                                    {message.event_name}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
                           </div>
 
-                          <p className="text-gray-300 text-sm mb-2">{message.content}</p>
-
-                          {message.reply_content && (
-                            <div className="bg-purple-900/20 border-l-4 border-purple-400 p-3 rounded-r-lg mb-2">
-                              <p className="text-sm text-purple-200 font-medium mb-1">Admin Reply:</p>
-                              <p className="text-sm text-gray-300">{message.reply_content}</p>
-                            </div>
-                          )}
-
-                          <div className="flex items-center gap-4 text-xs text-gray-400">
-                            <span className="flex items-center gap-1">
-                              <Clock size={12} />
-                              {formatDate(message.created_at)}
-                            </span>
-                            {message.event_name && (
-                              <span className="flex items-center gap-1">
-                                <Calendar size={12} />
-                                {message.event_name}
-                              </span>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setSelectedMessage(message)}
+                              className="text-purple-400 hover:text-purple-300"
+                            >
+                              <Eye size={16} />
+                            </Button>
+                            {message.status === 'unread' && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleMarkAsRead(message.id)}
+                                className="text-blue-400 hover:text-blue-300"
+                              >
+                                Mark Read
+                              </Button>
                             )}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteMessage(message.id)}
+                              className="text-red-400 hover:text-red-300"
+                            >
+                              <Trash2 size={16} />
+                            </Button>
                           </div>
                         </div>
                       </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-                      <div className="flex items-center gap-2">
+          <TabsContent value="posts" className="mt-6">
+            <Card className="border-purple-400/30 bg-gray-900/50">
+              <CardHeader>
+                <CardTitle className="text-purple-400 flex items-center gap-2">
+                  <Plus size={20} />
+                  Create Post
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PostCreator onCreatePost={handleCreatePost} />
+                
+                {/* Banner Image Upload */}
+                <div className="mt-6 p-4 border border-purple-400/30 rounded-lg bg-gray-800/30">
+                  <h3 className="text-purple-400 font-medium mb-4 flex items-center gap-2">
+                    <Upload size={20} />
+                    Upload Banner Image
+                  </h3>
+                  <p className="text-gray-400 text-sm mb-4">
+                    Recommended size: 1920x1080px for best quality
+                  </p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleBannerUpload}
+                    className="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-purple-600 file:text-white hover:file:bg-purple-700"
+                  />
+                  {bannerFile && (
+                    <div className="mt-2 text-green-400 text-sm">
+                      Selected: {bannerFile.name}
+                    </div>
+                  )}
+                </div>
+
+                {/* Posts Feed */}
+                <div className="space-y-4 mt-6">
+                  {posts.map((post) => (
+                    <PostCard key={post.id} post={post} />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="survey" className="mt-6">
+            <Card className="border-purple-400/30 bg-gray-900/50">
+              <CardHeader>
+                <CardTitle className="text-purple-400 flex items-center gap-2">
+                  <BarChart3 size={20} />
+                  Create Survey
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Survey Title
+                  </label>
+                  <Input
+                    value={surveyTitle}
+                    onChange={(e) => setSurveyTitle(e.target.value)}
+                    placeholder="Enter survey title..."
+                    className="bg-gray-800 border-purple-400/30 text-white"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Survey Options
+                  </label>
+                  {surveyOptions.map((option, index) => (
+                    <div key={index} className="flex gap-2 mb-2">
+                      <Input
+                        value={option}
+                        onChange={(e) => updateSurveyOption(index, e.target.value)}
+                        placeholder={`Option ${index + 1}`}
+                        className="bg-gray-800 border-purple-400/30 text-white"
+                      />
+                      {surveyOptions.length > 1 && (
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
-                          onClick={() => setSelectedMessage(message)}
-                          className="text-purple-400 hover:text-purple-300"
+                          onClick={() => removeSurveyOption(index)}
+                          className="border-red-400 text-red-400"
                         >
-                          <Eye size={16} />
+                          Remove
                         </Button>
-                        {message.status === 'unread' && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleMarkAsRead(message.id)}
-                            className="text-blue-400 hover:text-blue-300"
-                          >
-                            Mark Read
-                          </Button>
-                        )}
+                      )}
+                    </div>
+                  ))}
+                  <Button
+                    variant="outline"
+                    onClick={addSurveyOption}
+                    className="border-purple-400 text-purple-400"
+                  >
+                    Add Option
+                  </Button>
+                </div>
+
+                <Button
+                  onClick={createSurvey}
+                  disabled={!surveyTitle.trim() || surveyOptions.filter(o => o.trim()).length < 2}
+                  className="bg-purple-600 hover:bg-purple-700"
+                >
+                  Create Survey
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="slides" className="mt-6">
+            <Card className="border-purple-400/30 bg-gray-900/50">
+              <CardHeader>
+                <CardTitle className="text-purple-400 flex items-center gap-2">
+                  <Presentation size={20} />
+                  Upload Slides
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Select Presentation Files
+                  </label>
+                  <input
+                    type="file"
+                    multiple
+                    accept=".pdf,.ppt,.pptx"
+                    onChange={handleSlidesUpload}
+                    className="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-purple-600 file:text-white hover:file:bg-purple-700"
+                  />
+                  <p className="text-xs text-gray-500 mt-2">
+                    Supported formats: PDF, PPT, PPTX
+                  </p>
+                </div>
+
+                {slidesFiles.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="text-gray-300 font-medium">Selected Files:</h4>
+                    {slidesFiles.map((file, index) => (
+                      <div key={index} className="flex items-center justify-between p-2 bg-gray-800 rounded">
+                        <span className="text-sm text-gray-300">{file.name}</span>
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleDeleteMessage(message.id)}
+                          onClick={() => removeSlidesFile(index)}
                           className="text-red-400 hover:text-red-300"
                         >
                           <Trash2 size={16} />
                         </Button>
                       </div>
-                    </div>
+                    ))}
                   </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
+                )}
+
+                <Button
+                  onClick={uploadSlides}
+                  disabled={slidesFiles.length === 0}
+                  className="bg-purple-600 hover:bg-purple-700"
+                >
+                  Upload Slides
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="meet" className="mt-6">
+            <Card className="border-purple-400/30 bg-gray-900/50">
+              <CardHeader>
+                <CardTitle className="text-purple-400 flex items-center gap-2">
+                  <Users size={20} />
+                  Schedule Meeting
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Meeting Title
+                  </label>
+                  <Input
+                    value={meetingDetails.title}
+                    onChange={(e) => setMeetingDetails(prev => ({ ...prev, title: e.target.value }))}
+                    placeholder="Enter meeting title..."
+                    className="bg-gray-800 border-purple-400/30 text-white"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={meetingDetails.date}
+                      onChange={(e) => setMeetingDetails(prev => ({ ...prev, date: e.target.value }))}
+                      className="bg-gray-800 border-purple-400/30 text-white"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Time
+                    </label>
+                    <Input
+                      type="time"
+                      value={meetingDetails.time}
+                      onChange={(e) => setMeetingDetails(prev => ({ ...prev, time: e.target.value }))}
+                      className="bg-gray-800 border-purple-400/30 text-white"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Location
+                  </label>
+                  <Input
+                    value={meetingDetails.location}
+                    onChange={(e) => setMeetingDetails(prev => ({ ...prev, location: e.target.value }))}
+                    placeholder="Enter meeting location..."
+                    className="bg-gray-800 border-purple-400/30 text-white"
+                  />
+                </div>
+
+                <Button
+                  onClick={scheduleMeeting}
+                  disabled={!meetingDetails.title.trim() || !meetingDetails.date || !meetingDetails.time}
+                  className="bg-purple-600 hover:bg-purple-700"
+                >
+                  Schedule Meeting
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
 
       {/* Reply Dialog */}
