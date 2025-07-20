@@ -86,6 +86,10 @@ const MasterAdminDashboard = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [slidesFiles, setSlidesFiles] = useState<File[]>([]);
+  const [slidesDetails, setSlidesDetails] = useState({
+    title: '',
+    presenterProfileLink: ''
+  });
   const [meetingDetails, setMeetingDetails] = useState({
     title: '',
     date: '',
@@ -675,11 +679,21 @@ const MasterAdminDashboard = () => {
   };
 
   const uploadSlides = async () => {
+    if (!slidesDetails.title.trim()) {
+      toast({
+        title: "Title Required",
+        description: "Please enter a presentation title",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     toast({
       title: "Slides Uploaded",
-      description: `${slidesFiles.length} presentation files uploaded successfully!`,
+      description: `"${slidesDetails.title}" with ${slidesFiles.length} files uploaded successfully!`,
     });
     setSlidesFiles([]);
+    setSlidesDetails({ title: '', presenterProfileLink: '' });
   };
 
   const scheduleMeeting = async () => {
@@ -718,15 +732,6 @@ const MasterAdminDashboard = () => {
               </div>
             </div>
             <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowProfileSettings(true)}
-                className="border-purple-400 text-purple-400 text-xs sm:text-sm px-2 sm:px-4"
-              >
-                <Settings size={14} className="sm:mr-2" />
-                <span className="hidden sm:inline">Profile Settings</span>
-              </Button>
               <Button 
                 variant="destructive" 
                 size="sm"
@@ -740,8 +745,20 @@ const MasterAdminDashboard = () => {
         </div>
       </div>
 
+      {/* Edit Profile Button */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4">
+        <Button
+          variant="outline"
+          onClick={() => setShowProfileSettings(true)}
+          className="border-purple-400 text-purple-400 hover:bg-purple-600 hover:text-white mb-4"
+        >
+          <Settings size={16} className="mr-2" />
+          Edit Profile
+        </Button>
+      </div>
+
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-0 sm:py-2">
         <Tabs defaultValue="messages" className="w-full">
           <TabsList className="grid w-full grid-cols-5 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
             <TabsTrigger value="messages" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
@@ -817,16 +834,40 @@ const MasterAdminDashboard = () => {
                   className="pl-10 bg-gray-900 border-purple-400/30 text-white text-sm"
                 />
               </div>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as any)}
-                className="px-3 py-2 bg-gray-900 border border-purple-400/30 text-white rounded-md text-sm w-full sm:w-auto"
-              >
-                <option value="all">All Messages</option>
-                <option value="unread">Unread</option>
-                <option value="read">Read</option>
-                <option value="replied">Replied</option>
-              </select>
+              <div className="flex gap-2 flex-wrap">
+                <Button
+                  variant={statusFilter === 'all' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setStatusFilter('all')}
+                  className={statusFilter === 'all' ? 'bg-purple-600 text-white' : 'border-purple-400 text-purple-400'}
+                >
+                  All Messages
+                </Button>
+                <Button
+                  variant={statusFilter === 'unread' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setStatusFilter('unread')}
+                  className={statusFilter === 'unread' ? 'bg-yellow-600 text-white' : 'border-yellow-400 text-yellow-400'}
+                >
+                  Unread
+                </Button>
+                <Button
+                  variant={statusFilter === 'read' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setStatusFilter('read')}
+                  className={statusFilter === 'read' ? 'bg-blue-600 text-white' : 'border-blue-400 text-blue-400'}
+                >
+                  Read
+                </Button>
+                <Button
+                  variant={statusFilter === 'replied' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setStatusFilter('replied')}
+                  className={statusFilter === 'replied' ? 'bg-green-600 text-white' : 'border-green-400 text-green-400'}
+                >
+                  Replied
+                </Button>
+              </div>
             </div>
 
             {/* Messages List */}
@@ -975,12 +1016,12 @@ const MasterAdminDashboard = () => {
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <Button
-                      variant={surveyType === 'multiple_choice' ? 'default' : 'outline'}
+                      variant={surveyType === 'multiple_choice' ? 'default' : 'secondary'}
                       onClick={() => setSurveyType('multiple_choice')}
                       className={`p-4 h-auto flex flex-col items-center gap-2 ${
                         surveyType === 'multiple_choice' 
-                          ? 'bg-purple-600 border-purple-400' 
-                          : 'border-purple-400 text-purple-400'
+                          ? 'bg-purple-600 border-purple-400 text-white' 
+                          : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'
                       }`}
                     >
                       <BarChart3 size={24} />
@@ -988,12 +1029,12 @@ const MasterAdminDashboard = () => {
                     </Button>
                     
                     <Button
-                      variant={surveyType === 'feedback' ? 'default' : 'outline'}
+                      variant={surveyType === 'feedback' ? 'default' : 'secondary'}
                       onClick={() => setSurveyType('feedback')}
                       className={`p-4 h-auto flex flex-col items-center gap-2 ${
                         surveyType === 'feedback' 
-                          ? 'bg-purple-600 border-purple-400' 
-                          : 'border-purple-400 text-purple-400'
+                          ? 'bg-purple-600 border-purple-400 text-white' 
+                          : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'
                       }`}
                     >
                       <FileText size={24} />
@@ -1001,12 +1042,12 @@ const MasterAdminDashboard = () => {
                     </Button>
                     
                     <Button
-                      variant={surveyType === 'yes_no_maybe' ? 'default' : 'outline'}
+                      variant={surveyType === 'yes_no_maybe' ? 'default' : 'secondary'}
                       onClick={() => setSurveyType('yes_no_maybe')}
                       className={`p-4 h-auto flex flex-col items-center gap-2 ${
                         surveyType === 'yes_no_maybe' 
-                          ? 'bg-purple-600 border-purple-400' 
-                          : 'border-purple-400 text-purple-400'
+                          ? 'bg-purple-600 border-purple-400 text-white' 
+                          : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'
                       }`}
                     >
                       <User size={24} />
@@ -1014,12 +1055,12 @@ const MasterAdminDashboard = () => {
                     </Button>
                     
                     <Button
-                      variant={surveyType === 'graph_dials' ? 'default' : 'outline'}
+                      variant={surveyType === 'graph_dials' ? 'default' : 'secondary'}
                       onClick={() => setSurveyType('graph_dials')}
                       className={`p-4 h-auto flex flex-col items-center gap-2 ${
                         surveyType === 'graph_dials' 
-                          ? 'bg-purple-600 border-purple-400' 
-                          : 'border-purple-400 text-purple-400'
+                          ? 'bg-purple-600 border-purple-400 text-white' 
+                          : 'bg-gray-800 border-gray-600 text-gray-300 hover:bg-gray-700'
                       }`}
                     >
                       <Settings size={24} />
@@ -1195,6 +1236,33 @@ const MasterAdminDashboard = () => {
               <CardContent className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Presentation Title
+                  </label>
+                  <Input
+                    value={slidesDetails.title}
+                    onChange={(e) => setSlidesDetails(prev => ({ ...prev, title: e.target.value }))}
+                    placeholder="Enter presentation title..."
+                    className="bg-gray-800 border-purple-400/30 text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Presenter Profile Link (Optional)
+                  </label>
+                  <Input
+                    value={slidesDetails.presenterProfileLink}
+                    onChange={(e) => setSlidesDetails(prev => ({ ...prev, presenterProfileLink: e.target.value }))}
+                    placeholder="Link to presenter's profile for messaging..."
+                    className="bg-gray-800 border-purple-400/30 text-white"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Users can click this link to message the presenter directly
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Select Presentation Files
                   </label>
                   <input
@@ -1230,7 +1298,7 @@ const MasterAdminDashboard = () => {
 
                 <Button
                   onClick={uploadSlides}
-                  disabled={slidesFiles.length === 0}
+                  disabled={slidesFiles.length === 0 || !slidesDetails.title.trim()}
                   className="bg-purple-600 hover:bg-purple-700"
                 >
                   Upload Slides
