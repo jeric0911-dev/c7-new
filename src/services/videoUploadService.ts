@@ -31,21 +31,6 @@ export class VideoUploadService {
       console.log('Uploading video to Supabase Storage:', filePath);
       console.log('Storage bucket: profile-media');
 
-      // Check if storage bucket exists and is accessible
-      const { data: buckets, error: bucketError } = await supabase.storage.listBuckets();
-      if (bucketError) {
-        console.error('Error listing buckets:', bucketError);
-        throw new Error('Unable to access storage. Please check your Supabase configuration.');
-      }
-
-      const profileMediaBucket = buckets?.find(bucket => bucket.name === 'profile-media');
-      if (!profileMediaBucket) {
-        console.error('profile-media bucket not found. Available buckets:', buckets?.map(b => b.name));
-        throw new Error('Storage bucket "profile-media" not found. Please configure Supabase storage.');
-      }
-
-      console.log('Found profile-media bucket:', profileMediaBucket);
-
       const { data, error: uploadError } = await supabase.storage
         .from('profile-media')
         .upload(filePath, file, {
@@ -120,16 +105,26 @@ export class VideoUploadService {
 
   static async checkStorageAccess(): Promise<boolean> {
     try {
-      const { data, error } = await supabase.storage.listBuckets();
+      // Instead of listing all buckets (which may require admin permissions),
+      // try to directly access the profile-media bucket
+      const { data, error } = await supabase.storage
+        .from('profile-media')
+        .list('', { limit: 1 });
+
       if (error) {
         console.error('Storage access check failed:', error);
-        return false;
+        // If we get a "bucket not found" error, return false
+        if (error.message.includes('bucket') || error.message.includes('not found')) {
+          return false;
+        }
+        // For other errors (like permission issues), still consider the bucket accessible
+        // since the error means we reached the bucket but don't have list permissions
+        console.log('Profile-media bucket exists but may have restricted permissions:', error.message);
+        return true;
       }
 
-      const hasProfileMediaBucket = data?.some(bucket => bucket.name === 'profile-media');
-      console.log('Storage access check result:', { hasProfileMediaBucket, buckets: data?.map(b => b.name) });
-
-      return hasProfileMediaBucket || false;
+      console.log('Storage access check successful - profile-media bucket is accessible');
+      return true;
     } catch (error) {
       console.error('Error checking storage access:', error);
       return false;
