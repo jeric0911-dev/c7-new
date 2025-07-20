@@ -5,7 +5,9 @@ import { ArrowLeft, Newspaper } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PostCard from '@/components/live-news/PostCard';
 import PostComposer from '@/components/live-news/PostComposer';
+import SurveyCard from '@/components/live-news/SurveyCard';
 import FloatingQRButton from '@/components/FloatingQRButton';
+import { supabase } from '@/integrations/supabase/client';
 
 interface PostFile {
   url: string;
@@ -21,15 +23,37 @@ interface Post {
   isWelcomePost?: boolean;
 }
 
+interface Survey {
+  id: string;
+  title: string;
+  description?: string;
+  survey_type: string;
+  options: string[];
+  created_at: string;
+  expires_at?: string;
+  is_active: boolean;
+}
+
+interface FeedItem {
+  id: string;
+  type: 'post' | 'survey';
+  timestamp: Date;
+  data: Post | Survey;
+}
+
 const News = () => {
   const navigate = useNavigate();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [surveys, setSurveys] = useState<Survey[]>([]);
+  const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
 
-  // Load posts - replace with new Demolicious event post
+  // Load posts and surveys
   useEffect(() => {
-    const demoliciousPost: Post = {
-      id: 'demolicious-event',
-      content: `Join us at the next Demolicious!
+    const loadFeedData = async () => {
+      // Load demo post
+      const demoliciousPost: Post = {
+        id: 'demolicious-event',
+        content: `Join us at the next Demolicious!
 
 Details
 AUGUST Demolicious will be at the westside UpStart Collective location!
@@ -48,16 +72,61 @@ Teams Pitching:
 TBD
 
 Will you be the next founder to pitch!?!`,
-      files: [{
-        url: '/lovable-uploads/4c532dd0-1e42-430c-9b95-3e471050ed96.png',
-        type: 'image' as const,
-        name: 'demolicious-event-header.png'
-      }],
-      timestamp: new Date()
+        files: [{
+          url: '/lovable-uploads/4c532dd0-1e42-430c-9b95-3e471050ed96.png',
+          type: 'image' as const,
+          name: 'demolicious-event-header.png'
+        }],
+        timestamp: new Date()
+      };
+
+      setPosts([demoliciousPost]);
+
+      // Load surveys from database
+      try {
+        const { data: surveysData, error } = await supabase
+          .from('surveys')
+          .select('*')
+          .eq('is_public', true)
+          .eq('is_active', true)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        setSurveys((surveysData || []).map(survey => ({
+          ...survey,
+          options: Array.isArray(survey.options) 
+            ? survey.options.map(opt => String(opt))
+            : []
+        })));
+      } catch (error) {
+        console.error('Error loading surveys:', error);
+      }
     };
 
-    setPosts([demoliciousPost]);
+    loadFeedData();
   }, []);
+
+  // Merge posts and surveys into unified feed
+  useEffect(() => {
+    const allItems: FeedItem[] = [
+      ...posts.map(post => ({
+        id: post.id,
+        type: 'post' as const,
+        timestamp: post.timestamp,
+        data: post
+      })),
+      ...surveys.map(survey => ({
+        id: survey.id,
+        type: 'survey' as const,
+        timestamp: new Date(survey.created_at),
+        data: survey
+      }))
+    ];
+
+    // Sort by timestamp (newest first)
+    allItems.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+    setFeedItems(allItems);
+  }, [posts, surveys]);
 
   const handleCreatePost = (content: string, files: PostFile[]) => {
     const newPost: Post = {
@@ -119,17 +188,21 @@ Will you be the next founder to pitch!?!`,
           isAlwaysVisible={true}
         />
 
-        {/* Posts Feed */}
+        {/* Unified Feed */}
         <div className="space-y-4">
-          {posts.length > 0 ? (
-            posts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))
+          {feedItems.length > 0 ? (
+            feedItems.map((item) => {
+              if (item.type === 'post') {
+                return <PostCard key={item.id} post={item.data as Post} />;
+              } else {
+                return <SurveyCard key={item.id} survey={item.data as Survey} />;
+              }
+            })
           ) : (
             <div className="text-center py-8 sm:py-12">
               <Newspaper size={48} className="text-gray-500 mx-auto mb-3" />
-              <h3 className="text-lg sm:text-xl font-semibold text-gray-300 mb-2">No posts yet</h3>
-              <p className="text-gray-500 text-sm sm:text-base">Check back later for event updates and announcements.</p>
+              <h3 className="text-lg sm:text-xl font-semibold text-gray-300 mb-2">No content yet</h3>
+              <p className="text-gray-500 text-sm sm:text-base">Check back later for event updates, announcements, and surveys.</p>
             </div>
           )}
         </div>

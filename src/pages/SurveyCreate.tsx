@@ -143,7 +143,7 @@ const SurveyCreate = () => {
           is_public: true,
           is_active: true,
           expires_at: expiresAt.toISOString(),
-          created_by: 'temp-user-id' // TODO: Replace with actual user ID
+          created_by: (await supabase.auth.getUser()).data.user?.id || 'anonymous'
         })
         .select()
         .single();

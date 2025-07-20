@@ -270,6 +270,80 @@ export type Database = {
           },
         ]
       }
+      survey_responses: {
+        Row: {
+          id: string
+          response_data: Json
+          submitted_at: string
+          survey_id: string
+          user_id: string | null
+        }
+        Insert: {
+          id?: string
+          response_data: Json
+          submitted_at?: string
+          survey_id: string
+          user_id?: string | null
+        }
+        Update: {
+          id?: string
+          response_data?: Json
+          submitted_at?: string
+          survey_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      surveys: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          is_public: boolean | null
+          options: Json | null
+          survey_type: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_public?: boolean | null
+          options?: Json | null
+          survey_type: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_public?: boolean | null
+          options?: Json | null
+          survey_type?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_contacts: {
         Row: {
           contact_id: string
