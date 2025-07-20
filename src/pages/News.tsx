@@ -165,11 +165,6 @@ Download the complete presentation slides below!`,
             name: 'c7link-slide-1.png'
           },
           {
-            url: '/lovable-uploads/68fddac2-8ca0-47a2-91e8d3d1aaf7bbf9.png',
-            type: 'image' as const,
-            name: 'c7link-slide-2.png'
-          },
-          {
             url: '/lovable-uploads/f9b21293-9c49-41f3-a715-859686cf6e33.png',
             type: 'image' as const,
             name: 'c7link-slide-3.png'
@@ -357,15 +352,6 @@ Download the complete presentation slides below!`,
           )}
         </div>
 
-        {/* Link to Live News Stream */}
-        <div className="mt-6 sm:mt-8 text-center">
-          <Button
-            onClick={() => navigate('/livenewsstream')}
-            className="bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base px-4 sm:px-6"
-          >
-            View Live News Stream
-          </Button>
-        </div>
       </div>
 
       {/* Floating QR Scanner Button */}
