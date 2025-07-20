@@ -12,9 +12,9 @@ interface PresetMessagesProps {
 
 const PresetMessages = ({ onPresetMessage, onQuickMessage, savedMessage, onDeleteSavedMessage }: PresetMessagesProps) => {
   const presetMessages = [
-    "Do you have time to meet now?",
-    "Can we meet some time today?",
-    "When would be a good time to connect?"
+    "Can you send me the slides for the presentation?",
+    "I'd love to meetup soon to hear more about you and your vision.",
+    "Can you send me the time schedule?"
   ];
 
   return (

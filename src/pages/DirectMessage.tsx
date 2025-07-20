@@ -21,10 +21,10 @@ const DirectMessage = () => {
   const contactFromState = location.state?.contact;
   const contact = contactFromState || {
     id: '1',
-    name: 'Sarah Chen',
-    profession: 'Software Developer',
-    image: 'https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=150&h=150&fit=crop&crop=face',
-    mission: 'Passionate about creating innovative solutions that bridge the gap between technology and human needs. I believe in building software that makes a meaningful impact on people\'s lives.'
+    name: 'Event Admin',
+    profession: 'Event Coordinator',
+    image: '/lovable-uploads/4d4acebc-dec6-420d-a033-f3a717205523.png',
+    mission: ''
   };
 
   const handlePresetMessage = (message: string) => {
