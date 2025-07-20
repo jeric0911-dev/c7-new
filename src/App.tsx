@@ -9,7 +9,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Index from "./pages/Index";
 import ProfileUpload from "./pages/ProfileUpload";
-import EventPage from "./pages/EventPage";
+
 import EventCreate from "./pages/EventCreate";
 import QRCodePage from "./pages/QRCode";
 import QRCodeScanner from "./pages/QRCodeScanner";
@@ -99,7 +99,7 @@ const App = () => {
               } />
               <Route path="/event" element={
                 <ProtectedRoute>
-                  <EventPage />
+                  <NewEventPage />
                 </ProtectedRoute>
               } />
               <Route path="/event/create" element={
