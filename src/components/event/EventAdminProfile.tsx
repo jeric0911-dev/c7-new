@@ -9,7 +9,7 @@ const EventAdminProfile = () => {
       <Label className="text-foreground">Event Admin</Label>
       <div className="flex items-center gap-3 p-3 bg-secondary/20 rounded-lg border border-border">
         <Avatar className="w-10 h-10">
-          <AvatarImage src="" />
+          <AvatarImage src="/lovable-uploads/d872e2c7-a005-445c-b250-e3cd5510028d.png" />
           <AvatarFallback className="bg-muted text-muted-foreground">
             <User size={12} />
           </AvatarFallback>
