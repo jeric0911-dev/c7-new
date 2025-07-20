@@ -179,6 +179,12 @@ Will you be the next founder to pitch!?!`,
           >
             Upload Slides
           </Button>
+          <Button 
+            variant="outline" 
+            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white text-sm whitespace-nowrap"
+          >
+            Meet
+          </Button>
         </div>
 
         {/* Facebook-style Post Composer - Always Visible */}
