@@ -632,25 +632,31 @@ const MasterAdminDashboard = () => {
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white">
       {/* Header */}
       <div className="border-b border-purple-400/30 bg-gray-900/50 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-3 sm:py-4">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
               <C7LinkLogo size="sm" />
-              <div>
-                <h1 className="text-xl font-bold text-purple-400">Master Admin Dashboard</h1>
-                <p className="text-sm text-gray-400">All Admin Messages & User Communications</p>
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg sm:text-xl font-bold text-purple-400 truncate">Master Admin</h1>
+                <p className="text-xs sm:text-sm text-gray-400 truncate">Admin Messages & Communications</p>
               </div>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
               <Button
                 variant="outline"
+                size="sm"
                 onClick={() => setShowProfileSettings(true)}
-                className="border-purple-400 text-purple-400"
+                className="border-purple-400 text-purple-400 text-xs sm:text-sm px-2 sm:px-4"
               >
-                <Settings size={16} className="mr-2" />
-                Profile Settings
+                <Settings size={14} className="sm:mr-2" />
+                <span className="hidden sm:inline">Profile Settings</span>
               </Button>
-              <Button variant="destructive" onClick={handleLogout}>
+              <Button 
+                variant="destructive" 
+                size="sm"
+                onClick={handleLogout}
+                className="text-xs sm:text-sm px-2 sm:px-4"
+              >
                 Logout
               </Button>
             </div>
@@ -659,71 +665,104 @@ const MasterAdminDashboard = () => {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <Tabs defaultValue="messages" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 bg-gray-900/50 border border-purple-400/30">
-            <TabsTrigger value="messages" className="text-purple-400 data-[state=active]:bg-purple-600">Messages</TabsTrigger>
-            <TabsTrigger value="posts" className="text-purple-400 data-[state=active]:bg-purple-600">Create Post</TabsTrigger>
-            <TabsTrigger value="survey" className="text-purple-400 data-[state=active]:bg-purple-600">Survey</TabsTrigger>
-            <TabsTrigger value="slides" className="text-purple-400 data-[state=active]:bg-purple-600">Upload Slides</TabsTrigger>
-            <TabsTrigger value="meet" className="text-purple-400 data-[state=active]:bg-purple-600">Meet</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 bg-gray-900/50 border border-purple-400/30 h-auto">
+            <TabsTrigger value="messages" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3">
+              <MessageCircle size={16} className="sm:mr-2" />
+              <span className="hidden sm:inline">Messages</span>
+              <span className="sm:hidden">Msgs</span>
+            </TabsTrigger>
+            <TabsTrigger value="posts" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3">
+              <Plus size={16} className="sm:mr-2" />
+              <span className="hidden sm:inline">Create Post</span>
+              <span className="sm:hidden">Post</span>
+            </TabsTrigger>
+            <TabsTrigger value="survey" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 hidden sm:flex">
+              <BarChart3 size={16} className="sm:mr-2" />
+              Survey
+            </TabsTrigger>
+            <TabsTrigger value="slides" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 hidden sm:flex">
+              <Presentation size={16} className="sm:mr-2" />
+              Slides
+            </TabsTrigger>
+            <TabsTrigger value="meet" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 hidden sm:flex">
+              <Users size={16} className="sm:mr-2" />
+              Meet
+            </TabsTrigger>
+            {/* Mobile dropdown for additional tabs */}
+            <div className="sm:hidden">
+              <select 
+                className="w-full bg-gray-900 border border-purple-400/30 text-purple-400 rounded text-xs py-2 px-1"
+                onChange={(e) => {
+                  const tabs = document.querySelector('[role="tablist"]');
+                  const trigger = tabs?.querySelector(`[value="${e.target.value}"]`) as HTMLElement;
+                  trigger?.click();
+                }}
+              >
+                <option value="">More...</option>
+                <option value="survey">Survey</option>
+                <option value="slides">Slides</option>
+                <option value="meet">Meet</option>
+              </select>
+            </div>
           </TabsList>
 
-          <TabsContent value="messages" className="mt-6">
+          <TabsContent value="messages" className="mt-4 sm:mt-6">
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-4 sm:mb-6">
               <Card className="border-purple-400/30 bg-gray-900/50">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-400">Total Messages</p>
-                      <p className="text-2xl font-bold text-white">{stats.total}</p>
+                      <p className="text-xs sm:text-sm text-gray-400">Total Messages</p>
+                      <p className="text-xl sm:text-2xl font-bold text-white">{stats.total}</p>
                     </div>
-                    <MessageCircle className="h-8 w-8 text-purple-400" />
+                    <MessageCircle className="h-6 w-6 sm:h-8 sm:w-8 text-purple-400" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="border-purple-400/30 bg-gray-900/50">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-400">Unread</p>
-                      <p className="text-2xl font-bold text-yellow-400">{stats.unread}</p>
+                      <p className="text-xs sm:text-sm text-gray-400">Unread</p>
+                      <p className="text-xl sm:text-2xl font-bold text-yellow-400">{stats.unread}</p>
                     </div>
-                    <MessageCircle className="h-8 w-8 text-yellow-400" />
+                    <MessageCircle className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-400" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="border-purple-400/30 bg-gray-900/50">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-400">Replied</p>
-                      <p className="text-2xl font-bold text-green-400">{stats.replied}</p>
+                      <p className="text-xs sm:text-sm text-gray-400">Replied</p>
+                      <p className="text-xl sm:text-2xl font-bold text-green-400">{stats.replied}</p>
                     </div>
-                    <MessageCircle className="h-8 w-8 text-green-400" />
+                    <MessageCircle className="h-6 w-6 sm:h-8 sm:w-8 text-green-400" />
                   </div>
                 </CardContent>
               </Card>
             </div>
 
             {/* Search and Filters */}
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 mb-4 sm:mb-6">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
-                  placeholder="Search messages, users, or content..."
+                  placeholder="Search messages..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-gray-900 border-purple-400/30 text-white"
+                  className="pl-10 bg-gray-900 border-purple-400/30 text-white text-sm"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as any)}
-                className="px-4 py-2 bg-gray-900 border border-purple-400/30 text-white rounded-md"
+                className="px-3 py-2 bg-gray-900 border border-purple-400/30 text-white rounded-md text-sm w-full sm:w-auto"
               >
                 <option value="all">All Messages</option>
                 <option value="unread">Unread</option>
@@ -748,14 +787,14 @@ const MasterAdminDashboard = () => {
                     filteredMessages.map((message) => (
                       <div
                         key={message.id}
-                        className={`p-4 rounded-lg border ${message.status === 'unread'
+                        className={`p-3 sm:p-4 rounded-lg border ${message.status === 'unread'
                           ? 'border-yellow-400/30 bg-yellow-400/5'
                           : 'border-gray-700 bg-gray-800/30'
                           }`}
                       >
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-start gap-4 flex-1">
-                            <Avatar className="w-12 h-12">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 flex-1 min-w-0">
+                            <Avatar className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0">
                               <AvatarImage src={message.sender_image} />
                               <AvatarFallback className="bg-purple-600">
                                 {message.sender_name.charAt(0).toUpperCase()}
@@ -763,22 +802,24 @@ const MasterAdminDashboard = () => {
                             </Avatar>
 
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-2">
-                                <h3 className="font-semibold text-white">{message.sender_name}</h3>
-                                <Badge variant="outline" className="text-xs">
-                                  {message.sender_profession}
-                                </Badge>
-                                <Badge
-                                  variant={message.status === 'unread' ? 'default' : 'secondary'}
-                                  className={`text-xs ${message.status === 'unread' ? 'bg-yellow-600' :
-                                    message.status === 'replied' ? 'bg-green-600' : 'bg-gray-600'
-                                    }`}
-                                >
-                                  {message.status}
-                                </Badge>
+                              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
+                                <h3 className="font-semibold text-white text-sm sm:text-base truncate">{message.sender_name}</h3>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <Badge variant="outline" className="text-xs">
+                                    {message.sender_profession}
+                                  </Badge>
+                                  <Badge
+                                    variant={message.status === 'unread' ? 'default' : 'secondary'}
+                                    className={`text-xs ${message.status === 'unread' ? 'bg-yellow-600' :
+                                      message.status === 'replied' ? 'bg-green-600' : 'bg-gray-600'
+                                      }`}
+                                  >
+                                    {message.status}
+                                  </Badge>
+                                </div>
                               </div>
 
-                              <p className="text-gray-300 text-sm mb-2">{message.content}</p>
+                              <p className="text-gray-300 text-sm mb-2 line-clamp-3">{message.content}</p>
 
                               {message.reply_content && (
                                 <div className="bg-purple-900/20 border-l-4 border-purple-400 p-3 rounded-r-lg mb-2">
@@ -787,7 +828,7 @@ const MasterAdminDashboard = () => {
                                 </div>
                               )}
 
-                              <div className="flex items-center gap-4 text-xs text-gray-400">
+                              <div className="flex items-center gap-2 sm:gap-4 text-xs text-gray-400 flex-wrap">
                                 <span className="flex items-center gap-1">
                                   <Clock size={12} />
                                   {formatDate(message.created_at)}
@@ -795,19 +836,19 @@ const MasterAdminDashboard = () => {
                                 {message.event_name && (
                                   <span className="flex items-center gap-1">
                                     <Calendar size={12} />
-                                    {message.event_name}
+                                    <span className="truncate max-w-[120px]">{message.event_name}</span>
                                   </span>
                                 )}
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 flex-shrink-0">
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => setSelectedMessage(message)}
-                              className="text-purple-400 hover:text-purple-300"
+                              className="text-purple-400 hover:text-purple-300 p-1 sm:p-2"
                             >
                               <Eye size={16} />
                             </Button>
@@ -816,16 +857,16 @@ const MasterAdminDashboard = () => {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleMarkAsRead(message.id)}
-                                className="text-blue-400 hover:text-blue-300"
+                                className="text-blue-400 hover:text-blue-300 p-1 sm:p-2 hidden sm:flex"
                               >
-                                Mark Read
+                                <span className="text-xs">Read</span>
                               </Button>
                             )}
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDeleteMessage(message.id)}
-                              className="text-red-400 hover:text-red-300"
+                              className="text-red-400 hover:text-red-300 p-1 sm:p-2"
                             >
                               <Trash2 size={16} />
                             </Button>
@@ -839,19 +880,19 @@ const MasterAdminDashboard = () => {
             </Card>
           </TabsContent>
 
-          <TabsContent value="posts" className="mt-6">
+          <TabsContent value="posts" className="mt-4 sm:mt-6">
             <Card className="border-purple-400/30 bg-gray-900/50">
-              <CardHeader>
-                <CardTitle className="text-purple-400 flex items-center gap-2">
+              <CardHeader className="p-4 sm:p-6">
+                <CardTitle className="text-purple-400 flex items-center gap-2 text-lg sm:text-xl">
                   <Plus size={20} />
                   Create Post
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-4 sm:p-6">
                 <PostCreator onCreatePost={handleCreatePost} />
                 
                 {/* Posts Feed */}
-                <div className="space-y-4 mt-6">
+                <div className="space-y-3 sm:space-y-4 mt-4 sm:mt-6">
                   {posts.map((post) => (
                     <PostCard key={post.id} post={post} />
                   ))}
@@ -1001,7 +1042,7 @@ const MasterAdminDashboard = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
                       Date
@@ -1116,27 +1157,27 @@ const MasterAdminDashboard = () => {
 
       {/* Profile Settings Dialog */}
       <Dialog open={showProfileSettings} onOpenChange={setShowProfileSettings}>
-        <DialogContent className="bg-gray-900 border-purple-400/30 max-w-2xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-purple-400">Admin Profile & Event Settings</DialogTitle>
+        <DialogContent className="bg-gray-900 border-purple-400/30 max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
+          <DialogHeader className="pb-4">
+            <DialogTitle className="text-purple-400 text-lg sm:text-xl">Admin Profile & Event Settings</DialogTitle>
           </DialogHeader>
 
           <Tabs defaultValue="profile" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 bg-gray-800">
-              <TabsTrigger value="profile" className="text-purple-400 data-[state=active]:bg-purple-600">Profile Settings</TabsTrigger>
-              <TabsTrigger value="event" className="text-purple-400 data-[state=active]:bg-purple-600">Event Profile</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 bg-gray-800 h-auto">
+              <TabsTrigger value="profile" className="text-purple-400 data-[state=active]:bg-purple-600 text-sm py-2">Profile Settings</TabsTrigger>
+              <TabsTrigger value="event" className="text-purple-400 data-[state=active]:bg-purple-600 text-sm py-2">Event Profile</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="profile" className="space-y-6 mt-4">
+            <TabsContent value="profile" className="space-y-4 sm:space-y-6 mt-4">
               {/* Current Profile Image */}
               <div className="text-center">
-                <Avatar className="w-24 h-24 mx-auto mb-4">
+                <Avatar className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-3 sm:mb-4">
                   <AvatarImage src={adminProfile?.profile_image_url || '/lovable-uploads/445e6252-09a6-4803-a7a7-ebebd3290704.png'} />
-                  <AvatarFallback className="bg-purple-600 text-white text-2xl">
+                  <AvatarFallback className="bg-purple-600 text-white text-xl sm:text-2xl">
                     A
                   </AvatarFallback>
                 </Avatar>
-                <h3 className="text-white font-medium">{adminProfile?.display_name || 'Event Creator'}</h3>
+                <h3 className="text-white font-medium text-base sm:text-lg">{adminProfile?.display_name || 'Event Creator'}</h3>
                 <p className="text-gray-400 text-sm">@{adminProfile?.admin_username || 'Admin'}</p>
               </div>
 
@@ -1156,7 +1197,7 @@ const MasterAdminDashboard = () => {
                   />
                   <label
                     htmlFor="profile-image-upload"
-                    className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md cursor-pointer transition-colors ${
+                    className={`flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md cursor-pointer transition-colors text-sm ${
                       isUploading ? 'opacity-50 cursor-not-allowed' : ''
                     }`}
                   >
@@ -1188,7 +1229,7 @@ const MasterAdminDashboard = () => {
                   />
                   <label
                     htmlFor="banner-image-upload"
-                    className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md cursor-pointer transition-colors ${
+                    className={`flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md cursor-pointer transition-colors text-sm ${
                       isUploading ? 'opacity-50 cursor-not-allowed' : ''
                     }`}
                   >
@@ -1207,8 +1248,8 @@ const MasterAdminDashboard = () => {
               </div>
             </TabsContent>
 
-            <TabsContent value="event" className="space-y-4 mt-4">
-              <div className="space-y-4">
+            <TabsContent value="event" className="space-y-3 sm:space-y-4 mt-4">
+              <div className="space-y-3 sm:space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
                     Event Name
@@ -1284,11 +1325,11 @@ const MasterAdminDashboard = () => {
             </TabsContent>
           </Tabs>
 
-          <div className="flex justify-end gap-3 mt-6">
+          <div className="flex justify-end gap-2 sm:gap-3 mt-4 sm:mt-6 pt-4 border-t border-purple-400/30">
             <Button
               variant="outline"
               onClick={() => setShowProfileSettings(false)}
-              className="border-purple-400 text-purple-400"
+              className="border-purple-400 text-purple-400 text-sm px-3 sm:px-4"
             >
               Close
             </Button>
