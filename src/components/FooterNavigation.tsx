@@ -1,5 +1,5 @@
 
-import { ArrowLeft, ArrowRight, Bell, Home, Menu } from 'lucide-react';
+import { ArrowLeft, User, Bell, Home, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -25,10 +25,8 @@ const FooterNavigation = () => {
     }
   };
 
-  const handleForward = () => {
-    if (window.history.length > 1) {
-      window.history.forward();
-    }
+  const handleProfile = () => {
+    navigate('/profile-upload');
   };
 
   const handleNotifications = () => {
@@ -59,11 +57,14 @@ const FooterNavigation = () => {
         <Button
           variant="ghost"
           size="icon"
-          onClick={handleForward}
-          className="text-gray-400 hover:text-white transition-colors"
-          title="Go Forward"
+          onClick={handleProfile}
+          className={cn(
+            "text-gray-400 hover:text-white transition-colors",
+            location.pathname === '/profile-upload' && "text-purple-400"
+          )}
+          title="Edit Profile"
         >
-          <ArrowRight size={25} />
+          <User size={25} />
         </Button>
 
         <div className="relative">
