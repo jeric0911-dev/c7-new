@@ -160,11 +160,11 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   const isButtonActive = hasInteracted && (postContent.trim() || postFiles.length > 0);
 
   return (
-    <div className="bg-black border border-gray-600 rounded-lg shadow-xl mb-6 p-4">
+    <div className="bg-gradient-to-br from-dark-purple/40 via-purple-900/30 to-indigo-900/30 backdrop-blur-sm border border-light-purple/30 rounded-lg shadow-xl mb-6 p-4">
       <div className="flex items-center gap-3 mb-6">
-        <Avatar className="w-10 h-10 border-2 border-gray-500">
+        <Avatar className="w-10 h-10 border-2 border-light-purple/50">
           <AvatarImage src="" />
-          <AvatarFallback className="bg-gray-700 text-white">
+          <AvatarFallback className="bg-gradient-to-br from-dark-purple to-purple-700 text-white">
             <User size={16} />
           </AvatarFallback>
         </Avatar>
@@ -174,7 +174,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             onChange={handleTextChange}
             onFocus={handleTextFocus}
             placeholder="Create an event post"
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-gray-900 border border-gray-600 rounded-full px-4 py-2 text-white placeholder:text-white text-center text-sm placeholder:text-center min-h-[40px] max-h-[40px]"
+            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-dark-purple/20 border border-light-purple/30 rounded-full px-4 py-2 text-white placeholder:text-purple-200 text-center text-sm placeholder:text-center min-h-[40px] max-h-[40px]"
           />
         </div>
         <button
@@ -182,8 +182,8 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
           onClick={handleVoiceRecording}
           className={`transition-colors p-2 ${
             isRecording 
-              ? 'text-red-500 hover:text-red-400' 
-              : 'text-gray-400 hover:text-white'
+              ? 'text-red-400 hover:text-red-300' 
+              : 'text-purple-300 hover:text-white'
           }`}
         >
           {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
@@ -191,7 +191,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
       </div>
 
       {/* Post Actions */}
-      <div className="flex items-center justify-between pt-4 border-t border-gray-600 bg-black rounded-b-lg -m-4 p-4 mt-6">
+      <div className="flex items-center justify-between pt-4 border-t border-light-purple/30 bg-gradient-to-r from-dark-purple/20 to-purple-900/20 rounded-b-lg -m-4 p-4 mt-6">
         <div className="flex items-center gap-4">
           {/* Combined Photo/Video Upload */}
           <input
@@ -203,7 +203,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             id="post-media"
           />
           <label htmlFor="post-media" className="cursor-pointer">
-            <div className="flex items-center gap-2 text-white hover:text-gray-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
+            <div className="flex items-center gap-2 text-white hover:text-purple-200 transition-colors px-3 py-2 rounded-lg hover:bg-dark-purple/30 border border-light-purple/20">
               <Camera size={20} />
               <span className="text-sm font-medium text-white">Photo/Video</span>
             </div>
@@ -219,7 +219,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             id="post-pdfs"
           />
           <label htmlFor="post-pdfs" className="cursor-pointer">
-            <div className="flex items-center gap-2 text-white hover:text-gray-300 transition-colors px-3 py-2 rounded-lg hover:bg-gray-800">
+            <div className="flex items-center gap-2 text-white hover:text-purple-200 transition-colors px-3 py-2 rounded-lg hover:bg-dark-purple/30 border border-light-purple/20">
               <FileText size={20} />
               <span className="text-sm font-medium text-white">PDF</span>
             </div>
@@ -227,13 +227,13 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
         </div>
         
         <Button
-          type="button"
+          variant="dark-purple"
           onClick={handleSubmit}
           disabled={!isButtonActive}
           className={`px-6 py-2 rounded-lg font-medium transition-all duration-300 ${
             isButtonActive 
-              ? 'bg-blue-600 hover:bg-blue-700 text-white border border-blue-500 shadow-lg hover:shadow-xl transform hover:scale-105' 
-              : 'bg-gray-700 text-gray-400 border border-gray-600 shadow-none cursor-not-allowed'
+              ? 'shadow-lg hover:shadow-xl transform hover:scale-105' 
+              : 'opacity-50 cursor-not-allowed'
           }`}
         >
           Post

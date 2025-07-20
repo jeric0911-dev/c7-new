@@ -86,10 +86,10 @@ const MasterAdminDashboard = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [slidesFiles, setSlidesFiles] = useState<File[]>([]);
-  const [slidesDetails, setSlidesDetails] = useState({
-    title: '',
-    presenterProfileLink: ''
-  });
+  const [slideTitle, setSlideTitle] = useState('');
+  const [presenterLink, setPresenterLink] = useState('');
+  const [selectedUserId, setSelectedUserId] = useState('');
+  const [slideFile, setSlideFile] = useState<File | null>(null);
   const [meetingDetails, setMeetingDetails] = useState({
     title: '',
     date: '',
@@ -678,8 +678,15 @@ const MasterAdminDashboard = () => {
     setSlidesFiles(prev => prev.filter((_, i) => i !== index));
   };
 
+  const handleSlideUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSlideFile(file);
+    }
+  };
+
   const uploadSlides = async () => {
-    if (!slidesDetails.title.trim()) {
+    if (!slideTitle.trim()) {
       toast({
         title: "Title Required",
         description: "Please enter a presentation title",
@@ -690,10 +697,12 @@ const MasterAdminDashboard = () => {
     
     toast({
       title: "Slides Uploaded",
-      description: `"${slidesDetails.title}" with ${slidesFiles.length} files uploaded successfully!`,
+      description: `"${slideTitle}" uploaded successfully!`,
     });
-    setSlidesFiles([]);
-    setSlidesDetails({ title: '', presenterProfileLink: '' });
+    setSlideFile(null);
+    setSlideTitle('');
+    setPresenterLink('');
+    setSelectedUserId('');
   };
 
   const scheduleMeeting = async () => {
@@ -1219,8 +1228,8 @@ const MasterAdminDashboard = () => {
                     Presentation Title
                   </label>
                   <Input
-                    value={slidesDetails.title}
-                    onChange={(e) => setSlidesDetails(prev => ({ ...prev, title: e.target.value }))}
+                    value={slideTitle}
+                    onChange={(e) => setSlideTitle(e.target.value)}
                     placeholder="Enter presentation title..."
                     className="bg-gray-800 border-purple-400/30 text-white"
                   />
@@ -1231,8 +1240,8 @@ const MasterAdminDashboard = () => {
                     Presenter Profile Link (Optional)
                   </label>
                   <Input
-                    value={slidesDetails.presenterProfileLink}
-                    onChange={(e) => setSlidesDetails(prev => ({ ...prev, presenterProfileLink: e.target.value }))}
+                    value={presenterLink}
+                    onChange={(e) => setPresenterLink(e.target.value)}
                     placeholder="Link to presenter's profile for messaging..."
                     className="bg-gray-800 border-purple-400/30 text-white"
                   />
@@ -1243,13 +1252,29 @@ const MasterAdminDashboard = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Select Presentation Files
+                    User Selection
+                  </label>
+                  <select
+                    value={selectedUserId}
+                    onChange={(e) => setSelectedUserId(e.target.value)}
+                    className="w-full bg-gray-800 border border-purple-400/30 text-white rounded-md px-3 py-2"
+                  >
+                    <option value="">Select presenter user</option>
+                    <option value="user1">John Doe (@johndoe)</option>
+                    <option value="user2">Jane Smith (@janesmith)</option>
+                    <option value="user3">Mike Johnson (@mikej)</option>
+                    <option value="user4">Sarah Wilson (@sarahw)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Select Presentation File
                   </label>
                   <input
                     type="file"
-                    multiple
                     accept=".pdf,.ppt,.pptx"
-                    onChange={handleSlidesUpload}
+                    onChange={handleSlideUpload}
                     className="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-purple-600 file:text-white hover:file:bg-purple-700"
                   />
                   <p className="text-xs text-gray-500 mt-2">
@@ -1257,29 +1282,28 @@ const MasterAdminDashboard = () => {
                   </p>
                 </div>
 
-                {slidesFiles.length > 0 && (
+                {slideFile && (
                   <div className="space-y-2">
-                    <h4 className="text-gray-300 font-medium">Selected Files:</h4>
-                    {slidesFiles.map((file, index) => (
-                      <div key={index} className="flex items-center justify-between p-2 bg-gray-800 rounded">
-                        <span className="text-sm text-gray-300">{file.name}</span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeSlidesFile(index)}
-                          className="text-red-400 hover:text-red-300"
-                        >
-                          <Trash2 size={16} />
-                        </Button>
-                      </div>
-                    ))}
+                    <h4 className="text-gray-300 font-medium">Selected File:</h4>
+                    <div className="flex items-center justify-between p-2 bg-gray-800 rounded">
+                      <span className="text-sm text-gray-300">{slideFile.name}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setSlideFile(null)}
+                        className="text-red-400 hover:text-red-300"
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    </div>
                   </div>
                 )}
 
                 <Button
                   variant="dark-purple"
                   onClick={uploadSlides}
-                  disabled={slidesFiles.length === 0 || !slidesDetails.title.trim()}
+                  disabled={!slideFile || !slideTitle.trim()}
+                  className="w-full"
                 >
                   Upload Slides
                 </Button>
