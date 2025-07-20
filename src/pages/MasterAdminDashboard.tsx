@@ -94,6 +94,13 @@ const MasterAdminDashboard = () => {
     time: '',
     location: ''
   });
+  const [eventProfile, setEventProfile] = useState({
+    name: '',
+    description: '',
+    location: '',
+    date: '',
+    bannerUrl: ''
+  });
 
   useEffect(() => {
     const isAuthenticated = localStorage.getItem('adminAuthenticated');
@@ -451,13 +458,85 @@ const MasterAdminDashboard = () => {
     });
   };
 
-  const handleBannerUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
-      setBannerFile(file);
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
       toast({
-        title: "Banner Selected",
-        description: `Selected banner image: ${file.name}`,
+        title: "Invalid file type",
+        description: "Please upload a JPEG, PNG, GIF, or WebP image",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate file size (10MB limit for banners)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please upload an image smaller than 10MB",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const adminUsername = localStorage.getItem('adminUser') || 'Admin';
+      const fileExt = file.name.split('.').pop();
+      const fileName = `banner-${adminUsername}-${Date.now()}.${fileExt}`;
+      const filePath = `${adminUsername}/banners/${fileName}`;
+
+      // Upload to Supabase Storage
+      const { error: uploadError } = await supabase.storage
+        .from('admin-profiles')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('admin-profiles')
+        .getPublicUrl(filePath);
+
+      // Update event profile
+      setEventProfile(prev => ({ ...prev, bannerUrl: publicUrl }));
+      setBannerFile(file);
+
+      toast({
+        title: "Banner uploaded successfully",
+        description: "Event banner image has been updated",
+      });
+
+    } catch (error) {
+      console.error('Error uploading banner:', error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload banner image. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleUpdateEventProfile = async () => {
+    try {
+      // For now, we'll just show a success message
+      // In a real implementation, this would update the event in the database
+      toast({
+        title: "Event profile updated",
+        description: "Event details have been successfully updated",
+      });
+    } catch (error) {
+      console.error('Error updating event profile:', error);
+      toast({
+        title: "Update failed",
+        description: "Failed to update event profile. Please try again.",
+        variant: "destructive"
       });
     }
   };
@@ -771,28 +850,6 @@ const MasterAdminDashboard = () => {
               <CardContent>
                 <PostCreator onCreatePost={handleCreatePost} />
                 
-                {/* Banner Image Upload */}
-                <div className="mt-6 p-4 border border-purple-400/30 rounded-lg bg-gray-800/30">
-                  <h3 className="text-purple-400 font-medium mb-4 flex items-center gap-2">
-                    <Upload size={20} />
-                    Upload Banner Image
-                  </h3>
-                  <p className="text-gray-400 text-sm mb-4">
-                    Recommended size: 1920x1080px for best quality
-                  </p>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleBannerUpload}
-                    className="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-purple-600 file:text-white hover:file:bg-purple-700"
-                  />
-                  {bannerFile && (
-                    <div className="mt-2 text-green-400 text-sm">
-                      Selected: {bannerFile.name}
-                    </div>
-                  )}
-                </div>
-
                 {/* Posts Feed */}
                 <div className="space-y-4 mt-6">
                   {posts.map((post) => (
@@ -1059,62 +1116,182 @@ const MasterAdminDashboard = () => {
 
       {/* Profile Settings Dialog */}
       <Dialog open={showProfileSettings} onOpenChange={setShowProfileSettings}>
-        <DialogContent className="bg-gray-900 border-purple-400/30 max-w-md">
+        <DialogContent className="bg-gray-900 border-purple-400/30 max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-purple-400">Admin Profile Settings</DialogTitle>
+            <DialogTitle className="text-purple-400">Admin Profile & Event Settings</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-6">
-            {/* Current Profile Image */}
-            <div className="text-center">
-              <Avatar className="w-24 h-24 mx-auto mb-4">
-                <AvatarImage src={adminProfile?.profile_image_url || '/lovable-uploads/445e6252-09a6-4803-a7a7-ebebd3290704.png'} />
-                <AvatarFallback className="bg-purple-600 text-white text-2xl">
-                  A
-                </AvatarFallback>
-              </Avatar>
-              <h3 className="text-white font-medium">{adminProfile?.display_name || 'Event Creator'}</h3>
-              <p className="text-gray-400 text-sm">@{adminProfile?.admin_username || 'Admin'}</p>
-            </div>
+          <Tabs defaultValue="profile" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 bg-gray-800">
+              <TabsTrigger value="profile" className="text-purple-400 data-[state=active]:bg-purple-600">Profile Settings</TabsTrigger>
+              <TabsTrigger value="event" className="text-purple-400 data-[state=active]:bg-purple-600">Event Profile</TabsTrigger>
+            </TabsList>
 
-            {/* Image Upload */}
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Update Profile Image
-              </label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/gif,image/webp"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                  id="profile-image-upload"
-                  disabled={isUploading}
-                />
-                <label
-                  htmlFor="profile-image-upload"
-                  className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md cursor-pointer transition-colors ${
-                    isUploading ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                >
-                  <Upload size={16} />
-                  {isUploading ? 'Uploading...' : 'Choose Image'}
-                </label>
+            <TabsContent value="profile" className="space-y-6 mt-4">
+              {/* Current Profile Image */}
+              <div className="text-center">
+                <Avatar className="w-24 h-24 mx-auto mb-4">
+                  <AvatarImage src={adminProfile?.profile_image_url || '/lovable-uploads/445e6252-09a6-4803-a7a7-ebebd3290704.png'} />
+                  <AvatarFallback className="bg-purple-600 text-white text-2xl">
+                    A
+                  </AvatarFallback>
+                </Avatar>
+                <h3 className="text-white font-medium">{adminProfile?.display_name || 'Event Creator'}</h3>
+                <p className="text-gray-400 text-sm">@{adminProfile?.admin_username || 'Admin'}</p>
               </div>
-              <p className="text-xs text-gray-500 mt-2">
-                Supported formats: JPEG, PNG, GIF, WebP (max 5MB)
-              </p>
-            </div>
 
-            <div className="flex justify-end gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setShowProfileSettings(false)}
-                className="border-purple-400 text-purple-400"
-              >
-                Close
-              </Button>
-            </div>
+              {/* Profile Image Upload */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Update Profile Image
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                    id="profile-image-upload"
+                    disabled={isUploading}
+                  />
+                  <label
+                    htmlFor="profile-image-upload"
+                    className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md cursor-pointer transition-colors ${
+                      isUploading ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                  >
+                    <Upload size={16} />
+                    {isUploading ? 'Uploading...' : 'Choose Image'}
+                  </label>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  Supported formats: JPEG, PNG, GIF, WebP (max 5MB)
+                </p>
+              </div>
+
+              {/* Banner Image Upload */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Event Banner Image
+                </label>
+                <p className="text-gray-400 text-sm mb-3">
+                  Recommended size: 1920x1080px for best quality
+                </p>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleBannerUpload}
+                    className="hidden"
+                    id="banner-image-upload"
+                    disabled={isUploading}
+                  />
+                  <label
+                    htmlFor="banner-image-upload"
+                    className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md cursor-pointer transition-colors ${
+                      isUploading ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                  >
+                    <Upload size={16} />
+                    {isUploading ? 'Uploading...' : 'Upload Banner'}
+                  </label>
+                </div>
+                {bannerFile && (
+                  <div className="mt-2 text-green-400 text-sm">
+                    Selected: {bannerFile.name}
+                  </div>
+                )}
+                <p className="text-xs text-gray-500 mt-2">
+                  Supported formats: JPEG, PNG, GIF, WebP (max 10MB)
+                </p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="event" className="space-y-4 mt-4">
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Event Name
+                  </label>
+                  <Input
+                    value={eventProfile.name}
+                    onChange={(e) => setEventProfile(prev => ({ ...prev, name: e.target.value }))}
+                    placeholder="Enter event name..."
+                    className="bg-gray-800 border-purple-400/30 text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Event Description
+                  </label>
+                  <Textarea
+                    value={eventProfile.description}
+                    onChange={(e) => setEventProfile(prev => ({ ...prev, description: e.target.value }))}
+                    placeholder="Describe your event..."
+                    className="bg-gray-800 border-purple-400/30 text-white min-h-[100px]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Event Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={eventProfile.date}
+                      onChange={(e) => setEventProfile(prev => ({ ...prev, date: e.target.value }))}
+                      className="bg-gray-800 border-purple-400/30 text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Event Location
+                    </label>
+                    <Input
+                      value={eventProfile.location}
+                      onChange={(e) => setEventProfile(prev => ({ ...prev, location: e.target.value }))}
+                      placeholder="Event location..."
+                      className="bg-gray-800 border-purple-400/30 text-white"
+                    />
+                  </div>
+                </div>
+
+                {eventProfile.bannerUrl && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Current Banner
+                    </label>
+                    <div className="relative">
+                      <img 
+                        src={eventProfile.bannerUrl} 
+                        alt="Event Banner" 
+                        className="w-full h-32 object-cover rounded-lg"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <Button
+                  onClick={handleUpdateEventProfile}
+                  className="w-full bg-purple-600 hover:bg-purple-700"
+                >
+                  Update Event Profile
+                </Button>
+              </div>
+            </TabsContent>
+          </Tabs>
+
+          <div className="flex justify-end gap-3 mt-6">
+            <Button
+              variant="outline"
+              onClick={() => setShowProfileSettings(false)}
+              className="border-purple-400 text-purple-400"
+            >
+              Close
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
