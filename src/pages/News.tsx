@@ -95,6 +95,23 @@ Will you be the next founder to pitch!?!`,
 
       {/* Main Content */}
       <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4">
+        {/* Action Buttons */}
+        <div className="flex gap-2 mb-4 overflow-x-auto">
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/survey-create')}
+            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white text-sm whitespace-nowrap"
+          >
+            Add Survey
+          </Button>
+          <Button 
+            variant="outline" 
+            className="bg-purple-600/20 border-purple-500/30 text-purple-200 hover:bg-purple-600/30 hover:text-white text-sm whitespace-nowrap"
+          >
+            Upload Slides
+          </Button>
+        </div>
+
         {/* Facebook-style Post Composer - Always Visible */}
         <PostComposer 
           onCreatePost={handleCreatePost}
