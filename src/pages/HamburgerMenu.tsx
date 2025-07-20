@@ -22,7 +22,8 @@ import {
   UserPlus,
   Calendar,
   Shield,
-  QrCode
+  QrCode,
+  Video
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -199,6 +200,16 @@ const HamburgerMenu = () => {
         setIsOpen(false);
       },
       className: 'text-white hover:text-gray-200'
+    },
+
+    {
+      icon: Video,
+      label: 'Test Video Upload',
+      action: () => {
+        navigate('/video-upload-test');
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200 bg-blue-600/20 hover:bg-blue-600/40'
     },
     {
       icon: LogOut,

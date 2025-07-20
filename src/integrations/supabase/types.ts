@@ -124,48 +124,6 @@ export type Database = {
         }
         Relationships: []
       }
-      orders: {
-        Row: {
-          amount: number
-          created_at: string
-          currency: string | null
-          customer_email: string
-          customer_first_name: string | null
-          customer_last_name: string | null
-          id: string
-          payment_method: string | null
-          status: string | null
-          stripe_session_id: string | null
-          updated_at: string
-        }
-        Insert: {
-          amount: number
-          created_at?: string
-          currency?: string | null
-          customer_email: string
-          customer_first_name?: string | null
-          customer_last_name?: string | null
-          id?: string
-          payment_method?: string | null
-          status?: string | null
-          stripe_session_id?: string | null
-          updated_at?: string
-        }
-        Update: {
-          amount?: number
-          created_at?: string
-          currency?: string | null
-          customer_email?: string
-          customer_first_name?: string | null
-          customer_last_name?: string | null
-          id?: string
-          payment_method?: string | null
-          status?: string | null
-          stripe_session_id?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
           allow_add_to_contacts: boolean | null
@@ -217,130 +175,6 @@ export type Database = {
           qr_code_url?: string | null
           updated_at?: string | null
           video_url?: string | null
-        }
-        Relationships: []
-      }
-      shipping_addresses: {
-        Row: {
-          address_line_1: string
-          address_line_2: string | null
-          city: string
-          country: string | null
-          created_at: string
-          first_name: string | null
-          id: string
-          last_name: string | null
-          order_id: string
-          postal_code: string
-          state: string
-        }
-        Insert: {
-          address_line_1: string
-          address_line_2?: string | null
-          city: string
-          country?: string | null
-          created_at?: string
-          first_name?: string | null
-          id?: string
-          last_name?: string | null
-          order_id: string
-          postal_code: string
-          state: string
-        }
-        Update: {
-          address_line_1?: string
-          address_line_2?: string | null
-          city?: string
-          country?: string | null
-          created_at?: string
-          first_name?: string | null
-          id?: string
-          last_name?: string | null
-          order_id?: string
-          postal_code?: string
-          state?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "shipping_addresses_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      survey_responses: {
-        Row: {
-          id: string
-          response_data: Json
-          submitted_at: string
-          survey_id: string
-          user_id: string | null
-        }
-        Insert: {
-          id?: string
-          response_data: Json
-          submitted_at?: string
-          survey_id: string
-          user_id?: string | null
-        }
-        Update: {
-          id?: string
-          response_data?: Json
-          submitted_at?: string
-          survey_id?: string
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "survey_responses_survey_id_fkey"
-            columns: ["survey_id"]
-            isOneToOne: false
-            referencedRelation: "surveys"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      surveys: {
-        Row: {
-          created_at: string
-          created_by: string
-          description: string | null
-          expires_at: string | null
-          id: string
-          is_active: boolean | null
-          is_public: boolean | null
-          options: Json | null
-          survey_type: string
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          created_by: string
-          description?: string | null
-          expires_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          is_public?: boolean | null
-          options?: Json | null
-          survey_type: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          description?: string | null
-          expires_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          is_public?: boolean | null
-          options?: Json | null
-          survey_type?: string
-          title?: string
-          updated_at?: string
         }
         Relationships: []
       }
@@ -480,24 +314,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      check_profile_media_bucket: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      create_profile_media_path: {
-        Args: { user_id: string; filename: string }
-        Returns: string
-      }
-      get_storage_buckets: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          id: string
-          name: string
-          public: boolean
-          file_size_limit: number
-          allowed_mime_types: string[]
-        }[]
-      }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never

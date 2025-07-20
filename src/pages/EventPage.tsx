@@ -105,8 +105,19 @@ const EventPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white dark pb-24">
-      {/* Action Buttons */}
-      <div className="sticky top-0 z-50 bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 shadow-lg">
+      {/* Header - slides up/down based on scroll */}
+      <div className={`transition-transform duration-300 ${isHeaderVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+        <EventHeader
+          title={eventTitle}
+          location={eventLocation}
+          headerImage={eventHeaderImage}
+          profiles={allProfiles}
+        />
+        <EventAdminContact />
+      </div>
+
+      {/* Sticky Action Buttons */}
+      <div className={`sticky top-0 z-50 bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 transition-all duration-300 ${!isHeaderVisible ? 'shadow-lg' : ''}`}>
         <EventActionButtons
           activeButton={activeButton}
           onCrowdClick={handleCrowdClick}

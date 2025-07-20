@@ -39,7 +39,6 @@ import TestAdminMessaging from "./pages/TestAdminMessaging";
 import TestQRCode from "./pages/TestQRCode";
 import VideoUploadTest from "./pages/VideoUploadTest";
 import UserProfile from "./pages/UserProfile";
-import SurveyCreate from "./pages/SurveyCreate";
 
 import CheckYourEmail from "./pages/CheckYourEmail";
 
@@ -125,11 +124,6 @@ const App = () => {
               <Route path="/livenewsstream" element={
                 <ProtectedRoute>
                   <LiveNewsStream />
-                </ProtectedRoute>
-              } />
-              <Route path="/survey-create" element={
-                <ProtectedRoute>
-                  <SurveyCreate />
                 </ProtectedRoute>
               } />
               <Route path="/contacts" element={
