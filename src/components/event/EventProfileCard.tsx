@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Heart, MoreVertical, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -78,17 +79,17 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
   };
 
   return (
-    <Card className="bg-gray-900/95 border-gray-700/20 backdrop-blur-sm max-w-lg mx-auto rounded-3xl shadow-xl">
-      <CardContent className="p-8">
-        <div className="mb-8">
-          <div className="flex items-start gap-5 mb-6">
+    <Card className="bg-zinc-950/95 border-zinc-800/30 backdrop-blur-sm max-w-md mx-auto rounded-xl shadow-2xl">
+      <CardContent className="p-5">
+        <div className="mb-5">
+          <div className="flex items-start gap-4 mb-4">
             <div className="relative flex-shrink-0">
               <Avatar
-                className="w-20 h-20 cursor-pointer hover:opacity-80 transition-opacity border-2 border-gray-600/30"
+                className="w-14 h-14 cursor-pointer hover:opacity-80 transition-opacity"
                 onClick={handleViewProfile}
               >
                 <AvatarImage src={profile.image} />
-                <AvatarFallback className="bg-gray-700 text-white text-lg font-medium">
+                <AvatarFallback className="bg-zinc-700 text-white text-sm font-medium">
                   {profile.name.split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
               </Avatar>
@@ -96,10 +97,10 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="text-white font-bold text-2xl cursor-pointer hover:text-purple-300 transition-colors mb-2" onClick={handleViewProfile}>
+                  <h3 className="text-white font-semibold text-lg cursor-pointer hover:text-purple-300 transition-colors mb-1" onClick={handleViewProfile}>
                     {profile.name}
                   </h3>
-                  <p className="text-purple-300 text-lg font-medium">{profile.profession}</p>
+                  <p className="text-purple-400 text-sm font-medium">{profile.profession}</p>
                 </div>
 
                 {/* 3-dot menu */}
@@ -108,24 +109,24 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-gray-400 hover:text-white p-2 flex-shrink-0"
+                      className="text-gray-400 hover:text-white p-1.5 flex-shrink-0"
                     >
-                      <MoreVertical size={20} />
+                      <MoreVertical size={16} />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-48 p-1 bg-gray-900 border-gray-700">
+                  <PopoverContent className="w-48 p-1 bg-zinc-900 border-zinc-700">
                     <div className="flex flex-col">
                       <Button
                         variant="ghost"
-                        className="justify-start text-left h-auto p-2 text-sm text-white hover:bg-gray-800"
+                        className="justify-start text-left h-auto p-2 text-sm text-white hover:bg-zinc-800"
                         onClick={handleViewProfile}
                       >
-                        <User size={16} className="mr-2" />
+                        <User size={14} className="mr-2" />
                         View Profile
                       </Button>
                       <Button
                         variant="ghost"
-                        className="justify-start text-left h-auto p-2 text-sm text-white hover:bg-gray-800"
+                        className="justify-start text-left h-auto p-2 text-sm text-white hover:bg-zinc-800"
                         onClick={handleReportAbuse}
                       >
                         Report Abuse or Block
@@ -133,7 +134,7 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
                       {isAdmin && (
                         <Button
                           variant="ghost"
-                          className="justify-start text-left h-auto p-2 text-sm text-red-400 hover:text-red-300 hover:bg-gray-800"
+                          className="justify-start text-left h-auto p-2 text-sm text-red-400 hover:text-red-300 hover:bg-zinc-800"
                           onClick={handleRemoveUser}
                         >
                           Remove User
@@ -147,14 +148,14 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
           </div>
 
           {/* Mission statement */}
-          <p className="text-gray-100 text-lg leading-relaxed font-normal pl-1">{profile.mission}</p>
+          <p className="text-gray-200 text-sm leading-relaxed font-normal">{profile.mission}</p>
         </div>
 
-        <div className="flex gap-4 justify-center">
+        <div className="flex gap-2 justify-center">
           <Button 
             size="sm" 
             variant="outline" 
-            className="flex-1 bg-transparent border-2 border-purple-400 text-white hover:bg-purple-900/20 font-medium py-4 text-base rounded-2xl transition-all duration-200" 
+            className="flex-1 bg-transparent border border-purple-400/60 text-white hover:bg-purple-900/20 font-medium py-2.5 text-sm rounded-xl transition-all duration-200" 
             onClick={handleMessage}
           >
             Message
@@ -162,7 +163,7 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
           <Button 
             size="sm" 
             variant="outline" 
-            className="flex-1 bg-transparent border-2 border-purple-400 text-white hover:bg-purple-900/20 font-medium py-4 text-base rounded-2xl transition-all duration-200" 
+            className="flex-1 bg-transparent border border-purple-400/60 text-white hover:bg-purple-900/20 font-medium py-2.5 text-sm rounded-xl transition-all duration-200" 
             onClick={handleMeetupRequest}
           >
             Meetup Request
@@ -170,10 +171,10 @@ const EventProfileCard = ({ profile, isFavorite, onToggleFavorite, isAdmin = fal
           <Button 
             size="sm" 
             variant="outline" 
-            className="bg-transparent border-2 border-purple-400 text-white hover:bg-purple-900/20 px-5 py-4 rounded-2xl transition-all duration-200" 
+            className="bg-transparent border border-purple-400/60 text-white hover:bg-purple-900/20 px-3 py-2.5 rounded-xl transition-all duration-200" 
             onClick={() => onToggleFavorite(profile.id, profile.name)}
           >
-            <Heart size={22} fill={isFavorite ? '#a855f7' : 'none'} className={isFavorite ? 'text-purple-500' : ''} />
+            <Heart size={18} fill={isFavorite ? '#a855f7' : 'none'} className={isFavorite ? 'text-purple-500' : ''} />
           </Button>
         </div>
       </CardContent>
