@@ -84,8 +84,6 @@ const MasterAdminDashboard = () => {
     replied: 0
   });
   const [posts, setPosts] = useState<Post[]>([]);
-  const [surveyTitle, setSurveyTitle] = useState('');
-  const [surveyOptions, setSurveyOptions] = useState(['']);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [slidesFiles, setSlidesFiles] = useState<File[]>([]);
   const [meetingDetails, setMeetingDetails] = useState({
@@ -100,6 +98,16 @@ const MasterAdminDashboard = () => {
     location: '',
     date: '',
     bannerUrl: ''
+  });
+  const [surveyType, setSurveyType] = useState('multiple_choice');
+  const [surveyData, setSurveyData] = useState({
+    title: '',
+    description: '',
+    options: [''],
+    feedbackPrompt: '',
+    yesNoQuestion: '',
+    graphTitle: '',
+    dialLabels: ['']
   });
 
   useEffect(() => {
@@ -541,44 +549,70 @@ const MasterAdminDashboard = () => {
     }
   };
 
-  const updateSurveyOption = (index: number, value: string) => {
-    setSurveyOptions(prev => 
-      prev.map((option, i) => i === index ? value : option)
-    );
-  };
-
-  const addSurveyOption = () => {
-    setSurveyOptions(prev => [...prev, '']);
-  };
-
-  const removeSurveyOption = (index: number) => {
-    setSurveyOptions(prev => prev.filter((_, i) => i !== index));
-  };
 
   const createSurvey = async () => {
     try {
-      const validOptions = surveyOptions.filter(option => option.trim());
+      let surveyConfig;
       
+      switch (surveyType) {
+        case 'multiple_choice':
+          surveyConfig = {
+            type: 'multiple_choice',
+            options: surveyData.options.filter(option => option.trim()),
+            showPercentages: true
+          };
+          break;
+        case 'feedback':
+          surveyConfig = {
+            type: 'feedback',
+            prompt: surveyData.feedbackPrompt
+          };
+          break;
+        case 'yes_no_maybe':
+          surveyConfig = {
+            type: 'yes_no_maybe',
+            question: surveyData.yesNoQuestion
+          };
+          break;
+        case 'graph_dials':
+          surveyConfig = {
+            type: 'graph_dials',
+            title: surveyData.graphTitle,
+            dialLabels: surveyData.dialLabels.filter(label => label.trim())
+          };
+          break;
+        default:
+          throw new Error('Invalid survey type');
+      }
+
       const { error } = await supabase
         .from('surveys')
         .insert({
-          title: surveyTitle,
-          description: 'Admin survey',
-          survey_type: 'admin_poll',
-          options: validOptions,
+          title: surveyData.title,
+          description: surveyData.description,
+          survey_type: surveyType,
+          options: surveyConfig,
           is_public: true,
-          created_by: 'admin' // Using admin as creator
+          created_by: 'admin'
         });
 
       if (error) throw error;
 
       toast({
         title: "Survey Created",
-        description: "Your survey has been published!",
+        description: `${surveyType.replace('_', ' ')} survey has been published!`,
       });
 
-      setSurveyTitle('');
-      setSurveyOptions(['']);
+      // Reset form
+      setSurveyData({
+        title: '',
+        description: '',
+        options: [''],
+        feedbackPrompt: '',
+        yesNoQuestion: '',
+        graphTitle: '',
+        dialLabels: ['']
+      });
     } catch (error) {
       console.error('Error creating survey:', error);
       toast({
@@ -587,6 +621,48 @@ const MasterAdminDashboard = () => {
         variant: "destructive"
       });
     }
+  };
+
+  const updateSurveyOption = (index: number, value: string) => {
+    setSurveyData(prev => ({
+      ...prev,
+      options: prev.options.map((option, i) => i === index ? value : option)
+    }));
+  };
+
+  const addSurveyOption = () => {
+    setSurveyData(prev => ({
+      ...prev,
+      options: [...prev.options, '']
+    }));
+  };
+
+  const removeSurveyOption = (index: number) => {
+    setSurveyData(prev => ({
+      ...prev,
+      options: prev.options.filter((_, i) => i !== index)
+    }));
+  };
+
+  const updateDialLabel = (index: number, value: string) => {
+    setSurveyData(prev => ({
+      ...prev,
+      dialLabels: prev.dialLabels.map((label, i) => i === index ? value : label)
+    }));
+  };
+
+  const addDialLabel = () => {
+    setSurveyData(prev => ({
+      ...prev,
+      dialLabels: [...prev.dialLabels, '']
+    }));
+  };
+
+  const removeDialLabel = (index: number) => {
+    setSurveyData(prev => ({
+      ...prev,
+      dialLabels: prev.dialLabels.filter((_, i) => i !== index)
+    }));
   };
 
   const handleSlidesUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -667,45 +743,27 @@ const MasterAdminDashboard = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <Tabs defaultValue="messages" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 bg-gray-900/50 border border-purple-400/30 h-auto">
-            <TabsTrigger value="messages" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3">
-              <MessageCircle size={16} className="sm:mr-2" />
-              <span className="hidden sm:inline">Messages</span>
-              <span className="sm:hidden">Msgs</span>
+          <TabsList className="grid w-full grid-cols-5 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
+            <TabsTrigger value="messages" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <MessageCircle size={14} />
+              <span>Messages</span>
             </TabsTrigger>
-            <TabsTrigger value="posts" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3">
-              <Plus size={16} className="sm:mr-2" />
-              <span className="hidden sm:inline">Create Post</span>
-              <span className="sm:hidden">Post</span>
+            <TabsTrigger value="posts" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <Plus size={14} />
+              <span>Posts</span>
             </TabsTrigger>
-            <TabsTrigger value="survey" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 hidden sm:flex">
-              <BarChart3 size={16} className="sm:mr-2" />
-              Survey
+            <TabsTrigger value="survey" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <BarChart3 size={14} />
+              <span>Survey</span>
             </TabsTrigger>
-            <TabsTrigger value="slides" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 hidden sm:flex">
-              <Presentation size={16} className="sm:mr-2" />
-              Slides
+            <TabsTrigger value="slides" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <Presentation size={14} />
+              <span>Slides</span>
             </TabsTrigger>
-            <TabsTrigger value="meet" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 hidden sm:flex">
-              <Users size={16} className="sm:mr-2" />
-              Meet
+            <TabsTrigger value="meet" className="text-purple-400 data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <Users size={14} />
+              <span>Meet</span>
             </TabsTrigger>
-            {/* Mobile dropdown for additional tabs */}
-            <div className="sm:hidden">
-              <select 
-                className="w-full bg-gray-900 border border-purple-400/30 text-purple-400 rounded text-xs py-2 px-1"
-                onChange={(e) => {
-                  const tabs = document.querySelector('[role="tablist"]');
-                  const trigger = tabs?.querySelector(`[value="${e.target.value}"]`) as HTMLElement;
-                  trigger?.click();
-                }}
-              >
-                <option value="">More...</option>
-                <option value="survey">Survey</option>
-                <option value="slides">Slides</option>
-                <option value="meet">Meet</option>
-              </select>
-            </div>
           </TabsList>
 
           <TabsContent value="messages" className="mt-4 sm:mt-6">
@@ -901,66 +959,226 @@ const MasterAdminDashboard = () => {
             </Card>
           </TabsContent>
 
-          <TabsContent value="survey" className="mt-6">
+          <TabsContent value="survey" className="mt-4 sm:mt-6">
             <Card className="border-purple-400/30 bg-gray-900/50">
-              <CardHeader>
-                <CardTitle className="text-purple-400 flex items-center gap-2">
+              <CardHeader className="p-4 sm:p-6">
+                <CardTitle className="text-purple-400 flex items-center gap-2 text-lg sm:text-xl">
                   <BarChart3 size={20} />
-                  Create Survey
+                  Create Dynamic Survey
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="p-4 sm:p-6 space-y-6">
+                {/* Survey Type Selector */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Survey Title
+                  <label className="block text-sm font-medium text-gray-300 mb-3">
+                    Survey Type
                   </label>
-                  <Input
-                    value={surveyTitle}
-                    onChange={(e) => setSurveyTitle(e.target.value)}
-                    placeholder="Enter survey title..."
-                    className="bg-gray-800 border-purple-400/30 text-white"
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <Button
+                      variant={surveyType === 'multiple_choice' ? 'default' : 'outline'}
+                      onClick={() => setSurveyType('multiple_choice')}
+                      className={`p-4 h-auto flex flex-col items-center gap-2 ${
+                        surveyType === 'multiple_choice' 
+                          ? 'bg-purple-600 border-purple-400' 
+                          : 'border-purple-400 text-purple-400'
+                      }`}
+                    >
+                      <BarChart3 size={24} />
+                      <span className="text-xs text-center">Multiple Choice<br/>with Percentages</span>
+                    </Button>
+                    
+                    <Button
+                      variant={surveyType === 'feedback' ? 'default' : 'outline'}
+                      onClick={() => setSurveyType('feedback')}
+                      className={`p-4 h-auto flex flex-col items-center gap-2 ${
+                        surveyType === 'feedback' 
+                          ? 'bg-purple-600 border-purple-400' 
+                          : 'border-purple-400 text-purple-400'
+                      }`}
+                    >
+                      <FileText size={24} />
+                      <span className="text-xs text-center">Feedback<br/>Text Box</span>
+                    </Button>
+                    
+                    <Button
+                      variant={surveyType === 'yes_no_maybe' ? 'default' : 'outline'}
+                      onClick={() => setSurveyType('yes_no_maybe')}
+                      className={`p-4 h-auto flex flex-col items-center gap-2 ${
+                        surveyType === 'yes_no_maybe' 
+                          ? 'bg-purple-600 border-purple-400' 
+                          : 'border-purple-400 text-purple-400'
+                      }`}
+                    >
+                      <User size={24} />
+                      <span className="text-xs text-center">Yes / No<br/>Maybe</span>
+                    </Button>
+                    
+                    <Button
+                      variant={surveyType === 'graph_dials' ? 'default' : 'outline'}
+                      onClick={() => setSurveyType('graph_dials')}
+                      className={`p-4 h-auto flex flex-col items-center gap-2 ${
+                        surveyType === 'graph_dials' 
+                          ? 'bg-purple-600 border-purple-400' 
+                          : 'border-purple-400 text-purple-400'
+                      }`}
+                    >
+                      <Settings size={24} />
+                      <span className="text-xs text-center">Graph with<br/>Dials</span>
+                    </Button>
+                  </div>
                 </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Survey Options
-                  </label>
-                  {surveyOptions.map((option, index) => (
-                    <div key={index} className="flex gap-2 mb-2">
+
+                {/* Basic Survey Info */}
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Survey Title
+                    </label>
+                    <Input
+                      value={surveyData.title}
+                      onChange={(e) => setSurveyData(prev => ({ ...prev, title: e.target.value }))}
+                      placeholder="Enter survey title..."
+                      className="bg-gray-800 border-purple-400/30 text-white"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Description (Optional)
+                    </label>
+                    <Textarea
+                      value={surveyData.description}
+                      onChange={(e) => setSurveyData(prev => ({ ...prev, description: e.target.value }))}
+                      placeholder="Describe your survey..."
+                      className="bg-gray-800 border-purple-400/30 text-white min-h-[80px]"
+                    />
+                  </div>
+                </div>
+
+                {/* Dynamic Content Based on Survey Type */}
+                {surveyType === 'multiple_choice' && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-3">
+                      Survey Options (Results will show percentage gauges)
+                    </label>
+                    {surveyData.options.map((option, index) => (
+                      <div key={index} className="flex gap-2 mb-2">
+                        <Input
+                          value={option}
+                          onChange={(e) => updateSurveyOption(index, e.target.value)}
+                          placeholder={`Option ${index + 1}`}
+                          className="bg-gray-800 border-purple-400/30 text-white"
+                        />
+                        {surveyData.options.length > 1 && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeSurveyOption(index)}
+                            className="border-red-400 text-red-400 flex-shrink-0"
+                          >
+                            <Trash2 size={16} />
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      variant="outline"
+                      onClick={addSurveyOption}
+                      className="border-purple-400 text-purple-400"
+                    >
+                      <Plus size={16} className="mr-2" />
+                      Add Option
+                    </Button>
+                  </div>
+                )}
+
+                {surveyType === 'feedback' && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Feedback Prompt
+                    </label>
+                    <Textarea
+                      value={surveyData.feedbackPrompt}
+                      onChange={(e) => setSurveyData(prev => ({ ...prev, feedbackPrompt: e.target.value }))}
+                      placeholder="What would you like feedback on? (e.g., 'Please share your thoughts on today's presentation...')"
+                      className="bg-gray-800 border-purple-400/30 text-white min-h-[100px]"
+                    />
+                  </div>
+                )}
+
+                {surveyType === 'yes_no_maybe' && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Yes/No/Maybe Question
+                    </label>
+                    <Input
+                      value={surveyData.yesNoQuestion}
+                      onChange={(e) => setSurveyData(prev => ({ ...prev, yesNoQuestion: e.target.value }))}
+                      placeholder="Ask a question that can be answered with Yes, No, or Maybe..."
+                      className="bg-gray-800 border-purple-400/30 text-white"
+                    />
+                    <p className="text-xs text-gray-500 mt-2">
+                      Users will see three buttons: Yes, No, Maybe
+                    </p>
+                  </div>
+                )}
+
+                {surveyType === 'graph_dials' && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Graph Title
+                      </label>
                       <Input
-                        value={option}
-                        onChange={(e) => updateSurveyOption(index, e.target.value)}
-                        placeholder={`Option ${index + 1}`}
+                        value={surveyData.graphTitle}
+                        onChange={(e) => setSurveyData(prev => ({ ...prev, graphTitle: e.target.value }))}
+                        placeholder="Enter title for your interactive graph..."
                         className="bg-gray-800 border-purple-400/30 text-white"
                       />
-                      {surveyOptions.length > 1 && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => removeSurveyOption(index)}
-                          className="border-red-400 text-red-400"
-                        >
-                          Remove
-                        </Button>
-                      )}
                     </div>
-                  ))}
-                  <Button
-                    variant="outline"
-                    onClick={addSurveyOption}
-                    className="border-purple-400 text-purple-400"
-                  >
-                    Add Option
-                  </Button>
-                </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-3">
+                        Dial Labels (Users will adjust these with sliders/dials)
+                      </label>
+                      {surveyData.dialLabels.map((label, index) => (
+                        <div key={index} className="flex gap-2 mb-2">
+                          <Input
+                            value={label}
+                            onChange={(e) => updateDialLabel(index, e.target.value)}
+                            placeholder={`Dial ${index + 1} (e.g., "Satisfaction", "Quality", "Speed")`}
+                            className="bg-gray-800 border-purple-400/30 text-white"
+                          />
+                          {surveyData.dialLabels.length > 1 && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => removeDialLabel(index)}
+                              className="border-red-400 text-red-400 flex-shrink-0"
+                            >
+                              <Trash2 size={16} />
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                      <Button
+                        variant="outline"
+                        onClick={addDialLabel}
+                        className="border-purple-400 text-purple-400"
+                      >
+                        <Plus size={16} className="mr-2" />
+                        Add Dial
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 <Button
                   onClick={createSurvey}
-                  disabled={!surveyTitle.trim() || surveyOptions.filter(o => o.trim()).length < 2}
-                  className="bg-purple-600 hover:bg-purple-700"
+                  disabled={!surveyData.title.trim()}
+                  className="w-full bg-purple-600 hover:bg-purple-700"
                 >
-                  Create Survey
+                  Create {surveyType.replace('_', ' ')} Survey
                 </Button>
               </CardContent>
             </Card>
