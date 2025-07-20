@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Newspaper } from 'lucide-react';
@@ -65,6 +64,52 @@ const News = () => {
   // Load posts and surveys
   useEffect(() => {
     const loadFeedData = async () => {
+      // Meet post - moved to top with current timestamp
+      const meetPost: Post = {
+        id: 'meet-session',
+        content: `📅 Meet & Greet Session with C7Link Founders
+
+Join us for an exclusive Q&A session with the C7Link team!
+
+🕐 Time: Today at 3:00 PM - 4:00 PM
+📍 Location: Main Conference Room (Building A, 2nd Floor)
+👥 Capacity: 50 attendees
+
+This is your chance to:
+• Ask questions about our platform and vision
+• Network with fellow entrepreneurs
+• Get insights into the future of professional networking
+• Share your feedback and suggestions
+
+Don't miss this opportunity to connect directly with our team!`,
+        files: [],
+        timestamp: new Date(), // Current timestamp to appear at top
+        type: 'meet',
+        meetDetails: {
+          title: 'C7Link Founders Q&A Session',
+          time: 'Today at 3:00 PM - 4:00 PM',
+          location: 'Main Conference Room (Building A, 2nd Floor)',
+          capacity: 50,
+          rsvpCount: 23,
+          questions: [
+            {
+              id: 'q1',
+              question: 'What inspired you to create C7Link?',
+              author: 'Sarah M.',
+              timestamp: new Date('2024-01-15T12:00:00Z'),
+              response: 'Great question! We noticed that traditional networking events often lack follow-up mechanisms. C7Link bridges that gap by making connections lasting and meaningful.'
+            },
+            {
+              id: 'q2',
+              question: 'How do you plan to scale globally?',
+              author: 'James K.',
+              timestamp: new Date('2024-01-15T12:15:00Z'),
+              response: null
+            }
+          ]
+        }
+      };
+
       // Load demo post
       const demoliciousPost: Post = {
         id: 'demolicious-event',
@@ -92,7 +137,7 @@ Will you be the next founder to pitch!?!`,
           type: 'image' as const,
           name: 'demolicious-event-header.png'
         }],
-        timestamp: new Date()
+        timestamp: new Date(Date.now() - 1800000) // 30 minutes ago
       };
 
       // C7Link Pitch slides post
@@ -120,7 +165,7 @@ Download the complete presentation slides below!`,
             name: 'c7link-slide-1.png'
           },
           {
-            url: '/lovable-uploads/68fddac2-8ca0-47a2-91e8-d3d1aaf7bbf9.png',
+            url: '/lovable-uploads/68fddac2-8ca0-47a2-91e8d3d1aaf7bbf9.png',
             type: 'image' as const,
             name: 'c7link-slide-2.png'
           },
@@ -158,53 +203,7 @@ Download the complete presentation slides below!`,
         timestamp: new Date(Date.now() - 3600000) // 1 hour ago
       };
 
-      // Meet post
-      const meetPost: Post = {
-        id: 'meet-session',
-        content: `📅 Meet & Greet Session with C7Link Founders
-
-Join us for an exclusive Q&A session with the C7Link team!
-
-🕐 Time: Today at 3:00 PM - 4:00 PM
-📍 Location: Main Conference Room (Building A, 2nd Floor)
-👥 Capacity: 50 attendees
-
-This is your chance to:
-• Ask questions about our platform and vision
-• Network with fellow entrepreneurs
-• Get insights into the future of professional networking
-• Share your feedback and suggestions
-
-Don't miss this opportunity to connect directly with our team!`,
-        files: [],
-        timestamp: new Date(Date.now() - 1800000), // 30 minutes ago
-        type: 'meet',
-        meetDetails: {
-          title: 'C7Link Founders Q&A Session',
-          time: 'Today at 3:00 PM - 4:00 PM',
-          location: 'Main Conference Room (Building A, 2nd Floor)',
-          capacity: 50,
-          rsvpCount: 23,
-          questions: [
-            {
-              id: 'q1',
-              question: 'What inspired you to create C7Link?',
-              author: 'Sarah M.',
-              timestamp: new Date('2024-01-15T12:00:00Z'),
-              response: 'Great question! We noticed that traditional networking events often lack follow-up mechanisms. C7Link bridges that gap by making connections lasting and meaningful.'
-            },
-            {
-              id: 'q2',
-              question: 'How do you plan to scale globally?',
-              author: 'James K.',
-              timestamp: new Date('2024-01-15T12:15:00Z'),
-              response: null
-            }
-          ]
-        }
-      };
-
-      setPosts([demoliciousPost, c7LinkPitchPost, meetPost]);
+      setPosts([meetPost, demoliciousPost, c7LinkPitchPost]);
 
       // Add sample survey
       const sampleSurvey: Survey = {
