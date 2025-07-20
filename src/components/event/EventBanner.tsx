@@ -220,6 +220,12 @@ const EventBanner = ({
                     <MessageSquare size={18} />
                   </Button>
                 </div>
+                <Button 
+                  onClick={() => window.open('/admin/login', '_blank')}
+                  className="w-full mt-3 bg-purple-600 hover:bg-purple-700 text-white"
+                >
+                  Access Admin Dashboard
+                </Button>
               </div>
             </PopoverContent>
           </Popover>

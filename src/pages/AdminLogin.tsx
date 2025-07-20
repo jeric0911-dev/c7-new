@@ -27,6 +27,17 @@ const AdminLogin = () => {
       });
       navigate('/admin/master-dashboard');
     }
+    // Event Admin credentials
+    else if (username === 'Admin' && password === 'c7link') {
+      localStorage.setItem('adminAuthenticated', 'true');
+      localStorage.setItem('adminType', 'event_admin');
+      localStorage.setItem('adminUser', 'Admin');
+      toast({
+        title: "Welcome Event Admin",
+        description: "Successfully logged into Event Admin Panel"
+      });
+      navigate('/admin/master-dashboard');
+    }
     // Regular Admin credentials
     else if (username === 'Aaminc7' && password === 'c7data') {
       localStorage.setItem('adminAuthenticated', 'true');
@@ -91,6 +102,7 @@ const AdminLogin = () => {
               <h3 className="text-sm font-medium text-purple-400 mb-2">Available Accounts:</h3>
               <div className="text-xs text-gray-400 space-y-1">
                 <div><strong>Master Admin:</strong> master / master123</div>
+                <div><strong>Event Admin:</strong> Admin / c7link</div>
                 <div><strong>Regular Admin:</strong> Aaminc7 / c7data</div>
               </div>
             </div>

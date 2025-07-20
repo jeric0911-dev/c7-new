@@ -59,7 +59,7 @@ const MasterAdminDashboard = () => {
     const isAuthenticated = localStorage.getItem('adminAuthenticated');
     const adminType = localStorage.getItem('adminType');
 
-    if (!isAuthenticated || adminType !== 'master') {
+    if (!isAuthenticated || (adminType !== 'master' && adminType !== 'event_admin')) {
       navigate('/admin/login');
     }
   }, [navigate]);
