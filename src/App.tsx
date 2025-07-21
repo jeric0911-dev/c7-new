@@ -10,7 +10,7 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Index from "./pages/Index";
 import ProfileUpload from "./pages/ProfileUpload";
 
-import EventCreate from "./pages/EventCreate";
+
 import QRCodePage from "./pages/QRCode";
 import QRCodeScanner from "./pages/QRCodeScanner";
 import Contacts from "./pages/Contacts";
@@ -102,19 +102,9 @@ const App = () => {
                   <NewEventPage />
                 </ProtectedRoute>
               } />
-              <Route path="/event/create" element={
-                <ProtectedRoute>
-                  <EventCreate />
-                </ProtectedRoute>
-              } />
               <Route path="/event/qr-code" element={
                 <ProtectedRoute>
                   <QRCodePage />
-                </ProtectedRoute>
-              } />
-              <Route path="/newevent" element={
-                <ProtectedRoute>
-                  <NewEventPage />
                 </ProtectedRoute>
               } />
               <Route path="/qr-scanner" element={
