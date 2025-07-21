@@ -47,8 +47,8 @@ const EventHeader = ({
           id: 'admin',
           name: 'Event Admin',
           profession: 'Event Administrator',
-          image: '/placeholder.svg',
-          mission: 'Event administration and support for ' + title
+          image: '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png',
+          mission: ''
         }
       }
     });
@@ -192,7 +192,7 @@ const EventHeader = ({
                 <div className="text-white font-medium text-sm mb-3">Event Admin</div>
                 <div className="flex items-center gap-3 p-3 bg-zinc-800 rounded-lg">
                   <Avatar className="w-12 h-12">
-                    <AvatarImage src="" />
+                    <AvatarImage src="/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png" />
                     <AvatarFallback className="bg-muted text-muted-foreground">
                       A
                     </AvatarFallback>

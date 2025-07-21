@@ -103,8 +103,8 @@ const HamburgerMenu = () => {
                 id: 'admin',
                 name: 'Event Admin',
                 profession: 'Event Administrator',
-                image: '/placeholder.svg',
-                mission: 'Event administration and support'
+                image: '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png',
+                mission: ''
               }
             }
           });
@@ -143,8 +143,8 @@ const HamburgerMenu = () => {
                 id: 'admin',
                 name: 'Event Admin',
                 profession: 'Event Administrator',
-                image: '/placeholder.svg',
-                mission: 'Event administration and support'
+                image: '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png',
+                mission: ''
               }
             }
           });
