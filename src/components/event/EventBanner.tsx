@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useAdminProfile } from '@/hooks/useAdminProfile';
 
 interface Profile {
   id: string;
@@ -34,6 +35,21 @@ const EventBanner = ({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Profile[]>([]);
+  const { data: adminProfile, isLoading: isAdminLoading } = useAdminProfile();
+
+  const getAdminImage = () => {
+    if (adminProfile?.profile_image_url) {
+      return adminProfile.profile_image_url;
+    }
+    return '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png';
+  };
+
+  const getAdminName = () => {
+    if (adminProfile?.display_name) {
+      return adminProfile.display_name;
+    }
+    return 'Event Admin';
+  };
 
   const handleNewsClick = () => {
     navigate('/news');
@@ -45,9 +61,9 @@ const EventBanner = ({
       state: {
         contact: {
           id: 'admin',
-          name: 'Event Admin',
+          name: getAdminName(),
           profession: 'Event Administrator',
-          image: '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png',
+          image: getAdminImage(),
           mission: ''
         }
       }
@@ -207,13 +223,13 @@ const EventBanner = ({
                 <div className="text-white font-medium text-sm mb-3">Event Admin</div>
                 <div className="flex items-center gap-3 p-3 bg-zinc-800 rounded-lg">
                   <Avatar className="w-12 h-12">
-                    <AvatarImage src="/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png" />
+                    <AvatarImage src={getAdminImage()} />
                     <AvatarFallback className="bg-muted text-muted-foreground">
-                      A
+                      {isAdminLoading ? 'L' : getAdminName().charAt(0)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
-                    <div className="text-white font-medium">Admin</div>
+                    <div className="text-white font-medium">{getAdminName()}</div>
                     <div className="text-gray-400 text-sm">Event Creator</div>
                   </div>
                   <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white p-2" onClick={handleDirectMessage}>

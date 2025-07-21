@@ -31,12 +31,28 @@ import FooterNavigation from '@/components/FooterNavigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import FloatingQRButton from '@/components/FloatingQRButton';
+import { useAdminProfile } from '@/hooks/useAdminProfile';
 
 const HamburgerMenu = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const { signOut } = useAuth();
   const { toast } = useToast();
+  const { data: adminProfile } = useAdminProfile();
+
+  const getAdminImage = () => {
+    if (adminProfile?.profile_image_url) {
+      return adminProfile.profile_image_url;
+    }
+    return '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png';
+  };
+
+  const getAdminName = () => {
+    if (adminProfile?.display_name) {
+      return adminProfile.display_name;
+    }
+    return 'Event Admin';
+  };
 
   // Check if user is event creator/admin
   const isEventCreator = () => {
@@ -101,9 +117,9 @@ const HamburgerMenu = () => {
             state: {
               contact: {
                 id: 'admin',
-                name: 'Event Admin',
+                name: getAdminName(),
                 profession: 'Event Administrator',
-                image: '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png',
+                image: getAdminImage(),
                 mission: ''
               }
             }
@@ -141,9 +157,9 @@ const HamburgerMenu = () => {
             state: {
               contact: {
                 id: 'admin',
-                name: 'Event Admin',
+                name: getAdminName(),
                 profession: 'Event Administrator',
-                image: '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png',
+                image: getAdminImage(),
                 mission: ''
               }
             }
