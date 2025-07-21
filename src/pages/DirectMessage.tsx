@@ -23,7 +23,7 @@ const DirectMessage = () => {
     id: '1',
     name: 'Event Admin',
     profession: 'Event Coordinator',
-    image: '/lovable-uploads/4d4acebc-dec6-420d-a033-f3a717205523.png',
+    image: '/lovable-uploads/40411868-a364-4de9-96ec-92e6728bb7a4.png',
     mission: ''
   };
 
