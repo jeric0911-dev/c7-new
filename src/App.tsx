@@ -35,7 +35,7 @@ import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import MasterAdminDashboard from "./pages/MasterAdminDashboard";
-import TestAdminMessaging from "./pages/TestAdminMessaging";
+
 import TestQRCode from "./pages/TestQRCode";
 import VideoUploadTest from "./pages/VideoUploadTest";
 import UserProfile from "./pages/UserProfile";
@@ -82,7 +82,7 @@ const App = () => {
               <Route path="/admin/master-dashboard" element={<MasterAdminDashboard />} />
               
               
-              <Route path="/test-admin-messaging" element={<TestAdminMessaging />} />
+              
               <Route path="/test-qr-code" element={<TestQRCode />} />
               <Route path="/video-upload-test" element={<VideoUploadTest />} />
 
