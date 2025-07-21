@@ -170,6 +170,15 @@ const HamburgerMenu = () => {
       }
     ] : []),
     {
+      icon: Shield,
+      label: 'Admin Portal',
+      action: () => {
+        navigate('/admin/auth');
+        setIsOpen(false);
+      },
+      className: 'text-white hover:text-gray-200 bg-purple-600/20 hover:bg-purple-600/40'
+    },
+    {
       icon: FileText,
       label: 'User Agreement',
       action: () => {

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useState } from "react";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Index from "./pages/Index";
 import ProfileUpload from "./pages/ProfileUpload";
@@ -35,6 +36,8 @@ import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import MasterAdminDashboard from "./pages/MasterAdminDashboard";
+import AdminAuth from "./pages/AdminAuth";
+import EventAdminDashboard from "./pages/EventAdminDashboard";
 
 import TestQRCode from "./pages/TestQRCode";
 import VideoUploadTest from "./pages/VideoUploadTest";
@@ -56,9 +59,8 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <AuthProvider>
-          <Toaster />
-          <Sonner />
+        <AdminAuthProvider>
+          <AuthProvider>
           <BrowserRouter>
             <Routes>
               {/* Public routes - NO authentication required */}
@@ -78,8 +80,10 @@ const App = () => {
 
               {/* Admin Routes - NO authentication required for development */}
               <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin/auth" element={<AdminAuth />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/master-dashboard" element={<MasterAdminDashboard />} />
+              <Route path="/admin/event-dashboard" element={<EventAdminDashboard />} />
               
               
               
@@ -178,6 +182,9 @@ const App = () => {
             </Routes>
           </BrowserRouter>
         </AuthProvider>
+        </AdminAuthProvider>
+        <Toaster />
+        <Sonner />
       </TooltipProvider>
     </QueryClientProvider>
   );

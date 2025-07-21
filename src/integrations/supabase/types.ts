@@ -87,6 +87,7 @@ export type Database = {
           contact_name: string
           content: string
           created_at: string
+          event_id: string | null
           id: string
           message_type: string | null
           recipient_id: string
@@ -98,6 +99,7 @@ export type Database = {
           contact_name: string
           content: string
           created_at?: string
+          event_id?: string | null
           id?: string
           message_type?: string | null
           recipient_id: string
@@ -109,12 +111,98 @@ export type Database = {
           contact_name?: string
           content?: string
           created_at?: string
+          event_id?: string | null
           id?: string
           message_type?: string | null
           recipient_id?: string
           sender_id?: string
           sender_name?: string
           status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "direct_messages_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_participants: {
+        Row: {
+          event_id: string
+          id: string
+          joined_at: string
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          event_id: string
+          id?: string
+          joined_at?: string
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          event_id?: string
+          id?: string
+          joined_at?: string
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          banner_url: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          event_date: string | null
+          id: string
+          location: string | null
+          map_url: string | null
+          qr_code_url: string | null
+          status: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          banner_url?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          event_date?: string | null
+          id?: string
+          location?: string | null
+          map_url?: string | null
+          qr_code_url?: string | null
+          status?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          banner_url?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          event_date?: string | null
+          id?: string
+          location?: string | null
+          map_url?: string | null
+          qr_code_url?: string | null
+          status?: string | null
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -472,6 +560,30 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       users: {
         Row: {
           account_type: string | null
@@ -525,9 +637,20 @@ export type Database = {
           allowed_mime_types: string[]
         }[]
       }
+      get_user_role: {
+        Args: { _user_id: string }
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
+      has_role: {
+        Args: {
+          _user_id: string
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "user" | "event_admin" | "master_admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -654,6 +777,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["user", "event_admin", "master_admin"],
+    },
   },
 } as const
