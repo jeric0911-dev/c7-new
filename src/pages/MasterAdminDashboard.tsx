@@ -34,6 +34,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import PostCreator from '@/components/live-news/PostCreator';
 import PostCard from '@/components/live-news/PostCard';
+import SurveyManagement from '@/components/admin/SurveyManagement';
 import { Textarea } from '@/components/ui/textarea';
 
 interface AdminMessage {
@@ -768,7 +769,7 @@ const MasterAdminDashboard = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-0 sm:py-2">
         <Tabs defaultValue="messages" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
+          <TabsList className="grid w-full grid-cols-6 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
             <TabsTrigger value="messages" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
               <MessageCircle size={14} className="text-white" />
               <span className="text-white">Messages</span>
@@ -779,7 +780,11 @@ const MasterAdminDashboard = () => {
             </TabsTrigger>
             <TabsTrigger value="survey" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
               <BarChart3 size={14} className="text-white" />
-              <span className="text-white">Survey</span>
+              <span className="text-white">Create</span>
+            </TabsTrigger>
+            <TabsTrigger value="manage-surveys" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
+              <Eye size={14} className="text-white" />
+              <span className="text-white">Manage</span>
             </TabsTrigger>
             <TabsTrigger value="slides" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
               <Presentation size={14} className="text-white" />
@@ -1212,6 +1217,10 @@ const MasterAdminDashboard = () => {
                 </Button>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="manage-surveys" className="mt-6">
+            <SurveyManagement />
           </TabsContent>
 
           <TabsContent value="slides" className="mt-6">

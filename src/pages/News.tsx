@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Newspaper } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PostCard from '@/components/live-news/PostCard';
+import SurveyCard from '@/components/live-news/SurveyCard';
 import FloatingQRButton from '@/components/FloatingQRButton';
+import { supabase } from '@/integrations/supabase/client';
 
 interface PostFile {
   url: string;
@@ -20,15 +22,41 @@ interface Post {
   isWelcomePost?: boolean;
 }
 
+interface Survey {
+  id: string;
+  title: string;
+  description: string;
+  survey_type: string;
+  options: any;
+  created_at: string;
+  created_by: string;
+}
+
+interface FeedItem {
+  type: 'post' | 'survey';
+  data: Post | Survey;
+  timestamp: Date;
+}
+
 const News = () => {
   const navigate = useNavigate();
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Load posts - replace with new Demolicious event post
+  // Load admin content (posts, surveys, etc.)
   useEffect(() => {
-    const demoliciousPost: Post = {
-      id: 'demolicious-event',
-      content: `Join us at the next Demolicious!
+    loadAdminContent();
+  }, []);
+
+  const loadAdminContent = async () => {
+    try {
+      setIsLoading(true);
+      const items: FeedItem[] = [];
+
+      // Add the static Demolicious post
+      const demoliciousPost: Post = {
+        id: 'demolicious-event',
+        content: `Join us at the next Demolicious!
 
 Details
 AUGUST Demolicious will be at the westside UpStart Collective location!
@@ -47,16 +75,50 @@ Teams Pitching:
 TBD
 
 Will you be the next founder to pitch!?!`,
-      files: [{
-        url: '/lovable-uploads/4c532dd0-1e42-430c-9b95-3e471050ed96.png',
-        type: 'image' as const,
-        name: 'demolicious-event-header.png'
-      }],
-      timestamp: new Date()
-    };
+        files: [{
+          url: '/lovable-uploads/4c532dd0-1e42-430c-9b95-3e471050ed96.png',
+          type: 'image' as const,
+          name: 'demolicious-event-header.png'
+        }],
+        timestamp: new Date()
+      };
 
-    setPosts([demoliciousPost]);
-  }, []);
+      items.push({
+        type: 'post',
+        data: demoliciousPost,
+        timestamp: new Date()
+      });
+
+      // Load active public surveys
+      const { data: surveys, error: surveyError } = await supabase
+        .from('surveys')
+        .select('*')
+        .eq('is_public', true)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
+
+      if (surveyError) {
+        console.error('Error loading surveys:', surveyError);
+      } else if (surveys) {
+        surveys.forEach(survey => {
+          items.push({
+            type: 'survey',
+            data: survey,
+            timestamp: new Date(survey.created_at)
+          });
+        });
+      }
+
+      // Sort items by timestamp (newest first)
+      items.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+      
+      setFeedItems(items);
+    } catch (error) {
+      console.error('Error loading admin content:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-black text-white pb-24">
@@ -74,7 +136,7 @@ Will you be the next founder to pitch!?!`,
                   News & Updates
                 </h1>
                 <p className="text-purple-200 text-sm">
-                  Official event announcements and updates
+                  Official Event Feed
                 </p>
               </div>
             </div>
@@ -84,17 +146,28 @@ Will you be the next founder to pitch!?!`,
 
       {/* Main Content */}
       <div className="max-w-2xl mx-auto px-4 py-6">
-        {/* Posts Feed */}
+        {/* Admin Content Feed */}
         <div className="space-y-6">
-          {posts.length > 0 ? (
-            posts.map((post) => (
-              <PostCard key={post.id} post={post} />
+          {isLoading ? (
+            <div className="text-center py-12">
+              <Newspaper size={64} className="text-gray-500 mx-auto mb-4 animate-pulse" />
+              <h3 className="text-xl font-semibold text-gray-300 mb-2">Loading content...</h3>
+            </div>
+          ) : feedItems.length > 0 ? (
+            feedItems.map((item) => (
+              <div key={`${item.type}-${item.data.id}`}>
+                {item.type === 'post' ? (
+                  <PostCard post={item.data as Post} />
+                ) : (
+                  <SurveyCard survey={item.data as Survey} />
+                )}
+              </div>
             ))
           ) : (
             <div className="text-center py-12">
               <Newspaper size={64} className="text-gray-500 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-300 mb-2">No posts yet</h3>
-              <p className="text-gray-500">Check back later for event updates and announcements.</p>
+              <h3 className="text-xl font-semibold text-gray-300 mb-2">No content yet</h3>
+              <p className="text-gray-500">Check back later for event updates, announcements, and surveys.</p>
             </div>
           )}
         </div>
