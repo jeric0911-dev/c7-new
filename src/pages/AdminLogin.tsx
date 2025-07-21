@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,14 +17,30 @@ const AdminLogin = () => {
   const { toast } = useToast();
   const { signIn, user, isMasterAdmin, isEventAdmin } = useAdminAuth();
 
-  // Redirect if already authenticated
-  if (user) {
-    if (isMasterAdmin) {
-      navigate('/admin/master-dashboard');
-    } else if (isEventAdmin) {
-      navigate('/admin/event-dashboard');
+  // Handle redirect if already authenticated
+  useEffect(() => {
+    if (user) {
+      if (isMasterAdmin) {
+        navigate('/admin/master-dashboard');
+      } else if (isEventAdmin) {
+        navigate('/admin/event-dashboard');
+      }
     }
-    return null;
+  }, [user, isMasterAdmin, isEventAdmin, navigate]);
+
+  // Show loading state during redirect
+  if (user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-950 text-white flex items-center justify-center p-6">
+        <div className="text-center">
+          <C7LinkLogo size="lg" />
+          <div className="mt-8">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-400 mx-auto"></div>
+            <p className="text-purple-400 mt-4">Redirecting to dashboard...</p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

@@ -1,3 +1,4 @@
+
 import { Newspaper, MessageSquare, MoreHorizontal, MapPin, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -8,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAdminProfile } from '@/hooks/useAdminProfile';
+import { useAdminAuth } from '@/contexts/AdminAuthContext';
 
 interface Profile {
   id: string;
@@ -36,6 +38,7 @@ const EventBanner = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Profile[]>([]);
   const { data: adminProfile, isLoading: isAdminLoading } = useAdminProfile();
+  const { user, isEventAdmin, isMasterAdmin } = useAdminAuth();
 
   const getAdminImage = () => {
     if (adminProfile?.profile_image_url) {
@@ -94,6 +97,22 @@ const EventBanner = ({
   const handleProfileClick = (profileId: string) => {
     navigate(`/profile/${profileId}`);
     setIsSearchOpen(false);
+  };
+
+  const handleAccessAdminDashboard = () => {
+    setIsMenuOpen(false);
+    
+    if (user && (isEventAdmin || isMasterAdmin)) {
+      // User is already authenticated as admin, navigate directly to dashboard
+      if (isMasterAdmin) {
+        navigate('/admin/master-dashboard');
+      } else {
+        navigate('/admin/event-dashboard');
+      }
+    } else {
+      // User needs to log in, go to admin login
+      navigate('/admin/login');
+    }
   };
 
   return (
@@ -237,7 +256,7 @@ const EventBanner = ({
                   </Button>
                 </div>
                 <Button 
-                  onClick={() => window.open('/admin/login', '_blank')}
+                  onClick={handleAccessAdminDashboard}
                   className="w-full mt-3 bg-purple-600 hover:bg-purple-700 text-white"
                 >
                   Access Admin Dashboard
