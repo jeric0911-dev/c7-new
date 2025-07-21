@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -62,8 +63,8 @@ const AdminAuth = () => {
           <div className="flex justify-center mb-4">
             <Shield className="h-12 w-12 text-purple-400" />
           </div>
-          <CardTitle className="text-2xl font-bold text-white">Admin Portal</CardTitle>
-          <p className="text-gray-400">Secure access for administrators</p>
+          <CardTitle className="text-2xl font-bold text-white">Master Admin Portal</CardTitle>
+          <p className="text-gray-400">Secure access for system administrators</p>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="signin" className="w-full">
@@ -86,6 +87,7 @@ const AdminAuth = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="bg-gray-800 border-purple-400/30 text-white"
+                    placeholder="c7link@gmail.com"
                     required
                   />
                 </div>
@@ -97,6 +99,7 @@ const AdminAuth = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="bg-gray-800 border-purple-400/30 text-white"
+                    placeholder="please33"
                     required
                   />
                 </div>
@@ -169,6 +172,14 @@ const AdminAuth = () => {
               </form>
             </TabsContent>
           </Tabs>
+
+          <div className="mt-6 p-4 bg-gray-800/50 rounded-lg">
+            <h3 className="text-sm font-medium text-purple-400 mb-2">Master Admin Access:</h3>
+            <div className="text-xs text-gray-400 space-y-1">
+              <div><strong>Email:</strong> c7link@gmail.com</div>
+              <div><strong>Password:</strong> please33</div>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

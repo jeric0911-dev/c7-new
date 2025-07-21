@@ -6,53 +6,54 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import C7LinkLogo from '@/components/C7LinkLogo';
 
 const AdminLogin = () => {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { signIn, user, isMasterAdmin, isEventAdmin } = useAdminAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Redirect if already authenticated
+  if (user) {
+    if (isMasterAdmin) {
+      navigate('/admin/master-dashboard');
+    } else if (isEventAdmin) {
+      navigate('/admin/event-dashboard');
+    }
+    return null;
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
 
-    // Master Admin credentials
-    if (username === 'master' && password === 'master123') {
-      localStorage.setItem('adminAuthenticated', 'true');
-      localStorage.setItem('adminType', 'master');
-      toast({
-        title: "Welcome Master Admin",
-        description: "Successfully logged into C7Link Master Admin Panel"
-      });
-      navigate('/admin/master-dashboard');
-    }
-    // Event Admin credentials
-    else if (username === 'Admin' && password === 'c7link') {
-      localStorage.setItem('adminAuthenticated', 'true');
-      localStorage.setItem('adminType', 'event_admin');
-      localStorage.setItem('adminUser', 'Admin');
-      toast({
-        title: "Welcome Event Admin",
-        description: "Successfully logged into Event Admin Panel"
-      });
-      navigate('/admin/master-dashboard');
-    }
-    // Regular Admin credentials
-    else if (username === 'Aaminc7' && password === 'c7data') {
-      localStorage.setItem('adminAuthenticated', 'true');
-      localStorage.setItem('adminType', 'regular');
-      toast({
-        title: "Welcome Admin",
-        description: "Successfully logged into C7Link CMS"
-      });
-      navigate('/admin/dashboard');
-    } else {
+    try {
+      const { error } = await signIn(email, password);
+      
+      if (error) {
+        toast({
+          title: "Access Denied",
+          description: "Invalid credentials or insufficient permissions.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Welcome",
+          description: "Successfully logged into Admin Panel"
+        });
+      }
+    } catch (error) {
       toast({
         title: "Access Denied",
-        description: "Invalid credentials. Please try again.",
+        description: "An error occurred during login.",
         variant: "destructive"
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -61,24 +62,25 @@ const AdminLogin = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <C7LinkLogo size="lg" />
-          <h1 className="text-2xl font-bold mt-4 text-purple-400">Admin CMS</h1>
-          <p className="text-gray-400 mt-2">Master Admin or Regular Admin Access</p>
+          <h1 className="text-2xl font-bold mt-4 text-purple-400">Admin Access</h1>
+          <p className="text-gray-400 mt-2">Event Admin Dashboard</p>
         </div>
 
         <Card className="border-purple-400/30 backdrop-blur-sm bg-zinc-950">
           <CardHeader className="text-center">
-            <CardTitle className="text-purple-400">Administrator Access</CardTitle>
+            <CardTitle className="text-purple-400">Event Administrator Login</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
-                  id="username"
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="border-purple-400 bg-gray-950 text-white"
+                  placeholder="Enter your email"
                   required
                 />
               </div>
@@ -90,21 +92,29 @@ const AdminLogin = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="border-purple-400 bg-gray-950 text-white"
+                  placeholder="Enter your password"
                   required
                 />
               </div>
-              <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700">
-                Access CMS
+              <Button 
+                type="submit" 
+                className="w-full bg-purple-600 hover:bg-purple-700"
+                disabled={isLoading}
+              >
+                {isLoading ? 'Signing In...' : 'Access Dashboard'}
               </Button>
             </form>
 
-            <div className="mt-6 p-4 bg-gray-800/50 rounded-lg">
-              <h3 className="text-sm font-medium text-purple-400 mb-2">Available Accounts:</h3>
-              <div className="text-xs text-gray-400 space-y-1">
-                <div><strong>Master Admin:</strong> master / master123</div>
-                <div><strong>Event Admin:</strong> Admin / c7link</div>
-                <div><strong>Regular Admin:</strong> Aaminc7 / c7data</div>
-              </div>
+            <div className="mt-4 text-center">
+              <p className="text-sm text-gray-400">
+                Need master admin access?{' '}
+                <button 
+                  onClick={() => navigate('/admin/auth')}
+                  className="text-purple-400 hover:text-purple-300 underline"
+                >
+                  Sign in here
+                </button>
+              </p>
             </div>
           </CardContent>
         </Card>
