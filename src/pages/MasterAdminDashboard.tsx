@@ -114,6 +114,7 @@ const MasterAdminDashboard = () => {
     graphTitle: '',
     dialLabels: ['']
   });
+  const [showManageNews, setShowManageNews] = useState(true); // Show by default
 
   useEffect(() => {
     const isAuthenticated = localStorage.getItem('adminAuthenticated');
@@ -756,27 +757,186 @@ const MasterAdminDashboard = () => {
 
       {/* Edit Profile Button */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4">
-        <Button
-          variant="dark-purple"
-          onClick={() => setShowProfileSettings(true)}
-          className="mb-4"
-        >
-          <Settings size={16} className="mr-2" />
-          Edit Event Profile
-        </Button>
+        <div className="flex flex-col gap-3">
+          <Button
+            variant="dark-purple"
+            onClick={() => setShowProfileSettings(true)}
+            className="w-fit"
+          >
+            <Settings size={16} className="mr-2" />
+            Edit Event Profile
+          </Button>
+          
+          <Button
+            variant="outline"
+            onClick={() => setShowManageNews(!showManageNews)}
+            className="w-fit border-purple-400 text-purple-400 hover:bg-purple-400/10"
+          >
+            <Eye size={16} className="mr-2" />
+            {showManageNews ? 'Hide' : 'Show'} Manage News
+          </Button>
+        </div>
       </div>
+
+      {/* Management News Feed - Shows by default */}
+      {showManageNews && (
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4">
+          <Card className="border-purple-400/30 bg-gray-900/50">
+            <CardHeader>
+              <CardTitle className="text-purple-400 flex items-center gap-2">
+                <Eye size={20} />
+                Manage All News & Content
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* News Management Section */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white border-b border-purple-400/30 pb-2">Posts & Messages</h3>
+                {posts.map((post) => (
+                  <div key={post.id} className="bg-gray-800/50 rounded-lg p-4 border border-purple-400/20">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Badge variant="outline" className="text-xs">Post</Badge>
+                          <span className="text-xs text-gray-400">{post.timestamp.toLocaleString()}</span>
+                        </div>
+                        <p className="text-white text-sm mb-2">{post.content}</p>
+                        {post.files.length > 0 && (
+                          <div className="text-xs text-purple-400">
+                            {post.files.length} file(s) attached
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="sm" className="text-yellow-400 hover:text-yellow-300">
+                          <Settings size={14} />
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-orange-400 hover:text-orange-300">
+                          <MicOff size={14} />
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-300">
+                          <Trash2 size={14} />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {/* Messages Display */}
+                {filteredMessages.slice(0, 3).map((message) => (
+                  <div key={message.id} className="bg-gray-800/50 rounded-lg p-4 border border-purple-400/20">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Badge variant="outline" className="text-xs">Message</Badge>
+                          <span className="text-xs text-gray-400">From: {message.sender_name}</span>
+                          <span className="text-xs text-gray-400">{formatDate(message.created_at)}</span>
+                        </div>
+                        <p className="text-white text-sm mb-2 line-clamp-2">{message.content}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="sm" className="text-blue-400 hover:text-blue-300">
+                          <Reply size={14} />
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-300">
+                          <Trash2 size={14} />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Surveys Management */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white border-b border-purple-400/30 pb-2">Surveys</h3>
+                <SurveyManagement />
+              </div>
+
+              {/* Meetings Management */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white border-b border-purple-400/30 pb-2">Scheduled Meetings</h3>
+                <div className="bg-gray-800/50 rounded-lg p-4 border border-purple-400/20">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge variant="outline" className="text-xs">Meeting</Badge>
+                        <span className="text-white font-medium">Sample Meeting</span>
+                      </div>
+                      <p className="text-sm text-gray-400">2024-01-15 at 2:00 PM - Conference Room A</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" className="text-yellow-400 hover:text-yellow-300">
+                        <Settings size={14} />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-orange-400 hover:text-orange-300">
+                        <MicOff size={14} />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-300">
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Slides Management */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white border-b border-purple-400/30 pb-2">Presentation Slides</h3>
+                <div className="bg-gray-800/50 rounded-lg p-4 border border-purple-400/20">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge variant="outline" className="text-xs">Slides</Badge>
+                        <span className="text-white font-medium">Sample Presentation</span>
+                      </div>
+                      <p className="text-sm text-gray-400">Uploaded by Admin - PDF Format</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" className="text-yellow-400 hover:text-yellow-300">
+                        <Settings size={14} />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-orange-400 hover:text-orange-300">
+                        <MicOff size={14} />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-300">
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Legend */}
+              <div className="bg-gray-800/30 rounded-lg p-4 border border-purple-400/10">
+                <h4 className="text-sm font-medium text-gray-300 mb-2">Action Legend:</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    <Settings size={12} className="text-yellow-400" />
+                    <span className="text-gray-400">Edit</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MicOff size={12} className="text-orange-400" />
+                    <span className="text-gray-400">Pause/Unpublish</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Trash2 size={12} className="text-red-400" />
+                    <span className="text-gray-400">Delete</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-0 sm:py-2">
         <Tabs defaultValue="messages" className="w-full">
-          <TabsList className="grid w-full grid-cols-6 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
+          <TabsList className="grid w-full grid-cols-5 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
             <TabsTrigger value="messages" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
               <MessageCircle size={14} className="text-white" />
               <span className="text-white">Messages</span>
-            </TabsTrigger>
-            <TabsTrigger value="manage-news" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
-              <Eye size={14} className="text-white" />
-              <span className="text-white">Manage</span>
             </TabsTrigger>
             <TabsTrigger value="posts" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
               <Plus size={14} className="text-white" />
@@ -1219,154 +1379,6 @@ const MasterAdminDashboard = () => {
             </Card>
           </TabsContent>
 
-          <TabsContent value="manage-news" className="mt-4 sm:mt-6">
-            <Card className="border-purple-400/30 bg-gray-900/50">
-              <CardHeader>
-                <CardTitle className="text-purple-400 flex items-center gap-2">
-                  <Eye size={20} />
-                  Manage All News & Content
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* News Management Section */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-white border-b border-purple-400/30 pb-2">Posts & Messages</h3>
-                  {posts.map((post) => (
-                    <div key={post.id} className="bg-gray-800/50 rounded-lg p-4 border border-purple-400/20">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Badge variant="outline" className="text-xs">Post</Badge>
-                            <span className="text-xs text-gray-400">{post.timestamp.toLocaleString()}</span>
-                          </div>
-                          <p className="text-white text-sm mb-2">{post.content}</p>
-                          {post.files.length > 0 && (
-                            <div className="text-xs text-purple-400">
-                              {post.files.length} file(s) attached
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="sm" className="text-yellow-400 hover:text-yellow-300">
-                            <Settings size={14} />
-                          </Button>
-                          <Button variant="ghost" size="sm" className="text-orange-400 hover:text-orange-300">
-                            <MicOff size={14} />
-                          </Button>
-                          <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-300">
-                            <Trash2 size={14} />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                  {/* Messages Display */}
-                  {filteredMessages.slice(0, 3).map((message) => (
-                    <div key={message.id} className="bg-gray-800/50 rounded-lg p-4 border border-purple-400/20">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Badge variant="outline" className="text-xs">Message</Badge>
-                            <span className="text-xs text-gray-400">From: {message.sender_name}</span>
-                            <span className="text-xs text-gray-400">{formatDate(message.created_at)}</span>
-                          </div>
-                          <p className="text-white text-sm mb-2 line-clamp-2">{message.content}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="sm" className="text-blue-400 hover:text-blue-300">
-                            <Reply size={14} />
-                          </Button>
-                          <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-300">
-                            <Trash2 size={14} />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Surveys Management */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-white border-b border-purple-400/30 pb-2">Surveys</h3>
-                  <SurveyManagement />
-                </div>
-
-                {/* Meetings Management */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-white border-b border-purple-400/30 pb-2">Scheduled Meetings</h3>
-                  <div className="bg-gray-800/50 rounded-lg p-4 border border-purple-400/20">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge variant="outline" className="text-xs">Meeting</Badge>
-                          <span className="text-white font-medium">Sample Meeting</span>
-                        </div>
-                        <p className="text-sm text-gray-400">2024-01-15 at 2:00 PM - Conference Room A</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button variant="ghost" size="sm" className="text-yellow-400 hover:text-yellow-300">
-                          <Settings size={14} />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-orange-400 hover:text-orange-300">
-                          <MicOff size={14} />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-300">
-                          <Trash2 size={14} />
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Slides Management */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-white border-b border-purple-400/30 pb-2">Presentation Slides</h3>
-                  <div className="bg-gray-800/50 rounded-lg p-4 border border-purple-400/20">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge variant="outline" className="text-xs">Slides</Badge>
-                          <span className="text-white font-medium">Sample Presentation</span>
-                        </div>
-                        <p className="text-sm text-gray-400">Uploaded by Admin - PDF Format</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button variant="ghost" size="sm" className="text-yellow-400 hover:text-yellow-300">
-                          <Settings size={14} />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-orange-400 hover:text-orange-300">
-                          <MicOff size={14} />
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-red-400 hover:text-red-300">
-                          <Trash2 size={14} />
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Action Legend */}
-                <div className="bg-gray-800/30 rounded-lg p-4 border border-purple-400/10">
-                  <h4 className="text-sm font-medium text-gray-300 mb-2">Action Legend:</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                    <div className="flex items-center gap-2">
-                      <Settings size={12} className="text-yellow-400" />
-                      <span className="text-gray-400">Edit</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MicOff size={12} className="text-orange-400" />
-                      <span className="text-gray-400">Pause/Unpublish</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Trash2 size={12} className="text-red-400" />
-                      <span className="text-gray-400">Delete</span>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
 
           <TabsContent value="slides" className="mt-6">
             <Card className="border-purple-400/30 bg-gray-900/50">
