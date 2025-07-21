@@ -26,7 +26,7 @@ const FooterNavigation = () => {
   };
 
   const handleProfile = () => {
-    navigate('/profile-upload');
+    navigate('/profile');
   };
 
   const handleNotifications = () => {
@@ -60,7 +60,7 @@ const FooterNavigation = () => {
           onClick={handleProfile}
           className={cn(
             "text-gray-400 hover:text-white transition-colors",
-            location.pathname === '/profile-upload' && "text-purple-400"
+            location.pathname === '/profile' && "text-purple-400"
           )}
           title="Edit Profile"
         >
