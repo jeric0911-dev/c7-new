@@ -81,7 +81,7 @@ const App = () => {
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/master-dashboard" element={<MasterAdminDashboard />} />
               
-              <Route path="/admin/users" element={<AdminDashboard />} />
+              
               <Route path="/test-admin-messaging" element={<TestAdminMessaging />} />
               <Route path="/test-qr-code" element={<TestQRCode />} />
               <Route path="/video-upload-test" element={<VideoUploadTest />} />
