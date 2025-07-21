@@ -764,19 +764,24 @@ const MasterAdminDashboard = () => {
           <Settings size={16} className="mr-2" />
           Edit Event Profile
         </Button>
+        
+        <Button
+          variant="dark-purple"
+          onClick={() => navigate('/news')}
+          className="mb-4 ml-4"
+        >
+          <Eye size={16} className="mr-2" />
+          Manage
+        </Button>
       </div>
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-0 sm:py-2">
         <Tabs defaultValue="messages" className="w-full">
-          <TabsList className="grid w-full grid-cols-6 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
+          <TabsList className="grid w-full grid-cols-5 bg-gray-900/50 border border-purple-400/30 h-auto gap-1 p-1">
             <TabsTrigger value="messages" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
               <MessageCircle size={14} className="text-white" />
               <span className="text-white">Messages</span>
-            </TabsTrigger>
-            <TabsTrigger value="manage-news" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
-              <Eye size={14} className="text-white" />
-              <span className="text-white">Manage</span>
             </TabsTrigger>
             <TabsTrigger value="posts" className="text-white data-[state=active]:bg-purple-600 text-xs sm:text-sm py-2 sm:py-3 flex flex-col sm:flex-row items-center gap-1">
               <Plus size={14} className="text-white" />
