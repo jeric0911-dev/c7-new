@@ -63,7 +63,7 @@ const App = () => {
             <Routes>
               {/* Public routes - NO authentication required */}
               <Route path="/" element={<C7LinkPromo />} />
-              <Route path="/promo" element={<C7LinkPromo />} />
+              
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/login" element={<Login />} />
