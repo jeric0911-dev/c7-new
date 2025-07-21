@@ -6,20 +6,20 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User, Camera, FileText, Mic, MicOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-interface PostFile {
+interface PostMedia {
   url: string;
-  type: 'image' | 'video' | 'pdf';
+  type: 'image' | 'video';
   name: string;
 }
 
 interface PostCreatorProps {
-  onCreatePost: (content: string, files: PostFile[]) => void;
+  onCreatePost: (content: string, media: PostMedia[]) => void;
 }
 
 const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   const { toast } = useToast();
   const [postContent, setPostContent] = useState('');
-  const [postFiles, setPostFiles] = useState<PostFile[]>([]);
+  const [postMedia, setPostMedia] = useState<PostMedia[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
   const recognitionRef = useRef<any>(null);
@@ -90,7 +90,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
     }
   };
 
-  const handleFileUpload = (files: FileList | null, fileType: 'image' | 'video' | 'pdf') => {
+  const handleFileUpload = (files: FileList | null, fileType: 'image' | 'video') => {
     if (files) {
       if (!hasInteracted) {
         setHasInteracted(true);
@@ -98,7 +98,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
       Array.from(files).forEach(file => {
         const reader = new FileReader();
         reader.onload = event => {
-          setPostFiles(prev => [...prev, {
+          setPostMedia(prev => [...prev, {
             url: event.target?.result as string,
             type: fileType,
             name: file.name
@@ -149,22 +149,22 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
   };
 
   const handleSubmit = () => {
-    if (postContent.trim() || postFiles.length > 0) {
-      onCreatePost(postContent, postFiles);
+    if (postContent.trim() || postMedia.length > 0) {
+      onCreatePost(postContent, postMedia);
       setPostContent('');
-      setPostFiles([]);
+      setPostMedia([]);
       setHasInteracted(false);
     }
   };
 
-  const isButtonActive = hasInteracted && (postContent.trim() || postFiles.length > 0);
+  const isButtonActive = hasInteracted && (postContent.trim() || postMedia.length > 0);
 
   return (
-    <div className="bg-gradient-to-br from-dark-purple/40 via-purple-900/30 to-indigo-900/30 backdrop-blur-sm border border-light-purple/30 rounded-lg shadow-xl mb-6 p-4">
+    <div className="bg-gradient-to-br from-purple-900/40 via-indigo-900/30 to-slate-900/30 backdrop-blur-sm border border-purple-500/20 rounded-lg shadow-xl mb-6 p-4">
       <div className="flex items-center gap-3 mb-6">
-        <Avatar className="w-10 h-10 border-2 border-light-purple/50">
+        <Avatar className="w-10 h-10 border-2 border-purple-400/50">
           <AvatarImage src="" />
-          <AvatarFallback className="bg-gradient-to-br from-dark-purple to-purple-700 text-white">
+          <AvatarFallback className="bg-gradient-to-br from-purple-600 to-indigo-700 text-white">
             <User size={16} />
           </AvatarFallback>
         </Avatar>
@@ -173,8 +173,8 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             value={postContent}
             onChange={handleTextChange}
             onFocus={handleTextFocus}
-            placeholder="Create an event post"
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-dark-purple/20 border border-light-purple/30 rounded-full px-4 py-2 text-white placeholder:text-purple-200 text-center text-sm placeholder:text-center min-h-[40px] max-h-[40px]"
+            placeholder="Share an update with attendees..."
+            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 resize-none bg-purple-900/20 border border-purple-400/30 rounded-full px-4 py-2 text-white placeholder:text-purple-200 text-center text-sm placeholder:text-center min-h-[40px] max-h-[40px]"
           />
         </div>
         <button
@@ -191,7 +191,7 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
       </div>
 
       {/* Post Actions */}
-      <div className="flex items-center justify-between pt-4 border-t border-light-purple/30 bg-gradient-to-r from-dark-purple/20 to-purple-900/20 rounded-b-lg -m-4 p-4 mt-6">
+      <div className="flex items-center justify-between pt-4 border-t border-purple-500/20 bg-gradient-to-r from-purple-900/20 to-indigo-900/20 rounded-b-lg -m-4 p-4 mt-6">
         <div className="flex items-center gap-4">
           {/* Combined Photo/Video Upload */}
           <input
@@ -203,34 +203,17 @@ const PostCreator = ({ onCreatePost }: PostCreatorProps) => {
             id="post-media"
           />
           <label htmlFor="post-media" className="cursor-pointer">
-            <div className="flex items-center gap-2 text-white hover:text-purple-200 transition-colors px-3 py-2 rounded-lg hover:bg-dark-purple/30 border border-light-purple/20">
+            <div className="flex items-center gap-2 text-white hover:text-purple-200 transition-colors px-3 py-2 rounded-lg hover:bg-purple-800/30 border border-purple-400/20">
               <Camera size={20} />
               <span className="text-sm font-medium text-white">Photo/Video</span>
-            </div>
-          </label>
-
-          {/* PDF Upload */}
-          <input
-            type="file"
-            accept=".pdf"
-            multiple
-            onChange={(e) => handleFileUpload(e.target.files, 'pdf')}
-            className="hidden"
-            id="post-pdfs"
-          />
-          <label htmlFor="post-pdfs" className="cursor-pointer">
-            <div className="flex items-center gap-2 text-white hover:text-purple-200 transition-colors px-3 py-2 rounded-lg hover:bg-dark-purple/30 border border-light-purple/20">
-              <FileText size={20} />
-              <span className="text-sm font-medium text-white">PDF</span>
             </div>
           </label>
         </div>
         
         <Button
-          variant="dark-purple"
           onClick={handleSubmit}
           disabled={!isButtonActive}
-          className={`px-6 py-2 rounded-lg font-medium transition-all duration-300 ${
+          className={`px-6 py-2 rounded-lg font-medium transition-all duration-300 bg-purple-600 hover:bg-purple-700 text-white ${
             isButtonActive 
               ? 'shadow-lg hover:shadow-xl transform hover:scale-105' 
               : 'opacity-50 cursor-not-allowed'

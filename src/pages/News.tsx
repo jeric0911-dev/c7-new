@@ -14,7 +14,7 @@ interface PostFile {
   name: string;
 }
 
-interface Post {
+interface NewsPost {
   id: string;
   content: string;
   files: PostFile[];
@@ -34,7 +34,7 @@ interface Survey {
 
 interface FeedItem {
   type: 'post' | 'survey';
-  data: Post | Survey;
+  data: NewsPost | Survey;
   timestamp: Date;
 }
 
@@ -54,7 +54,7 @@ const News = () => {
       const items: FeedItem[] = [];
 
       // Add the static Demolicious post
-      const demoliciousPost: Post = {
+      const demoliciousPost: NewsPost = {
         id: 'demolicious-event',
         content: `Join us at the next Demolicious!
 
@@ -157,7 +157,7 @@ Will you be the next founder to pitch!?!`,
             feedItems.map((item) => (
               <div key={`${item.type}-${item.data.id}`}>
                 {item.type === 'post' ? (
-                  <PostCard post={item.data as Post} />
+                  <PostCard post={item.data as any} />
                 ) : (
                   <SurveyCard survey={item.data as Survey} />
                 )}

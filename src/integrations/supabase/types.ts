@@ -41,6 +41,33 @@ export type Database = {
         }
         Relationships: []
       }
+      blocked_users: {
+        Row: {
+          blocked_at: string
+          blocked_by: string
+          event_id: string | null
+          id: string
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          blocked_at?: string
+          blocked_by: string
+          event_id?: string | null
+          id?: string
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          blocked_at?: string
+          blocked_by?: string
+          event_id?: string | null
+          id?: string
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       contacts: {
         Row: {
           added_at: string | null
@@ -278,6 +305,48 @@ export type Database = {
           status?: string | null
           stripe_session_id?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      posts: {
+        Row: {
+          content: string | null
+          created_at: string
+          created_by_image: string | null
+          created_by_name: string | null
+          event_id: string | null
+          id: string
+          media: Json | null
+          post_type: string
+          status: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          created_by_image?: string | null
+          created_by_name?: string | null
+          event_id?: string | null
+          id?: string
+          media?: Json | null
+          post_type?: string
+          status?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          created_by_image?: string | null
+          created_by_name?: string | null
+          event_id?: string | null
+          id?: string
+          media?: Json | null
+          post_type?: string
+          status?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

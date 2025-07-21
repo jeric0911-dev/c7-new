@@ -59,7 +59,7 @@ interface PostFile {
   name: string;
 }
 
-interface Post {
+interface AdminPost {
   id: string;
   content: string;
   files: PostFile[];
@@ -84,7 +84,7 @@ const MasterAdminDashboard = () => {
     unread: 0,
     replied: 0
   });
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<AdminPost[]>([]);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [slidesFiles, setSlidesFiles] = useState<File[]>([]);
   const [slideTitle, setSlideTitle] = useState('');
@@ -456,7 +456,7 @@ const MasterAdminDashboard = () => {
 
   // Add the new handler functions
   const handleCreatePost = (content: string, files: PostFile[]) => {
-    const newPost: Post = {
+    const newPost: AdminPost = {
       id: Date.now().toString(),
       content,
       files: [...files],
@@ -1007,7 +1007,7 @@ const MasterAdminDashboard = () => {
                 {/* Posts Feed */}
                 <div className="space-y-3 sm:space-y-4 mt-4 sm:mt-6">
                   {posts.map((post) => (
-                    <PostCard key={post.id} post={post} />
+                    <PostCard key={post.id} post={post as any} />
                   ))}
                 </div>
               </CardContent>
